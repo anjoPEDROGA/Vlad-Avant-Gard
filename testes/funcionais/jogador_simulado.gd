@@ -3,6 +3,8 @@ extends Reference
 # ações do Input Map e pedido de recrutamento. Só decide a cada `reacao` segundos.
 
 var reacao := 0.25
+var recua := true # ferido, fica atrás da tropa
+var vida_para_pocao := 0.4
 var completo := true # usa também habilidades, poções e heróis aliados
 var recrutados := 0
 var herois := 0
@@ -24,7 +26,7 @@ func jogar(batalha: Node2D, delta: float) -> void:
 		if aliado != heroi:
 			frente = max(frente, aliado.position.x)
 	# Ferido e com tropa em campo, fica atrás dela. Sem tropa, luta.
-	var ferido: bool = heroi.vida < heroi.vida_maxima * 0.5 and batalha.registro.unidades[0].size() > 2
+	var ferido: bool = recua and heroi.vida < heroi.vida_maxima * 0.5 and batalha.registro.unidades[0].size() > 2
 	var destino := frente - 260.0 if ferido else frente + 10.0
 	var alvo: Node2D = batalha.registro.oponente_mais_proximo(heroi, max(260.0, heroi.alcance))
 	if completo:
@@ -67,7 +69,7 @@ func _recrutar(batalha: Node2D) -> void:
 # Usa o que a batalha aceitar: ela mesma recusa sem Mana, sem carga ou sem alvo.
 func _usar_recursos(batalha: Node2D, alvo: Node2D) -> void:
 	var heroi: Node2D = batalha.heroi
-	if heroi.vida < heroi.vida_maxima * 0.4 and batalha.usar_pocao(0) == 0:
+	if heroi.vida < heroi.vida_maxima * vida_para_pocao and batalha.usar_pocao(0) == 0:
 		pocoes += 1
 	for i in range(heroi.habilidades.lista.size() - 1, -1, -1):
 		if heroi.habilidades.pronta(i) and _vale_a_pena(batalha, heroi.habilidades.lista[i], alvo) and batalha.usar_habilidade(i) == 0:

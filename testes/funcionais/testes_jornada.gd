@@ -52,27 +52,32 @@ func _jornada() -> void:
 				_conferir(false, "estágio %d não terminou em 900 s" % (i + 1))
 				return
 			var pagou: int = campanha.perfil.moedas - moedas
-			_conferir(pagou == (batalha.estagio.recompensa_primeira if r.vitoria else 0), "estágio %d pagou %d" % [i + 1, pagou])
+			_conferir(pagou == (batalha.estagio.moedas(true) if r.vitoria else 0), "estágio %d pagou %d" % [i + 1, pagou])
 			_anotar("%d: %s em %.0f s (herói %.0f/%.0f, %d poções)" % [i + 1, "venceu" if r.vitoria else "perdeu", r.duracao, batalha.heroi.vida, batalha.heroi.vida_maxima, jogador.pocoes])
 			_apertar("Resultado/Caixa/Continuar")
 			yield(_quadros(4), "completed")
 	_conferir(campanha.perfil.vencidos.size() == 5, "venceu %d de 5" % campanha.perfil.vencidos.size())
 	var gravado: Reference = salvamento.ler(1).perfil
 	_conferir(gravado.vencidos == campanha.perfil.vencidos and gravado.moedas == campanha.perfil.moedas, "arquivo diferente do jogo")
-	_anotar("%d melhorias compradas %s, %d moedas no fim" % [compras, campanha.perfil.melhorias.values(), campanha.perfil.moedas])
+	var niveis := []
+	for id in HEROIS_IDS:
+		niveis.append(campanha.perfil.nivel(id))
+	_conferir(campanha.perfil.herois[HEROIS_IDS[_numero - 1]].xp == 650 and niveis[_numero - 1] == 5, "XP do protagonista: %d" % campanha.perfil.herois[HEROIS_IDS[_numero - 1]].xp)
+	_conferir(gravado.herois[HEROIS_IDS[_numero - 1]].xp == 650, "XP não gravada")
+	_anotar("%d aprimoramentos comprados, níveis no fim %s, %d moedas" % [compras, niveis, campanha.perfil.moedas])
 	_apertar("Abas/Menu")
 	yield(_quadros(4), "completed")
 
 
-# Melhorias em ordem, enquanto houver moedas.
+# Aprimoramentos em ordem, enquanto houver moedas.
 func _gastar() -> int:
 	var feitas := 0
-	_apertar("Abas/Heroi")
+	_apertar("Abas/Loja")
 	var comprou := true
 	while comprou:
 		comprou = false
-		for m in [1, 2, 3]:
-			var botao: String = "Paginas/Heroi/Melhorias/Melhoria%d/Comprar" % m
+		for m in [1, 2, 3, 4]:
+			var botao: String = "Paginas/Loja/Itens/Item%d/Comprar" % m
 			if not current_scene.get_node(botao).disabled:
 				_apertar(botao)
 				OS.delay_msec(310)

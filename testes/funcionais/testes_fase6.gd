@@ -19,6 +19,7 @@ func _testes() -> Array:
 		["75", "Redução de recarga respeita o teto", "_teto"],
 		["76", "Ondas da Chuva param com o fim da batalha", "_ondas"],
 		["77", "Tabelas de Ph conferidas nos dados", "_tabelas"],
+		["91", "Investida para no primeiro inimigo", "_investida"],
 	]
 
 
@@ -289,3 +290,71 @@ func _tabelas() -> void:
 func _iguais_a(nome: String, esperados: Array, atuais: Array) -> void:
 	for i in esperados.size():
 		_conferir(_perto(esperados[i], atuais[i], 0.0001), "%s, coluna %d: %s em vez de %s" % [nome, i + 1, atuais[i], esperados[i]])
+
+
+# Regra de Ph (22/12/2026): avança até 3, para no primeiro que atingir, com 150%
+# de dano e empurrão de 1 só nele, e nunca termina atrás.
+func _investida() -> void:
+	for sentido in [1.0, -1.0]:
+		for distancia in [0.0, 40.0, 110.0, 200.0]:
+			var heroi := _arena(GUERREIRO, 1500.0)
+			heroi.virar(sentido)
+			var primeiro := _boneco(1500.0 + sentido * distancia)
+			var segundo := _boneco(1500.0 + sentido * (distancia + 5.0))
+			var contato: float = max(0.0, distancia - heroi.meia_largura - primeiro.meia_largura)
+			_usar(0)
+			var andou: float = (heroi.position.x - 1500.0) * sentido
+			var caso := "sentido %d, a %.0f px" % [sentido, distancia]
+			_conferir(_perto(_perdida(primeiro), 90.0) and _perdida(segundo) == 0.0, "%s: tirou %.1f e %.1f" % [caso, _perdida(primeiro), _perdida(segundo)])
+			_conferir(_perto(andou, contato, 1.0), "%s: andou %.1f, contato em %.1f" % [caso, andou, contato])
+			_conferir(_perto((primeiro.position.x - 1500.0) * sentido, distancia + 60.0, 1.0) \
+				and _perto((segundo.position.x - 1500.0) * sentido, distancia + 5.0, 1.0), caso + ": empurrão")
+			_conferir((primeiro.position.x - heroi.position.x) * sentido > 0.0, caso + ": terminou atrás")
+			yield(_fechar(), "completed")
+	# Quem não é empurrado, ou morre no golpe, também segura o avanço.
+	for morre in [false, true]:
+		var heroi := _arena(GUERREIRO)
+		var alvo := _boneco(1110.0)
+		alvo.dados = alvo.dados.duplicate()
+		alvo.dados.imune_a_empurrao = true
+		if morre:
+			alvo.definir_vida(1.0)
+		var contato: float = 1110.0 - heroi.meia_largura - alvo.meia_largura
+		_usar(0)
+		_conferir(alvo.vivo != morre and _perto(heroi.position.x, contato, 1.0), "morre=%s: parou em %.1f" % [morre, heroi.position.x])
+		yield(_fechar(), "completed")
+	# Encostado, mas já atrás: não conta. Atinge quem está à frente.
+	var meio := _arena(GUERREIRO)
+	var atras := _boneco(990.0)
+	var adiante := _boneco(1110.0)
+	_usar(0)
+	_conferir(_perdida(atras) == 0.0 and _perto(_perdida(adiante), 90.0) and _perto(meio.position.x, 1110.0 - meio.meia_largura - adiante.meia_largura, 1.0), "contou quem estava atrás")
+	yield(_fechar(), "completed")
+	# Ninguém à frente: recusada, sem gastar nada nem sair do lugar.
+	var sozinho := _arena(GUERREIRO)
+	_pronto(sozinho)
+	_boneco(900.0)
+	var mana: float = sozinho.habilidades.mana
+	_conferir(batalha.usar_habilidade(0) == Habilidade.SEM_ALVO, "aceitou sem alvo à frente")
+	_avancar(0.5)
+	_conferir(sozinho.position.x == 1000.0 and sozinho.habilidades.recarga(0) == 0.0 and sozinho.habilidades.mana == mana, "gastou ou andou sem alvo")
+	yield(_fechar(), "completed")
+	# O aliado com IA segue a mesma regra.
+	_arena(MAGO, 300.0)
+	var aliado := _colocar(GUERREIRO, JOGADOR, 1000.0)
+	var perto := _boneco(1150.0)
+	var longe := _boneco(1155.0)
+	var menor := INF
+	var usou := false
+	for passo in 90:
+		batalha.avancar(DT)
+		menor = min(menor, perto.position.x - aliado.position.x)
+		if aliado.habilidades.usos[0] == 1 and _perdida(perto) + _perdida(longe) > 0.0:
+			usou = true
+			break
+	var tirou := [_perdida(perto), _perdida(longe)] # antes do próximo ataque comum
+	_avancar(0.4)
+	menor = min(menor, perto.position.x - aliado.position.x)
+	_conferir(usou and _perto(tirou[0], 90.0) and tirou[1] == 0.0, "aliado: usou=%s, tirou %.1f e %.1f" % [usou, tirou[0], tirou[1]])
+	_conferir(menor > 0.0, "aliado terminou atrás de quem atingiu")
+	_anotar("8 distâncias e sentidos: só o primeiro perde 90 e recua 60 px; para no contato; imune ou morto também seguram; sem alvo, recusada; aliado com IA igual")

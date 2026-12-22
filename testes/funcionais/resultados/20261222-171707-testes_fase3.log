@@ -1,0 +1,25 @@
+
+Godot Engine v3.6.3.stable.official.a3378686f - https://godotengine.org
+OpenGL ES 2.0 Renderer: Intel(R) HD Graphics 3000
+ 
+TESTE 19 APROVADO | Cada classe se move e ataca | Guerreiro: 168 px/s, 5 golpes de 60 em 5 s; Mago: 140 px/s, 4 golpes de 96 em 5 s; Arqueiro: 182 px/s, 6 golpes de 64 em 5 s; Clérigo: 140 px/s, 5 golpes de 48 em 5 s
+TESTE 20 APROVADO | Habilidades do Guerreiro | Investida: parou ao encostar, tirou 90 (150% de 60) e empurrou 60 px; Muralha: 100 de dano viraram 60; provocou os 2 a até 180 px por 5 s; Giro: 72 (120%) nos dois lados, 0 a 160 px; Grito: DEF do soldado de 10 para 12,5 por 8 s; longe, nada
+TESTE 21 APROVADO | Habilidades do Mago | Bola de Fogo: 172.8 no alvo e no vizinho, 0 fora; Nevasca: 76,8 e inimigo de 98 para 59 px/s por 4 s; Barreira: 192 por 6 s; Meteoro: 384 em raio de 240 px
+TESTE 22 APROVADO | Habilidades do Arqueiro | Perfurante: 102,4 em cada um dos 3 da linha, 0 atrás; Chuva: 3 ondas de 38,4 em 1,5 s nos 2 da área, 0 no de fora; Recuo: 120 px para trás, 64 de dano e 30% de lentidão por 2 s; Tiro Certeiro: 384 só no primeiro
+TESTE 23 APROVADO | Habilidades do Clérigo | Cura: 168 (350% de 48) no mais ferido, ele incluído; morto não reviveu; Escudo: 96; 130 de dano tiraram 34 de vida; expirou em 6 s; Julgamento: 81,6; Bênção: 144 em todos, sem passar do máximo
+TESTE 24 APROVADO | Recarga bloqueia o uso | recarga de 10 s: bloqueada aos 8,6 s, liberada aos 10,1 s; as outras seguem livres
+TESTE 25 APROVADO | Classe com quatro habilidades | Q, E, X e C usaram as 16 habilidades; botões terminam em x=1091
+TESTE 26 APROVADO | Projéteis: lados, limite e fim | tiros passaram pelo aliado (perdeu 0) e tiraram 358 do inimigo; somem ao sair do campo e no fim; com limite 1, só 1 nó e nenhum tiro perdido
+TESTE 27 APROVADO | Efeitos expiram e não se acumulam | 10 Gritos seguidos = +25%, renovado ao repetir; 40% e 30% juntos = 40%, depois 30%; limpos na morte e no reinício
+TESTE 28 APROVADO | Fortaleza só aceita dano | cura, escudo, DEF, lentidão, provocação e empurrão recusados; vida ficou em 2500; bola de fogo tirou 172,8 da fortaleza inimiga, que não tem DEF
+TESTE 29 APROVADO | Poções | Vida: 100 para 520 (35%) por 60; Mana: 30 para 70 por 40; recarga de 30 s, 2 usos, sem ouro bloqueia
+TESTE 30 APROVADO | Recrutar heróis aliados | 250 de ouro cada; espera de 30 s; volta com vida cheia e cobra outra vez (1000 para 250 em 3 compras); bloqueado com 249 de ouro e no limite de unidades
+TESTE 31 APROVADO | IA dos heróis aliados usa habilidades | Guerreiro: [3, 1, 2, 1]; Mago: [1, 1, 2, 1]; Arqueiro: [3, 2, 1, 1]; Clérigo: [4, 1, 1, 1]
+TESTE 32 APROVADO | Quem luta de longe recua | Mago: de 12 para 147 px; Arqueiro: de 12 para 164 px; Clérigo: de 12 para 115 px
+TESTE 33 APROVADO | Morte do aliado e morte do jogador | 3 aliados mortos: batalha continuou; herói do jogador morto: derrota
+TESTE 34 APROVADO | Escolha e troca de classe | 4 cartões; Mago pelo botão, mantido ao reiniciar; Clérigo pela tecla 4 após trocar
+TESTE 35 APROVADO | Cinco reinícios com tudo em uso | 135 nós antes e 135 depois; ouro, poções, heróis e projéteis zerados
+TESTE 36 APROVADO | Atirador, infantaria pesada e compras do inimigo | atirador lutou a 299 px e tirou 72; infantaria pesada: 380 de vida, 56 px/s, rende 32 (40% de 80); em 40 s com 5 de ouro por segundo: {Infantaria leve inimiga:4, Infantaria pesada inimiga:1}
+TESTE 37 APROVADO | Teclas | 15 ações conferidas; nenhum botão captura a barra de espaço
+TESTE 38 APROVADO | Multidão mista: ninguém preso | 30 x 30 terminou em 29 x 0, fortaleza destruída aos 34 s; ninguém preso (máx. 0.4 s); maior espera atrás de quem luta 10.5 s; 0 sobreposições em 20 amostras
+TOTAL: 20 aprovados, 0 reprovados

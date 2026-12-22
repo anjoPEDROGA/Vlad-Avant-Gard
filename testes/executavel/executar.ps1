@@ -60,7 +60,7 @@ try {
     $env:APPDATA = "$raiz\dados-real1"; $dadosReais = $env:APPDATA
     EsperarTexto 'NO_RESULTADO' $p
     Stop-Process -Id $p.Id -Force; $p.WaitForExit()
-    $t = Etapas; Conferir ($t -match 'TELA Menu' -and $t -match 'NO_RESULTADO tela=BatalhaCampanha classe=arqueiro moedas=220') 'venceu com 220 moedas (100 + 120) e o processo foi encerrado no resultado'
+    $t = Etapas; Conferir ($t -match 'TELA Menu' -and $t -match 'NO_RESULTADO tela=BatalhaCampanha heroi=arqueiro_atirador moedas=200 xp=78') 'venceu com 200 moedas (100 + 100) e 78 XP e o processo foi encerrado no resultado'
     function Reabrir($nome, $etapa) {
         $env:APPDATA = $dadosReais
         $q = Start-Process $jogo -WorkingDirectory "$raiz\jogo" -ArgumentList "--audio-driver Dummy $script --etapa=$etapa" -RedirectStandardOutput "$logs\$hora-$nome.log" -RedirectStandardError "$logs\$hora-$nome.err.log" -PassThru
@@ -69,15 +69,15 @@ try {
     $p = Reabrir 'real2' 'conferir'
     EsperarTexto 'MELHORADO' $p
     $t = Etapas
-    Conferir ($t -match 'REABERTO tela=TelaCampanha classe=arqueiro moedas=220 vida=0 vencidos=\[vau_do_moinho\]') 'reaberto: recompensa uma unica vez, estagio gravado'
-    Conferir ($t -match 'MELHORADO .* moedas=160 vida=1') 'melhoria comprada: 160 moedas'
+    Conferir ($t -match 'REABERTO tela=TelaCampanha heroi=arqueiro_atirador moedas=200 xp=78 h1=1 vencidos=\[vau_do_moinho\]') 'reaberto: recompensa uma unica vez, estagio gravado'
+    Conferir ($t -match 'MELHORADO .* moedas=100 xp=78 h1=2') 'aprimoramento comprado com 500 moedas: sobraram 100'
     $p.Refresh(); $null = $p.CloseMainWindow(); Conferir ($p.WaitForExit(5000)) 'janela fechada de verdade'
     $p = Reabrir 'real3' 'final'; $null = $p.WaitForExit(30000)
-    Conferir ((Etapas) -match 'FINAL tela=TelaCampanha classe=arqueiro moedas=160 vida=1 vencidos=\[vau_do_moinho\]') 'tudo igual na terceira abertura'
+    Conferir ((Etapas) -match 'FINAL tela=TelaCampanha heroi=arqueiro_atirador moedas=100 xp=78 h1=2 vencidos=\[vau_do_moinho\]') 'tudo igual na terceira abertura'
     Conferir (Test-Path "$dadosReais\Godot\app_userdata\Vlad Avant-Gard\saves\espaco_2.json") 'usa a pasta padrao, a mesma do projeto'
 
     # 3. Campanha completa com cada classe e a suite da campanha, dentro do .exe.
-    $suites = if ($SoFecharEReabrir) { @() } else { @('testes_jornada --classe=1', 'testes_jornada --classe=2', 'testes_jornada --classe=3', 'testes_jornada --classe=4', 'testes_campanha', 'testes_audio', 'testes_fase6') }
+    $suites = if ($SoFecharEReabrir) { @() } else { @('testes_jornada --classe=1', 'testes_jornada --classe=2', 'testes_jornada --classe=3', 'testes_jornada --classe=4', 'testes_campanha', 'testes_audio', 'testes_fase6', 'testes_fase7') }
     $ativos = @()
     $lista = foreach ($s in $suites) {
         while (@($ativos | Where-Object { -not $_.HasExited }).Count -ge 4) { Start-Sleep -Milliseconds 300 }

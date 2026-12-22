@@ -70,6 +70,7 @@ func _acontecimentos() -> void:
 	audio.tocados.clear()
 	for i in 4:
 		_jogo(CLASSES_IDS[i], 500)
+		campanha.perfil.herois[HEROIS_IDS[i]].xp = 2340 # nível 10: as quatro habilidades
 		yield(_abrir_batalha(), "completed")
 		batalha.registro.fortalezas[INIMIGO].definir_vida(1e6)
 		var jogador = JogadorSimulado.new()
@@ -104,7 +105,8 @@ func _acontecimentos() -> void:
 	yield(_esperar_silencio(), "completed")
 	_apertar("Resultado/Caixa/Continuar")
 	yield(_quadros(4), "completed")
-	campanha.melhorar(campanha.DADOS.melhorias[0])
+	campanha.perfil.moedas = 400
+	campanha.aprimorar(campanha.perfil.protagonista, 0)
 	yield(_abrir_batalha(), "completed")
 	batalha.economia.gastar(batalha.economia.ouro, "teste")
 	yield(_teclar(KEY_1), "completed")

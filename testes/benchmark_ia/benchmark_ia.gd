@@ -23,6 +23,7 @@ var _tempo_heroi := 0.0
 var _repostos := 0
 var _menor_total := 999999
 var _sim_soma := 0
+var _piores := [] # [total, avancar, repor, criados, habilidades], em microssegundos
 var _sim_pior := 0
 var _sim_quadros := 0
 var _lutando_soma := 0
@@ -62,7 +63,9 @@ func _criar_unidades() -> void:
 	_batalha = CENA_BATALHA.instance()
 	$Unidades.add_child(_batalha)
 	_batalha.set_process(false) # avançada aqui, para medir quanto custa
-	_batalha.iniciar(Pedido.new(estagio))
+	var pedido := Pedido.new(estagio)
+	pedido.tudo_liberado = true # as quatro habilidades em uso
+	_batalha.iniciar(pedido)
 	_hud = CENA_HUD.instance()
 	add_child(_hud)
 	_hud.acompanhar(_batalha)
@@ -128,10 +131,15 @@ func _atualizar_texto(agora: int) -> void:
 			elif i in _pedidas and not _batalha.heroi.habilidades.pronta(i):
 				_pedidas.erase(i)
 				_habilidades += int(_medindo)
+	var habilidades_antes: int = _batalha.executor._ondas.size() + _soma_dos_usos()
+	var antes_de_avancar := OS.get_ticks_usec()
 	_batalha.avancar(min(delta, _batalha.DELTA_MAXIMO))
+	var antes_de_repor := OS.get_ticks_usec()
 	var criados := _repor()
 	var custo := OS.get_ticks_usec() - inicio
 	if _medindo:
+		_guardar_pior([custo, antes_de_repor - antes_de_avancar, OS.get_ticks_usec() - antes_de_repor, criados,
+			_batalha.executor._ondas.size() + _soma_dos_usos() - habilidades_antes])
 		_repostos += criados
 		_menor_total = int(min(_menor_total, _batalha.registro.total()))
 		_vozes_max = int(max(_vozes_max, get_node("/root/Audio").vozes_ativas()))
@@ -147,6 +155,27 @@ func _atualizar_texto(agora: int) -> void:
 	._atualizar_texto(agora)
 
 
+# Os passos mais caros, com o motivo: simulação ou reposição de quem morreu.
+func _guardar_pior(passo: Array) -> void:
+	if _piores.size() < 12 or passo[0] > _piores.back()[0]:
+		_piores.append(passo)
+		_piores.sort_custom(self, "_mais_caro")
+		if _piores.size() > 12:
+			_piores.pop_back()
+
+
+func _mais_caro(a: Array, b: Array) -> bool:
+	return a[0] > b[0]
+
+
+func _soma_dos_usos() -> int:
+	var soma := 0
+	for unidade in _batalha.registro.unidades[0]:
+		for usos in unidade.habilidades.usos:
+			soma += usos
+	return soma
+
+
 func _pressionar(acao: String, sim: bool) -> void:
 	if sim and not Input.is_action_pressed(acao):
 		Input.action_press(acao)
@@ -155,6 +184,8 @@ func _pressionar(acao: String, sim: bool) -> void:
 
 
 func _finalizar() -> void:
+	for p in _piores:
+		print("PIOR total=%.2f avancar=%.2f repor=%.2f criados=%d habilidades=%d" % [p[0] / 1000.0, p[1] / 1000.0, p[2] / 1000.0, p[3], p[4]])
 	var campos := {
 		"menor_total": _menor_total,
 		"mortes_repostas": _repostos,

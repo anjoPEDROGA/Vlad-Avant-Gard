@@ -129,8 +129,8 @@ func _guerreiro() -> void:
 	var fora := _boneco(1300.0)
 	_usar(0)
 	_conferir(_perto(_perdida(caminho), 90.0) and _perdida(costas) == 0.0 and _perdida(fora) == 0.0, "investida: %.1f, %.1f, %.1f" % [_perdida(caminho), _perdida(costas), _perdida(fora)])
-	_conferir(_perto(heroi.position.x, 1180.0, 1.0) and _perto(caminho.position.x, 1180.0, 1.0), "avançou até %.0f, empurrou até %.0f" % [heroi.position.x, caminho.position.x])
-	_anotar("Investida: avançou 180 px, tirou 90 (150%% de 60) e empurrou 60 px" % [])
+	_conferir(_perto(heroi.position.x, 1120.0 - heroi.meia_largura - caminho.meia_largura, 1.0) and _perto(caminho.position.x, 1180.0, 1.0), "avançou até %.0f, empurrou até %.0f" % [heroi.position.x, caminho.position.x])
+	_anotar("Investida: parou ao encostar, tirou 90 (150%% de 60) e empurrou 60 px" % [])
 	_pronto(heroi)
 	heroi.position.x = 1000.0
 	caminho.position.x = 1150.0

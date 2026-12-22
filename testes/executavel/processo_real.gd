@@ -49,8 +49,9 @@ func _conferir() -> void:
 	_apertar("Espacos/Espaco2/Usar")
 	yield(_quadros(5), "completed")
 	_mostrar("REABERTO")
-	_apertar("Abas/Heroi")
-	_apertar("Paginas/Heroi/Melhorias/Melhoria1/Comprar")
+	_campanha.perfil.moedas = 500 # uma primeira vitória não paga o aprimoramento
+	_apertar("Abas/Loja")
+	_apertar("Paginas/Loja/Itens/Item1/Comprar")
 	_mostrar("MELHORADO")
 
 
@@ -64,8 +65,8 @@ func _final() -> void:
 
 func _mostrar(etapa: String) -> void:
 	var p: Reference = _campanha.perfil
-	_registrar("%s tela=%s classe=%s moedas=%d vida=%d vencidos=%s" % [etapa, current_scene.name, p.classe, p.moedas,
-		p.melhorias.get("vida", 0), p.vencidos])
+	_registrar("%s tela=%s heroi=%s moedas=%d xp=%d h1=%d vencidos=%s" % [etapa, current_scene.name, p.protagonista, p.moedas,
+		p.herois[p.protagonista].xp, p.herois[p.protagonista].habilidades[0], p.vencidos])
 
 
 # Em arquivo: a versão release só descarrega o console ao fechar.

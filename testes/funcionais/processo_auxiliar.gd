@@ -16,9 +16,10 @@ func _executar() -> void:
 		quit(1)
 		return
 	var perfil = load("res://scripts/modelos/perfil.gd").new()
-	perfil.classe = "arqueiro"
+	perfil.protagonista = "arqueiro_atirador"
 	perfil.moedas = 777
-	perfil.melhorias = {"vida": 2, "dano": 5, "recarga": 1}
+	perfil.herois = {"arqueiro_atirador": {"xp": 650, "habilidades": [3, 2, 1, 1]}, "mago_de_fogo": {"xp": 78, "habilidades": [1, 1, 1, 1]}}
+	perfil.vitorias = {"vau_do_moinho": {"arqueiro": 2, "mago": 1}}
 	perfil.vencidos = ["vau_do_moinho", "bosque_dos_sussurros"]
 	perfil.tempo = 3723.5
 	if "--acao=gravar" in OS.get_cmdline_args():
