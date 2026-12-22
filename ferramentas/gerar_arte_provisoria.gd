@@ -2,25 +2,27 @@ extends SceneTree
 # Gera a arte provisória da batalha, toda original e feita de retângulos. Uso:
 #   Godot --no-window --path <projeto> --script res://ferramentas/gerar_arte_provisoria.gd
 #
-# Atlas 1024x2304 em células de 128x128. Cada tipo ocupa duas linhas:
+# Atlas 1024x3584 em células de 128x128. Cada tipo ocupa duas linhas:
 #   linha 1: 8 quadros de caminhada
 #   linha 2: 4 de ataque, 2 parado, 2 de morte
 # Linhas 0-1 guerreiro, 2-3 soldado, 4-5 inimigo; 8-9 mago, 10-11 arqueiro,
-# 12-13 sacerdote, 14-15 atirador, 16-17 inimigo resistente. Nas linhas 6-7
+# 12-13 clérigo, 14-15 projéteis, 16-17 pesada inimiga, 18-19 pesada aliada,
+# 20-21 projéteis inimigos, 22-23 curandeiro aliado, 24-25 curandeiro inimigo,
+# 26-27 o chefe Hargo Vult. Nas linhas 6-7
 # ficam as fortalezas (256x256), a área branca das barras e as formas dos
 # projéteis e clarões, brancas para receberem cor no jogo.
 
 const C := 128
 const PELE := Color("e0b48c")
 const ACO := Color("cfd4dc")
-const LINHAS := [0, 2, 4, 8, 10, 12, 14, 16] # primeira linha de cada tipo
+const LINHAS := [0, 2, 4, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26] # primeira linha de cada tipo
 const OURO := Color("f2c84b")
 
 var _img := Image.new()
 
 
 func _init() -> void:
-	_img.create(1024, 2304, false, Image.FORMAT_RGBA8)
+	_img.create(1024, 3584, false, Image.FORMAT_RGBA8)
 	for tipo in LINHAS.size():
 		var linha: int = LINHAS[tipo]
 		for q in 8:
@@ -160,6 +162,79 @@ func _corpo(tipo: int, o: Vector2, passo: float, y: float, golpe: float) -> void
 			_r(o, 56, 48 + y, 5, 9, Color("f0e6cf"))
 			_r(o, 100 + golpe * 0.4, 60 + y, 8, 40, Color("6b4c30"))
 			_r(o, 95 + golpe * 0.4, 28 + y, 18, 34, Color("4a3320"))
+		8: # Infantaria pesada aliada: couraça larga, elmo fechado, escudo torre e maça.
+			_r(o, 40 + passo * 0.7, 98, 16, 26, Color("1d5b46"))
+			_r(o, 66 - passo * 0.7, 98, 16, 26, Color("1d5b46"))
+			_r(o, 34, 48 + y, 56, 54, ACO)
+			_r(o, 34, 78 + y, 56, 8, Color("35a07a"))
+			_r(o, 26, 44 + y, 22, 16, Color("9aa3b0"))
+			_r(o, 48, 20 + y, 30, 30, Color("9aa3b0"))
+			_r(o, 58, 32 + y, 20, 5, Color("20242c"))
+			_r(o, 58, 12 + y, 8, 10, Color("35a07a"))
+			_r(o, 88 + golpe * 0.4, 34 + y, 6, 50, Color("6b4c30"))
+			_r(o, 82 + golpe * 0.4, 22 + y, 18, 18, Color("7d8694"))
+			_r(o, 70, 54 + y, 26, 58, Color("3568c9"))
+			_r(o, 80, 60 + y, 6, 46, Color.white)
+			_r(o, 74, 76 + y, 18, 6, Color.white)
+		9: # Projéteis inimigo: encurvado, focinho comprido e zarabatana.
+			_r(o, 48 + passo, 98, 10, 26, Color("4b1a22"))
+			_r(o, 64 - passo, 98, 10, 26, Color("4b1a22"))
+			_r(o, 40, 64 + y, 36, 38, Color("b3353a"))
+			_r(o, 34, 52 + y, 12, 34, Color("6b4c30"))
+			_r(o, 52, 40 + y, 26, 24, Color("7f9a4a"))
+			_r(o, 74, 48 + y, 14, 9, Color("7f9a4a"))
+			_r(o, 44, 32 + y, 28, 12, Color("4b1a22"))
+			_r(o, 68, 44 + y, 5, 5, Color("ffdf3a"))
+			_r(o, 74 - golpe * 0.2, 58 + y, 44, 6, Color("c9b27a"))
+		10: # Curandeiro aliado: túnica clara, capuz verde e lanterna com cruz.
+			_r(o, 46, 56 + y, 34, 40, Color("dfeee4"))
+			_r(o, 42, 92 + y, 42, 30 - y, Color("dfeee4"))
+			_r(o, 50 + passo * 0.6, 120, 10, 4, Color("8a6a42"))
+			_r(o, 66 - passo * 0.6, 120, 10, 4, Color("8a6a42"))
+			_r(o, 52, 34 + y, 24, 22, PELE)
+			_r(o, 46, 26 + y, 30, 12, Color("35a07a"))
+			_r(o, 44, 32 + y, 10, 28, Color("35a07a"))
+			_r(o, 58, 66 + y, 8, 24, Color("d23f3f"))
+			_r(o, 50, 74 + y, 24, 8, Color("d23f3f"))
+			_r(o, 78 + golpe * 0.5, 62 + y, 18, 6, PELE)
+			_r(o, 92 + golpe * 0.5, 60 + y, 16, 22, Color("8affa5"))
+			_r(o, 92 + golpe * 0.5, 56 + y, 16, 5, Color("8a6a42"))
+		11: # Curandeiro inimigo: máscara de osso, manto escuro e cajado de caveira.
+			_r(o, 42, 60 + y, 40, 36, Color("4b1a22"))
+			_r(o, 38, 92 + y, 48, 30 - y, Color("4b1a22"))
+			_r(o, 46 + passo * 0.6, 120, 12, 4, Color("20090d"))
+			_r(o, 66 - passo * 0.6, 120, 12, 4, Color("20090d"))
+			_r(o, 50, 34 + y, 28, 28, Color("f0e6cf"))
+			_r(o, 66, 42 + y, 7, 7, Color("20090d"))
+			_r(o, 44, 26 + y, 8, 20, Color("b3353a"))
+			_r(o, 54, 20 + y, 8, 16, Color("b3353a"))
+			_r(o, 66, 24 + y, 8, 12, Color("b3353a"))
+			_r(o, 94 + golpe * 0.6, 40 + y, 5, 82, Color("6b4c30"))
+			_r(o, 87 + golpe * 0.6, 24 + y, 19, 18, Color("8affa5"))
+			_r(o, 98 + golpe * 0.6, 30 + y, 5, 5, Color("20090d"))
+		12: # Chefe Hargo Vult: crosta de sal, lampião no peito, corrente e picareta.
+			var couro := Color("4a4038")
+			var sal := Color("e4e8ee")
+			_r(o, 36 + passo * 0.6, 96, 20, 28, Color("2b2520"))
+			_r(o, 68 - passo * 0.6, 96, 20, 28, Color("2b2520"))
+			_r(o, 26, 46 + y, 72, 54, couro)
+			_r(o, 20, 36 + y, 30, 24, sal)
+			_r(o, 26, 28 + y, 12, 10, sal)
+			_r(o, 80, 40 + y, 20, 18, sal)
+			_r(o, 26, 88 + y, 72, 8, Color("8f949c"))
+			for i in 5:
+				_r(o, 28 + i * 14, 86 + y, 8, 12, Color("5c6068"))
+			_r(o, 50, 18 + y, 32, 32, Color("9aa8a4"))
+			_r(o, 46, 10 + y, 40, 12, Color("c9962f"))
+			_r(o, 62, 4 + y, 12, 10, Color("fff3a0"))
+			_r(o, 70, 28 + y, 8, 6, Color("ff5a3a"))
+			_r(o, 56, 40 + y, 28, 12, sal)
+			_r(o, 54, 62 + y, 16, 18, Color("ffb52e"))
+			_r(o, 52, 58 + y, 20, 5, Color("2b2520"))
+			_r(o, 98 + golpe * 0.3, 26 + y, 6, 70, Color("6b4c30"))
+			_r(o, 84 + golpe * 0.3, 22 + y, 34, 8, ACO)
+			_r(o, 80 + golpe * 0.3, 28 + y, 8, 8, ACO)
+			_r(o, 114 + golpe * 0.3, 28 + y, 8, 8, ACO)
 
 
 # Flecha, orbe e clarão. Brancos: a cor vem dos dados.
@@ -182,8 +257,8 @@ func _disco(centro: Vector2, raio: float, alfa_interno: float) -> void:
 
 
 func _caido(tipo: int, o: Vector2, q: int) -> void:
-	var cor: Color = [Color("2f63d6"), Color("35a07a"), Color("b3353a"), Color("6a3fb0"), Color("2f7d3b"), Color("e8e4d8"), Color("35a07a"), Color("5d2a4a")][tipo]
-	var cabeca: Color = [OURO, ACO, Color("7f9a4a"), Color("6a3fb0"), Color("245c2d"), OURO, Color("8a6a42"), Color("6f8f86")][tipo]
+	var cor: Color = [Color("2f63d6"), Color("35a07a"), Color("b3353a"), Color("6a3fb0"), Color("2f7d3b"), Color("e8e4d8"), Color("35a07a"), Color("5d2a4a"), ACO, Color("b3353a"), Color("dfeee4"), Color("4b1a22"), Color("4a4038")][tipo]
+	var cabeca: Color = [OURO, ACO, Color("7f9a4a"), Color("6a3fb0"), Color("245c2d"), OURO, Color("8a6a42"), Color("6f8f86"), Color("9aa3b0"), Color("7f9a4a"), Color("35a07a"), Color("f0e6cf"), Color("e4e8ee")][tipo]
 	if q == 0:
 		_r(o, 40, 80, 44, 40, cor)
 		_r(o, 70, 62, 26, 24, cabeca)

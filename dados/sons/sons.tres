@@ -1,4 +1,4 @@
-[gd_resource type="Resource" load_steps=59 format=2]
+[gd_resource type="Resource" load_steps=67 format=2]
 
 [ext_resource path="res://scripts/modelos/dados_sons.gd" type="Script" id=1]
 [ext_resource path="res://scripts/modelos/dados_som.gd" type="Script" id=2]
@@ -30,6 +30,10 @@
 [ext_resource path="res://audio/efeitos/certeiro.wav" type="AudioStream" id=28]
 [ext_resource path="res://audio/efeitos/julgamento.wav" type="AudioStream" id=29]
 [ext_resource path="res://audio/efeitos/bencao.wav" type="AudioStream" id=30]
+[ext_resource path="res://audio/efeitos/curar.wav" type="AudioStream" id=31]
+[ext_resource path="res://audio/efeitos/explosao.wav" type="AudioStream" id=32]
+[ext_resource path="res://audio/efeitos/aviso.wav" type="AudioStream" id=33]
+[ext_resource path="res://audio/efeitos/chefe.wav" type="AudioStream" id=34]
 
 [sub_resource type="Resource" id=1]
 script = ExtResource( 2 )
@@ -283,6 +287,42 @@ intervalo = 0.1
 maximo_de_vozes = 2
 prioridade = 4
 
+[sub_resource type="Resource" id=29]
+script = ExtResource( 2 )
+id = "curar"
+arquivo = ExtResource( 31 )
+volume_db = -19.0
+intervalo = 0.25
+maximo_de_vozes = 2
+prioridade = 2
+
+[sub_resource type="Resource" id=30]
+script = ExtResource( 2 )
+id = "explosao"
+arquivo = ExtResource( 32 )
+volume_db = -9.0
+intervalo = 0.1
+maximo_de_vozes = 2
+prioridade = 6
+
+[sub_resource type="Resource" id=31]
+script = ExtResource( 2 )
+id = "aviso"
+arquivo = ExtResource( 33 )
+volume_db = -6.0
+intervalo = 0.5
+maximo_de_vozes = 1
+prioridade = 9
+
+[sub_resource type="Resource" id=32]
+script = ExtResource( 2 )
+id = "chefe"
+arquivo = ExtResource( 34 )
+volume_db = -6.0
+intervalo = 1.0
+maximo_de_vozes = 1
+prioridade = 9
+
 [resource]
 script = ExtResource( 1 )
-lista = [ SubResource( 1 ), SubResource( 2 ), SubResource( 3 ), SubResource( 4 ), SubResource( 5 ), SubResource( 6 ), SubResource( 7 ), SubResource( 8 ), SubResource( 9 ), SubResource( 10 ), SubResource( 11 ), SubResource( 12 ), SubResource( 13 ), SubResource( 14 ), SubResource( 15 ), SubResource( 16 ), SubResource( 17 ), SubResource( 18 ), SubResource( 19 ), SubResource( 20 ), SubResource( 21 ), SubResource( 22 ), SubResource( 23 ), SubResource( 24 ), SubResource( 25 ), SubResource( 26 ), SubResource( 27 ), SubResource( 28 ) ]
+lista = [ SubResource( 1 ), SubResource( 2 ), SubResource( 3 ), SubResource( 4 ), SubResource( 5 ), SubResource( 6 ), SubResource( 7 ), SubResource( 8 ), SubResource( 9 ), SubResource( 10 ), SubResource( 11 ), SubResource( 12 ), SubResource( 13 ), SubResource( 14 ), SubResource( 15 ), SubResource( 16 ), SubResource( 17 ), SubResource( 18 ), SubResource( 19 ), SubResource( 20 ), SubResource( 21 ), SubResource( 22 ), SubResource( 23 ), SubResource( 24 ), SubResource( 25 ), SubResource( 26 ), SubResource( 27 ), SubResource( 28 ), SubResource( 29 ), SubResource( 30 ), SubResource( 31 ), SubResource( 32 ) ]

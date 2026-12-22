@@ -1,0 +1,23 @@
+[remap]
+
+importer="wav"
+type="AudioStreamSample"
+path="res://.import/chefe.wav-747670e0ecaa8d2e8df3056e91204179.sample"
+
+[deps]
+
+source_file="res://audio/efeitos/chefe.wav"
+dest_files=[ "res://.import/chefe.wav-747670e0ecaa8d2e8df3056e91204179.sample" ]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=0
