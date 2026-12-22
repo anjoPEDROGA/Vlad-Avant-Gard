@@ -151,11 +151,21 @@ Ph pediu a campanha completa, com menu, salvamento, lore, mapa com cinco estági
 - O carregamento dura no mínimo 2 s e, sem nenhuma tecla, segue sozinho aos 7 s.
 - As 16 mensagens de `dados/lore/lore.tres` são originais. A mesma não aparece duas vezes seguidas.
 - Abandonar pede confirmação e conta como derrota. Fechar a janela no meio da batalha não conta: ela não rende nem gasta nada.
-- Não há controle de volume, porque ainda não há áudio.
+- O controle de volume chegou na Fase 5.
 
 **Campanha com um jogador simulado, não com pessoas**, comprando melhorias entre os estágios: as quatro classes venceram os cinco na primeira tentativa, sem usar poção, entre 63 e 122 s por estágio. Sobraram 410 moedas em cada uma. Isso indica que a campanha está fácil para quem joga bem. Parado, perdeu nos cinco, entre 57 e 70 s.
 
-## 7. Em aberto, para Ph decidir
+## 7. Implementado na Fase 5 (PROPOSTA)
+
+Nenhuma regra, atributo, preço, recompensa ou dificuldade mudou nesta fase.
+
+- **Sons provisórios:** 20 efeitos originais, gerados por script. Falta Ph ouvir e dizer se agradam.
+- **Sem música:** não dá para julgar por script se uma música é agradável, então ela ficou de fora.
+- **Volumes:** geral e efeitos, de 0 a 100% em passos de 10, começando em 80%, e um botão que liga e desliga o som.
+- **Pausa:** a batalha silencia, e os botões continuam soando.
+- **Ícone provisório:** o Guerreiro da arte provisória.
+
+## 8. Em aberto, para Ph decidir
 
 - **Valores e regras da Fase 4:** em 22/12/2026, Ph decidiu manter a seção 6 como está por enquanto. Regras, atributos e dados serão revistos depois; até lá, continuam provisórios.
 

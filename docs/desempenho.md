@@ -1,6 +1,6 @@
 # Desempenho
 
-**Resultado:** com IA e combate (Fase 2), 32, 48 e 64 unidades rodaram a 59,69 FPS em média, no limite da tela, igual à Fase 1. O custo aparece no processador: com 64 unidades, o uso passou de 9,4% para 24,3% de um núcleo.
+**Resultado:** com o combate completo e som (Fase 5), 32, 48 e 64 unidades rodaram a 59,69, 59,30 e 59,33 FPS em média, com vsync e tela cheia. Nenhum quadro passou de 33,3 ms. **Limite recomendado: 64 unidades.**
 
 ## Metas
 
@@ -189,3 +189,40 @@ Na primeira execução (`20261221-2340-curta`), o pior quadro com vsync foi de 3
 - **Carregamento:** o pior quadro foi de 139 ms no primeiro, ao montar a batalha, e de 25 ms no outro.
 - 36 draw calls e cerca de 20 MB de memória estática do Godot, que não é a memória física total do processo.
 - Leituras avulsas, sem dados brutos salvos.
+
+## Fase 5: benchmark principal, 22/12/2026, das 0h59 à 1h04
+
+**Cenário:** combate completo da Fase 3 (Mago com habilidades, três heróis aliados, atiradores, inimigos resistentes) com os sons tocando em volume baixo. Mesmo método da Fase 2: tela cheia em 1366x768, 40 s com vsync e 25 s sem, 8 s de aquecimento descartados, 40 de vida nas tropas, um processo por vez.
+
+**Versão medida:** `.exe` release de teste (`build/teste/VladTeste.exe`), com o mesmo código do jogo mais o benchmark. As fases anteriores usaram o Godot em modo de depuração.
+
+**Condições:** na tomada, plano "Alto desempenho", de 2.055 a 2.171 MB livres. **O Firefox estava aberto, com janela**, além do Claude, do Steam e do Edge em segundo plano. Na Fase 2 não havia navegador com janela e a memória livre era de cerca de 2,7 GB.
+
+| Unidades | Vsync | Fase | FPS médio | Menor | p99 (ms) | Pior (ms) | Simulação média / pior (ms) | Física máx. (MB) | CPU de um núcleo |
+|---|---|---|---|---|---|---|---|---|---|
+| 32 | Sim | 2 | 59,69 | 59,67 | 16,90 | 17,14 | 0,879 / 2,56 | 227,2 | 19,5% |
+| 32 | Sim | 5 | 59,69 | 59,64 | 17,58 | 20,23 | 1,102 / 4,42 | 227,1 | 20,6% |
+| 48 | Sim | 2 | 59,69 | 59,68 | 16,91 | 17,18 | 1,362 / 3,98 | 225,6 | 21,8% |
+| 48 | Sim | 5 | 59,30 | 58,88 | 17,64 | 17,80 | 1,553 / 3,70 | 223,7 | 27,8% |
+| 64 | Sim | 2 | 59,69 | 59,68 | 16,90 | 17,25 | 1,830 / 4,66 | 225,6 | 24,3% |
+| 64 | Sim | 5 | 59,33 | 58,96 | 17,48 | 17,72 | 2,017 / 5,03 | 223,8 | 31,3% |
+| 32 | Não | 2 | 238,27 | 236,75 | 5,12 | 13,18 | 1,053 / 2,76 | 230,9 | 84,4% |
+| 32 | Não | 5 | 164,95 | 155,79 | 7,87 | 9,58 | 1,519 / 4,43 | 234,3 | 99,5% |
+| 48 | Não | 2 | 228,96 | 227,77 | 5,75 | 13,24 | 1,425 / 3,46 | 231,0 | 88,7% |
+| 48 | Não | 5 | 149,06 | 135,89 | 9,01 | 11,87 | 2,042 / 6,95 | 229,9 | 99,9% |
+| 64 | Não | 2 | 221,73 | 219,79 | 6,64 | 13,21 | 1,780 / 5,36 | 231,1 | 94,1% |
+| 64 | Não | 5 | 137,35 | 132,10 | 9,47 | 15,08 | 2,608 / 6,31 | 229,3 | 99,5% |
+
+Foram 38 draw calls, até 8 vozes de som ao mesmo tempo e de 200 a 358 mortes repostas por execução. Todas terminaram com código 0, sem erros nem travamentos. Dados brutos em `testes/benchmark_ia/resultados/20261222-0059-media/`.
+
+### Leitura
+
+- Com vsync, o jogo fica praticamente no limite da tela. A menor janela de 1 segundo foi de 58,88 FPS, acima do patamar de 55 que pediria investigação.
+- Com 48 e 64 unidades, o FPS ficou 0,3 a 0,4 abaixo da Fase 2, sem quadro perdido. A causa não foi isolada; o Firefox aberto é uma das diferenças.
+- Sem vsync, o FPS caiu 38% com 64 unidades em relação à Fase 2, por causa do cenário mais pesado e das outras diferenças citadas. O processador chega a 100% de um núcleo e é o próximo limite.
+- **Recomendação:** manter 64 unidades. Mesmo o pior quadro sem vsync, de 15,08 ms, cabe nos 16,67 ms de 60 FPS.
+
+### Limitações
+
+- Uma rodada curta por configuração, em um só computador. Não mostra o efeito do aquecimento em sessões longas.
+- O custo isolado do som não foi medido.

@@ -2,7 +2,7 @@
 
 Jogo 2D de ação e estratégia em rolagem lateral, com temática de fantasia, para Windows. É inspirado no Brave Heroes original, da Com2uS (2013).
 
-**Situação atual:** Fase 4 concluída. O jogo tem menu, três espaços de salvamento, campanha com cinco estágios, melhorias do herói, loja e batalha com quatro classes. Arte, nomes e valores são provisórios e ainda não há áudio. Veja o [ROADMAP.md](ROADMAP.md).
+**Situação atual:** Fase 5 pronta para Ph avaliar. O protótipo é um único `.exe`, com campanha de cinco estágios, quatro classes, loja, melhorias, salvamento e sons. Arte, sons, nomes e valores são provisórios. Veja o [ROADMAP.md](ROADMAP.md).
 
 ## Requisitos
 
@@ -12,7 +12,19 @@ Jogo 2D de ação e estratégia em rolagem lateral, com temática de fantasia, p
 
 Computador de referência: Intel Core i5-2430M, Intel HD Graphics 3000 (driver 9.17.10.4459), 6 GB de RAM, tela 1366x768 a 60 Hz, Windows 10 Pro build 19045.
 
-## Como abrir
+## Jogar pelo .exe
+
+Abra `build\VladAvantGard.exe` com dois cliques. Ele não precisa do Godot nem do projeto e pode ser copiado para outra pasta. O executável não é assinado, então o Windows pode mostrar um aviso na primeira vez em outro computador.
+
+Para gerar de novo, no PowerShell:
+
+```powershell
+C:\Vlad-Avant-Gard\ferramentas\exportar.ps1
+```
+
+É preciso ter o modelo de exportação oficial `windows_64_release.exe`, do Godot 3.6.3 Standard, em `%APPDATA%\Godot\templates\3.6.3.stable\`. A pasta `build/` não vai para o Git.
+
+## Como abrir o projeto
 
 1. Abra `C:\Godot\Godot_v3.6.3-stable_win64.exe`.
 2. Clique em **Importar** e escolha `C:\Vlad-Avant-Gard\project.godot`.
@@ -32,7 +44,7 @@ C:\Godot\Godot_v3.6.3-stable_win64.exe --path C:\Vlad-Avant-Gard
 4. **Pronto:** escolha quantas poções levar e inicie a batalha.
 5. O jogo salva sozinho após cada batalha, compra ou melhoria.
 
-Os salvamentos e as configurações ficam em `%APPDATA%\Godot\app_userdata\Vlad Avant-Gard\`.
+O `.exe` e o projeto usam a mesma pasta. Os salvamentos e as configurações ficam em `%APPDATA%\Godot\app_userdata\Vlad Avant-Gard\`.
 
 ## Controles
 
@@ -67,7 +79,13 @@ C:\Godot\Godot_v3.6.3-stable_win64.exe --path C:\Vlad-Avant-Gard res://cenas/tel
 C:\Vlad-Avant-Gard\testes\funcionais\executar.ps1
 ```
 
-Roda até quatro processos ao mesmo tempo, sem janela: batalha, Fase 3, partidas completas, campanha e a campanha inteira com cada classe. No fim, abre uma janela por alguns segundos para testar tela cheia e vsync. O código de saída é a quantidade de reprovações e erros e o log fica em `testes/funcionais/resultados/`. Os testes usam uma pasta própria em `%TEMP%` e não tocam nos salvamentos de quem joga.
+Roda até quatro processos ao mesmo tempo, sem janela e sem som: batalha, Fase 3, partidas completas, campanha, áudio e a campanha inteira com cada classe. No fim, abre uma janela por alguns segundos para testar tela cheia e vsync. O código de saída é a quantidade de reprovações e erros e o log fica em `testes/funcionais/resultados/`. Os testes usam uma pasta própria em `%TEMP%` e não tocam nos salvamentos de quem joga.
+
+Para testar o `.exe`, copiado para fora do projeto:
+
+```powershell
+C:\Vlad-Avant-Gard\testes\executavel\executar.ps1
+```
 
 ## Benchmark
 
@@ -77,7 +95,7 @@ Fica em `testes/benchmark/` e não faz parte do jogo. No PowerShell:
 C:\Vlad-Avant-Gard\testes\benchmark\executar.ps1 -Serie curta
 ```
 
-`-Serie longa` executa a sequência completa, de cerca de 17 minutos. Feche navegadores e o Godot antes. O benchmark com IA e combate fica em `testes/benchmark_ia/` e aceita as mesmas séries e também `-Serie media`, de menos de 5 minutos. Com `-Completo`, inclui habilidades, projéteis e heróis aliados. Metodologia e resultados: [docs/desempenho.md](docs/desempenho.md).
+`-Serie longa` executa a sequência completa, de cerca de 17 minutos. Feche navegadores e o Godot antes. O benchmark com IA e combate fica em `testes/benchmark_ia/` e aceita as mesmas séries e também `-Serie media`, de menos de 5 minutos. Com `-Completo`, inclui habilidades, projéteis e heróis aliados; com `-Som`, os sons. `-Exe` mede uma versão release, gerada por `ferramentas\exportar.ps1 -Teste`. Metodologia e resultados: [docs/desempenho.md](docs/desempenho.md).
 
 ## Documentação
 

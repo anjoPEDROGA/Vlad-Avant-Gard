@@ -21,7 +21,7 @@
 | Testes funcionais | `testes/funcionais/` |
 | Benchmarks, isolados do jogo | `testes/benchmark/`, `testes/benchmark_ia/` |
 
-Equipamentos, chefes e áudio ainda não existem.
+Equipamentos, chefes e música ainda não existem.
 
 ## Campanha
 
@@ -30,10 +30,11 @@ Fluxo: Menu > Campanha > Carregamento > Batalha > Resultado > Campanha.
 | Arquivo em `scripts/servicos/` | Responsabilidade |
 |---|---|
 | `salvamento.gd` | Lê e grava os três espaços |
-| `configuracoes.gd` | Tela cheia e vsync, em `config.cfg` |
+| `configuracoes.gd` | Tela cheia, vsync e volumes, em `config.cfg` |
 | `navegacao.gd` | Troca de telas |
 | `campanha.gd` | Regras sobre o perfil ativo: estágios, compras, melhorias, pedido e resultado |
 | `janela.gd` | F11 |
+| `audio.gd` | Sons e volumes |
 
 - **Fonte única:** o perfil (`scripts/modelos/perfil.gd`) fica em `campanha.gd`. As telas leem dele a cada sinal `alterada` e não guardam cópia.
 - **Melhorias:** `classe_melhorada()` cria uma cópia da classe. Os dados originais não mudam, e os heróis aliados não recebem melhorias.
@@ -42,6 +43,23 @@ Fluxo: Menu > Campanha > Carregamento > Batalha > Resultado > Campanha.
 **Gravação:** escreve em `espaco_N.tmp`, confere lendo de volta, renomeia o atual para `espaco_N.bak` e troca. A leitura tenta, em ordem, o principal, o temporário e a cópia. Valores fora do limite são corrigidos ao ler. Ao gravar por cima de um arquivo ilegível, ele vira `espaco_N.preservado-*`. Ao mudar o formato, aumente `VERSAO` e converta os antigos: hoje só a versão 1 é aceita.
 
 **Para criar um item da loja:** crie um arquivo em `dados/itens/` e inclua-o em `itens`, em `dados/campanha.tres`. **Para criar um estágio da campanha:** crie o arquivo em `dados/estagios/`, com `id` único, e inclua-o em `estagios`. O mapa hoje tem posição para cinco. Não mude um `id` já usado: ele está nos salvamentos.
+
+## Áudio
+
+- `audio.gd` ouve sinais e ninguém o chama. Botões e telas de batalha são reconhecidos quando entram na cena. A batalha só avisa o que aconteceu, por `registro.acontecimento(tipo, x)`, e nada na simulação depende disso.
+- Os sons e suas regras ficam em `dados/sons/sons.tres`: volume, intervalo mínimo entre repetições, cópias simultâneas e prioridade.
+- São 16 vozes. Com todas ocupadas, um som mais importante toma a voz do menos importante; os demais são descartados. Um limitador segura o pico.
+- O que acontece fora da tela toca 10 dB mais baixo.
+- Sem dispositivo de áudio, o Godot usa um driver mudo e o jogo segue igual.
+- `ferramentas/gerar_sons_provisorios.gd` cria os 20 arquivos por síntese.
+
+**Para criar um som:** ponha o arquivo em `audio/efeitos/` e uma entrada em `dados/sons/sons.tres`. Uma habilidade usa o som indicado no campo `som`.
+
+## Exportação
+
+- `export_presets.cfg` tem duas predefinições: `Windows`, o jogo, sem testes, benchmarks, ferramentas, documentos nem telas técnicas; e `Teste`, com os benchmarks.
+- `ferramentas/exportar.ps1` aplica o ícone em uma cópia do modelo oficial, com funções do próprio Windows, e exporta um arquivo único.
+- `testes/executavel/` dirige o `.exe` com scripts de fora do pacote e com `APPDATA` apontando para uma pasta temporária.
 
 **Testes:** `--pasta-dados=<pasta>` muda onde ficam salvamentos e configurações.
 
@@ -71,6 +89,7 @@ Fluxo: Menu > Campanha > Carregamento > Batalha > Resultado > Campanha.
 - A IA escolhe alvo e fileira 5 vezes por segundo, em instantes diferentes para cada unidade, e anda a cada quadro.
 - O HUD só escuta sinais e emite pedidos.
 - Reiniciar cria outra instância da batalha, para nenhum estado antigo sobreviver.
+- Perto das fortalezas, cada fileira é desenhada um pouco à frente da de trás. Só o desenho muda (`Sprite.offset`): posição, alcance e resultado são os mesmos.
 - O HUD anota as mudanças e se atualiza no máximo uma vez por quadro.
 - Projéteis e marcas de área são reaproveitados (pooling), com quantidade fixa por batalha.
 - **Unidades não são reaproveitadas:** elas surgem poucas por vez. Só vale rever se o benchmark com IA apontar custo na criação.

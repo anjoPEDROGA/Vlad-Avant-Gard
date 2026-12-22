@@ -1,5 +1,34 @@
 # Alterações
 
+## Fase 5 (pronta em 22/12/2026, à espera da avaliação de Ph)
+
+### Adicionado
+- **Jogo em um único `.exe`**, de 64 bits, que não precisa do Godot nem do projeto. `ferramentas/exportar.ps1` gera de novo.
+- 20 sons provisórios originais, criados por script. Volume geral, volume dos efeitos e botão de som nas configurações.
+- Limites de vozes e de repetição, e um limitador, para uma batalha cheia não estourar.
+- Ícone provisório.
+- 9 testes de áudio e do desvio visual, e testes do próprio `.exe`, com fechamento e reabertura de verdade.
+
+### Alterado
+- Perto das fortalezas, cada fileira aparece um pouco deslocada em relação à de trás. Só o desenho mudou: as partidas terminam com os mesmos números.
+- O carregamento prepara uma parte por quadro.
+- Nenhuma regra, atributo, preço, recompensa ou dificuldade mudou.
+
+### Corrigido
+- **Sobreposição perto da fortaleza inimiga:** a parte coberta dos corpos caiu de cerca de 26% para 10%, na média das quatro classes.
+- **Engasgo no carregamento:** o pior quadro caiu de 96 para 33 ms na mesma medição. Na Fase 4 tinha chegado a 139 ms.
+- **Testes interrompidos contavam como aprovados:** um erro de script no meio de um teste não o reprovava. Agora reprova. O executor já acusava esses erros pelo console.
+- **Teste de reinício:** contava ouvintes de um sinal e não previa o serviço de áudio. Agora confere quais são e que nenhum se repete.
+
+### Medido
+- Benchmark principal com 32, 48 e 64 unidades: 59,69, 59,30 e 59,33 FPS com vsync. O limite de 64 unidades fica mantido.
+
+### Investigado, sem mudança
+- **F11:** a troca causa um único quadro longo, de 34 ms ao entrar e 51 ms ao sair. Os "50 FPS" vistos antes eram a primeira leitura do contador.
+
+### Fora desta fase
+- Música: não dá para julgar por script se é agradável.
+
 ## Fase 4 (concluída em 22/12/2026)
 
 ### Avaliação
