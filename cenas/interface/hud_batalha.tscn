@@ -160,39 +160,55 @@ custom_styles/panel = SubResource( 1 )
 [node name="Ouro" type="Label" parent="Base"]
 margin_left = 20.0
 margin_top = 8.0
-margin_right = 200.0
+margin_right = 118.0
 margin_bottom = 48.0
 custom_colors/font_color = Color( 1, 0.85, 0.35, 1 )
 valign = 1
 
-[node name="Recrutar" type="Button" parent="Base"]
-margin_left = 210.0
+[node name="Acoes" type="HBoxContainer" parent="Base"]
+margin_left = 120.0
+margin_top = 6.0
+margin_right = 1040.0
+margin_bottom = 50.0
+mouse_filter = 2
+custom_constants/separation = 6
+
+[node name="Mensagem" type="Label" parent="Base"]
+margin_left = 1050.0
 margin_top = 8.0
-margin_right = 560.0
+margin_right = 1356.0
 margin_bottom = 48.0
+custom_colors/font_color = Color( 1, 0.6, 0.5, 1 )
+valign = 1
+
+[node name="Tropas" type="HBoxContainer" parent="."]
+margin_left = 20.0
+margin_top = 92.0
+margin_right = 960.0
+margin_bottom = 136.0
+mouse_filter = 2
+custom_constants/separation = 6
+
+[node name="Ajuda" type="Label" parent="."]
+margin_left = 906.0
+margin_top = 92.0
+margin_right = 1346.0
+margin_bottom = 136.0
+align = 2
+text = "A/D ou setas: mover   Espaço ou J: atacar
+F11: tela cheia"
+
+[node name="Modelo" type="Button" parent="."]
+visible = false
+margin_right = 150.0
+margin_bottom = 44.0
+custom_colors/font_color_disabled = Color( 0.68, 0.68, 0.72, 1 )
 focus_mode = 0
 enabled_focus_mode = 0
 custom_styles/hover = SubResource( 7 )
 custom_styles/pressed = SubResource( 7 )
 custom_styles/disabled = SubResource( 8 )
 custom_styles/normal = SubResource( 6 )
-
-[node name="Mensagem" type="Label" parent="Base"]
-margin_left = 580.0
-margin_top = 8.0
-margin_right = 860.0
-margin_bottom = 48.0
-custom_colors/font_color = Color( 1, 0.6, 0.5, 1 )
-valign = 1
-
-[node name="Ajuda" type="Label" parent="Base"]
-margin_left = 860.0
-margin_top = 8.0
-margin_right = 1346.0
-margin_bottom = 48.0
-align = 2
-valign = 1
-text = "A/D ou setas: mover   Espaço ou J: atacar   F11: tela cheia"
 
 [node name="Fim" type="Panel" parent="."]
 margin_left = 403.0
@@ -218,9 +234,9 @@ margin_bottom = 160.0
 align = 1
 
 [node name="Reiniciar" type="Button" parent="Fim"]
-margin_left = 150.0
+margin_left = 20.0
 margin_top = 180.0
-margin_right = 410.0
+margin_right = 270.0
 margin_bottom = 226.0
 focus_mode = 0
 enabled_focus_mode = 0
@@ -228,3 +244,15 @@ custom_styles/hover = SubResource( 7 )
 custom_styles/pressed = SubResource( 7 )
 custom_styles/normal = SubResource( 6 )
 text = "[R] Reiniciar batalha"
+
+[node name="TrocarClasse" type="Button" parent="Fim"]
+margin_left = 290.0
+margin_top = 180.0
+margin_right = 540.0
+margin_bottom = 226.0
+focus_mode = 0
+enabled_focus_mode = 0
+custom_styles/hover = SubResource( 7 )
+custom_styles/pressed = SubResource( 7 )
+custom_styles/normal = SubResource( 6 )
+text = "[T] Trocar classe"
