@@ -8,6 +8,7 @@ extends "res://testes/benchmark/benchmark.gd"
 #   --bench-vida=40        vida de soldados e inimigos; 0 mantém a dos dados
 #   --bench-completo=sim   Fase 3: herói e três aliados usando habilidades,
 #                          atiradores com projéteis e inimigos resistentes
+#   --bench-som=sim        Fase 5: toca os sons da batalha, em volume baixo
 
 const CENA_BATALHA := preload("res://cenas/batalha/batalha.tscn")
 const CENA_HUD := preload("res://cenas/interface/hud_batalha.tscn")
@@ -31,11 +32,13 @@ var _habilidades := 0
 var _hud: CanvasLayer
 var _projeteis_max := 0
 var _pedidas := []
+var _vozes_max := 0
 
 
 func _init() -> void:
 	_opcoes["vida"] = "0"
 	_opcoes["completo"] = "nao"
+	_opcoes["som"] = "nao"
 
 
 func _criar_unidades() -> void:
@@ -68,6 +71,10 @@ func _criar_unidades() -> void:
 	if _completo:
 		for i in 3:
 			_batalha.recrutar_heroi(i)
+	if _opcoes["som"] == "sim":
+		var audio := get_node("/root/Audio")
+		audio.acompanhar(_batalha)
+		AudioServer.set_bus_volume_db(0, -30.0) # o custo é o mesmo em qualquer volume
 	_repor()
 
 
@@ -128,6 +135,7 @@ func _atualizar_texto(agora: int) -> void:
 	if _medindo:
 		_repostos += criados
 		_menor_total = int(min(_menor_total, _batalha.registro.total()))
+		_vozes_max = int(max(_vozes_max, get_node("/root/Audio").vozes_ativas()))
 		_projeteis_max = int(max(_projeteis_max, _batalha.projeteis.quantidade_ativa()))
 		_sim_soma += custo
 		_sim_pior = int(max(_sim_pior, custo))
@@ -153,6 +161,8 @@ func _finalizar() -> void:
 		"mortes_repostas": _repostos,
 		"atacando_media": "%.1f" % (_lutando_soma / float(max(1, _draw_calls_amostras))),
 		"completo": _opcoes["completo"],
+		"som": _opcoes["som"],
+		"vozes_max": _vozes_max,
 		"habilidades_do_heroi": _habilidades,
 		"projeteis_max": _projeteis_max,
 		"simulacao_media_ms": "%.3f" % (_sim_soma / 1000.0 / max(1, _sim_quadros)),

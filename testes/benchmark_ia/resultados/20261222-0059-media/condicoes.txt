@@ -1,0 +1,6 @@
+﻿programa: exe release 9E039103D444E19E68DDAB304C2CBF3848105A9D567C2910C878DCB87F9EDA2A
+plano: GUID do Esquema de Energia: 4c3e6013-6eb8-48ff-8aff-da26197eb577  (Alto desempenho)
+bateria:  (2 = na tomada)
+janelas: claude, explorer, firefox, svchost, TextInputHost
+em segundo plano: claude x7, firefox x11, msedge x6, steam x1
+livre: 2170 MB

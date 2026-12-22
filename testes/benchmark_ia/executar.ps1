@@ -5,12 +5,18 @@
 #   -Completo      cenario da Fase 3: habilidades, projeteis e herois aliados
 #   -Serie longa   mesma sequencia da Fase 1; -Segundos define a duracao com vsync
 #                  e -Repetir acrescenta a rodada na ordem inversa
+#   -Som           Fase 5: com os sons da batalha, em volume baixo
+#   -Exe           usa um .exe de teste (ferramentas\exportar.ps1 -Teste) em vez do Godot
+#   -ComNavegador  mede mesmo com navegador aberto; a condicao vai para condicoes.txt
 # A serie longa nao comeca com navegador ou outro Godot aberto, nem na bateria.
 param([ValidateSet('curta','media','longa')][string]$Serie = 'curta',
       [int]$Segundos = 150,
       [int]$Vida = 0,
       [switch]$Completo,
       [switch]$Repetir,
+      [switch]$Som,
+      [switch]$ComNavegador,
+      [string]$Exe = '',
       [string]$Godot = 'C:\Godot\Godot_v3.6.3-stable_win64.exe')
 $ErrorActionPreference = 'Stop'
 $projeto = (Resolve-Path "$PSScriptRoot\..\..").Path
@@ -22,11 +28,12 @@ function N($v) { ([math]::Round($v, 1)).ToString([Globalization.CultureInfo]::In
 function Executar($ordem, $un, $dur, $aq, $vsync, $cheia, $captura) {
     $nome = '{0:00}-{1}un-vsync_{2}-telacheia_{3}' -f $ordem, $un, $vsync, $cheia
     $base = "$pasta\$nome"
-    $a = "--path `"$projeto`" res://testes/benchmark_ia/benchmark_ia.tscn --bench-unidades=$un --bench-duracao=$dur --bench-aquecimento=$aq --bench-vsync=$vsync --bench-telacheia=$cheia --bench-vida=$Vida --bench-completo=$(if ($Completo) { 'sim' } else { 'nao' }) `"--bench-csv=$base.csv`""
+    $caminho = if ($Exe) { '' } else { "--path `"$projeto`" " }
+    $a = "${caminho}res://testes/benchmark_ia/benchmark_ia.tscn --bench-unidades=$un --bench-duracao=$dur --bench-aquecimento=$aq --bench-vsync=$vsync --bench-telacheia=$cheia --bench-vida=$Vida --bench-completo=$(if ($Completo) { 'sim' } else { 'nao' }) --bench-som=$(if ($Som) { 'sim' } else { 'nao' }) --pasta-dados=`"$pasta\dados`" `"--bench-csv=$base.csv`""
     if ($captura) { $a += " `"--bench-captura=$base.png`"" }
     $livre = LivreMB
     $hora = Get-Date -Format 's'
-    $p = Start-Process $Godot -ArgumentList $a -RedirectStandardOutput "$base.log" -RedirectStandardError "$base.err.log" -PassThru
+    $p = Start-Process $(if ($Exe) { $Exe } else { $Godot }) -ArgumentList $a -RedirectStandardOutput "$base.log" -RedirectStandardError "$base.err.log" -PassThru
     $null = $p.Handle
     $rel = [Diagnostics.Stopwatch]::StartNew()
     $amostras = @(); $cpuAntes = 0.0; $tAntes = 0.0; $semResposta = 0
@@ -64,10 +71,13 @@ function Executar($ordem, $un, $dur, $aq, $vsync, $cheia, $captura) {
 if ($Serie -eq 'media' -and $Vida -eq 0) { $Vida = 40 }
 if ($Serie -ne 'curta') {
     $abertos = Get-Process | Where-Object { $_.Name -match '^(chrome|msedge|firefox|opera|brave|vivaldi|iexplore)$|^Godot' -and $_.MainWindowHandle -ne 0 } | Select-Object -ExpandProperty Name -Unique
-    if ($abertos) { throw "Feche antes de medir: $($abertos -join ', ')" }
+    if ($abertos -and -not $ComNavegador) { throw "Feche antes de medir: $($abertos -join ', ')" }
     if (Get-CimInstance Win32_Battery | Where-Object { $_.BatteryStatus -eq 1 }) { throw 'O computador esta na bateria.' }
 }
 New-Item -ItemType Directory $pasta | Out-Null
+$janelas = (Get-Process | Where-Object { $_.MainWindowHandle -ne 0 } | Select-Object -ExpandProperty Name -Unique) -join ', '
+$fundo = (Get-Process | Where-Object { $_.Name -match '^(chrome|msedge|firefox|steam|claude)$' } | Group-Object Name | ForEach-Object { "$($_.Name) x$($_.Count)" }) -join ', '
+"programa: $(if ($Exe) { 'exe release ' + (Get-FileHash $Exe).Hash } else { $Godot })`nplano: $((powercfg /getactivescheme) -join '')`nbateria: $((Get-CimInstance Win32_Battery).BatteryStatus) (2 = na tomada)`njanelas: $janelas`nem segundo plano: $fundo`nlivre: $(LivreMB) MB" | Set-Content "$pasta\condicoes.txt" -Encoding UTF8
 Write-Output "Resultados em $pasta"
 if ($Serie -eq 'curta') {
     $i = 1
