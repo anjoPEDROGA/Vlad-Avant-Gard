@@ -2,7 +2,7 @@
 
 Jogo 2D de ação e estratégia em rolagem lateral, com temática de fantasia, para Windows. É inspirado no Brave Heroes original, da Com2uS (2013).
 
-**Situação atual:** Fase 3 concluída. A batalha de teste tem quatro classes, habilidades, poções e heróis aliados. Houve só uma checagem curta de desempenho nesta fase; o benchmark principal foi adiado. Veja o [ROADMAP.md](ROADMAP.md).
+**Situação atual:** Fase 4 pronta para Ph avaliar. O jogo tem menu, três espaços de salvamento, campanha com cinco estágios, melhorias do herói, loja e batalha com quatro classes. Arte, nomes e valores são provisórios e ainda não há áudio. Veja o [ROADMAP.md](ROADMAP.md).
 
 ## Requisitos
 
@@ -16,8 +16,7 @@ Computador de referência: Intel Core i5-2430M, Intel HD Graphics 3000 (driver 9
 
 1. Abra `C:\Godot\Godot_v3.6.3-stable_win64.exe`.
 2. Clique em **Importar** e escolha `C:\Vlad-Avant-Gard\project.godot`.
-3. Pressione **F5** para executar e clique em **Iniciar batalha de teste**.
-4. Escolha a classe.
+3. Pressione **F5** para executar.
 
 Para jogar sem abrir o editor, no PowerShell:
 
@@ -25,24 +24,42 @@ Para jogar sem abrir o editor, no PowerShell:
 C:\Godot\Godot_v3.6.3-stable_win64.exe --path C:\Vlad-Avant-Gard
 ```
 
+## Como jogar
+
+1. **Novo Jogo:** escolha um espaço e a classe. A classe não muda depois, naquele espaço.
+2. **Mapa:** escolha um estágio liberado. Vencer libera o seguinte.
+3. **Herói** e **Loja:** gaste moedas em melhorias e poções.
+4. **Pronto:** escolha quantas poções levar e inicie a batalha.
+5. O jogo salva sozinho após cada batalha, compra ou melhoria.
+
+Os salvamentos e as configurações ficam em `%APPDATA%\Godot\app_userdata\Vlad Avant-Gard\`.
+
 ## Controles
 
-| Tecla | Ação |
+Nos menus, use o mouse ou as setas e Enter. Na campanha, 1 a 4 trocam de aba e Esc volta ao menu.
+
+| Tecla na batalha | Ação |
 |---|---|
+| Esc | Pausar, continuar ou abandonar |
 | A / D ou setas | Mover o herói |
 | Espaço ou J | Atacar (pode segurar) |
 | Q e E | Habilidades (X e C estão reservadas para a terceira e a quarta) |
 | F e G | Poção de Vida e Poção de Fúria |
 | 1 e 2 | Recrutar Soldado e Atirador |
 | 3, 4 e 5 | Recrutar os heróis aliados |
-| R | Reiniciar com a mesma classe, depois do fim da batalha |
-| T | Trocar de classe, depois do fim da batalha |
-| 1 a 4, na escolha de classe | Escolher a classe |
-| F11 | Janela ou tela cheia |
+| F11 | Janela ou tela cheia, em qualquer tela |
 
-Habilidades, poções, recrutamento, reinício e troca de classe também têm botões na tela.
+Habilidades, poções e recrutamento também têm botões na tela.
 
-Vença destruindo a fortaleza inimiga. No estágio de teste, você perde se a sua fortaleza cair ou se o herói morrer. Vida, dano, custos e ondas ficam nos arquivos de `dados/`.
+Vença destruindo a fortaleza inimiga. Você perde se a sua fortaleza cair ou se o herói morrer. Vida, dano, custos e ondas ficam nos arquivos de `dados/`.
+
+## Batalha de teste
+
+A batalha avulsa da Fase 3 continua disponível fora do menu e não usa salvamentos. Depois do fim, R reinicia e T troca de classe.
+
+```powershell
+C:\Godot\Godot_v3.6.3-stable_win64.exe --path C:\Vlad-Avant-Gard res://cenas/telas/tela_batalha.tscn
+```
 
 ## Testes funcionais
 
@@ -50,7 +67,7 @@ Vença destruindo a fortaleza inimiga. No estágio de teste, você perde se a su
 C:\Vlad-Avant-Gard\testes\funcionais\executar.ps1
 ```
 
-São três suítes em paralelo, sem abrir janela: batalha, Fase 3 e partidas completas com cada classe. O código de saída é a quantidade de reprovações e erros e o log fica em `testes/funcionais/resultados/`.
+Roda até quatro processos ao mesmo tempo, sem janela: batalha, Fase 3, partidas completas, campanha e a campanha inteira com cada classe. No fim, abre uma janela por alguns segundos para testar tela cheia e vsync. O código de saída é a quantidade de reprovações e erros e o log fica em `testes/funcionais/resultados/`. Os testes usam uma pasta própria em `%TEMP%` e não tocam nos salvamentos de quem joga.
 
 ## Benchmark
 

@@ -43,8 +43,7 @@ A fonte descreve o jogo original. Isso não significa que Vlad Avant-Gard adotar
 - Faixa única de combate. Na Fase 2 há 6 fileiras visuais, que servem para as unidades não se cobrirem; o alcance só conta a distância horizontal.
 - Todos os nomes, valores e regras da seção 5.
 - IA decidindo cinco vezes por segundo.
-- Três espaços de salvamento.
-- Loja vendendo poções e melhorias de atributos.
+- Todos os nomes, valores, textos e regras da seção 6.
 
 ## 4. Implementado na Fase 2
 
@@ -118,7 +117,47 @@ Ph escolheu o conteúdo da fase. Depois de jogar, em 21/12/2026, aprovou as clas
 
 **Partidas com um jogador simulado, não com pessoas**, uma por classe, com os três heróis aliados: Guerreiro venceu em 117 s, Mago em 114 s, Arqueiro em 130 s e Sacerdote em 123 s. Nenhum precisou de poção. Parado, perdeu com todas, entre 52 e 61 s.
 
-## 6. Em aberto, para Ph decidir
+## 6. Implementado na Fase 4 (PROPOSTA)
+
+Ph pediu a campanha completa, com menu, salvamento, lore, mapa com cinco estágios, Herói, Loja, Pronto e moedas permanentes. **Os nomes, valores, textos e regras abaixo são PROPOSTA** e não vêm do jogo original.
+
+### Estágios
+
+| | Fortaleza inimiga | Sua fortaleza | Ouro inicial | Largura | Ondas | Inimigos por onda | Cresce a cada | Resistentes | Moedas: primeira / repetida |
+|---|---|---|---|---|---|---|---|---|---|
+| 1. Vau do Moinho | 5000 | 1500 | 200 | 2000 | 11 s | 1 | 4 ondas | nenhum | 120 / 30 |
+| 2. Bosque dos Sussurros | 7000 | 1500 | 180 | 2200 | 10,5 s | 2 | 6 ondas | 1 em 9 | 160 / 40 |
+| 3. Minas de Sal Negro | 9000 | 1500 | 170 | 2400 | 10 s | 2 | 5 ondas | 1 em 6 | 200 / 50 |
+| 4. Ponte Partida | 11000 | 1400 | 160 | 2600 | 9,5 s | 2 | 4 ondas | 1 em 5 | 260 / 65 |
+| 5. Cidadela do Eclipse | 13000 | 1300 | 150 | 2800 | 9 s | 2 | 4 ondas | 1 em 4 | 350 / 90 |
+
+- Vencer libera o seguinte. Os vencidos podem ser repetidos.
+- A morte do herói encerra a batalha nos cinco. A regra é configurável por estágio.
+- Os cinco usam os mesmos dois tipos de inimigo.
+
+### Perfil, moedas e melhorias
+
+- A classe fica fixa no espaço de salvamento.
+- Cada jogo começa com 100 moedas e nenhuma poção.
+- Derrota ou abandono: nenhuma moeda. O ouro da batalha nunca vira moeda.
+- Poção usada é gasta mesmo na derrota. As levadas e não usadas voltam.
+- **Melhorias:** Vida (+8% por nível), Dano (+8%, em ataques e habilidades) e Recarga (-5%). Cinco níveis, por 60, 100, 150, 220 e 300 moedas. Somam sobre o valor original.
+- Melhorias não aumentam cura, escudo ou reforço, nem valem para os heróis aliados. Não há devolução.
+- **Loja:** Poção de Vida por 30 e Poção de Fúria por 40. Estoque máximo de 9 de cada; por batalha, 3 e 2.
+- O tempo de jogo conta campanha, carregamento e batalha. Não conta o menu nem a pausa.
+
+### Telas
+
+- O carregamento dura no mínimo 2 s e, sem nenhuma tecla, segue sozinho aos 7 s.
+- As 16 mensagens de `dados/lore/lore.tres` são originais. A mesma não aparece duas vezes seguidas.
+- Abandonar pede confirmação e conta como derrota. Fechar a janela no meio da batalha não conta: ela não rende nem gasta nada.
+- Não há controle de volume, porque ainda não há áudio.
+
+**Campanha com um jogador simulado, não com pessoas**, comprando melhorias entre os estágios: as quatro classes venceram os cinco na primeira tentativa, sem usar poção, entre 63 e 122 s por estágio. Sobraram 410 moedas em cada uma. Isso indica que a campanha está fácil para quem joga bem. Parado, perdeu nos cinco, entre 57 e 70 s.
+
+## 7. Em aberto, para Ph decidir
+
+- **Valores e regras da Fase 4:** toda a seção 6.
 
 - **Valores da Fase 3:** as classes agradaram em termos gerais, mas os valores ainda não foram aprovados um a um.
 

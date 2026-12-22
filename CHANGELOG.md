@@ -1,5 +1,27 @@
 # Alterações
 
+## Fase 4 (implementada em 22/12/2026, aguardando avaliação de Ph)
+
+### Adicionado
+- Menu principal, configurações de tela cheia e vsync, e três espaços de salvamento.
+- Salvamento versionado, com gravação em arquivo temporário e cópia do anterior. Arquivo danificado ou de outra versão não é apagado.
+- Campanha com Mapa, Herói, Loja e Pronto, cinco estágios em sequência e moedas permanentes.
+- Melhorias de Vida, Dano e Recarga, com cinco níveis.
+- Tela de carregamento com 16 mensagens originais.
+- Painel de resultado com a recompensa, nova tentativa após derrota, pausa e abandono.
+- Cores próprias para cada estágio.
+- 20 testes da campanha e quatro campanhas completas, uma por classe.
+
+### Alterado
+- O jogo abre no menu. A tela técnica e a batalha de teste continuam disponíveis por linha de comando.
+- O F11 agora fica gravado nas configurações.
+- Tropas e inimigos ficaram menores na tela, e as fileiras, mais afastadas. Vida, dano, velocidade e alcance não mudaram.
+
+### Corrigido
+- **Amontoado perto da fortaleza inimiga:** na medição com as quatro classes, a parte coberta dos corpos caiu de cerca de 39% para 26%. Ainda há sobreposição entre fileiras vizinhas.
+- **Pontinho marrom perto dos soldados:** a ponta da lança passava para a célula vizinha do atlas. O gerador agora corta o desenho na borda.
+- **Tempo mínimo do carregamento:** ficava um pouco abaixo de 2 s, porque contava a troca de tela. Encontrado durante a própria fase.
+
 ## Fase 3 (concluída em 21/12/2026)
 
 ### Avaliação

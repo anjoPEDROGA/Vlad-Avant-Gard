@@ -174,3 +174,18 @@ Na primeira execução (`20261221-2340-curta`), o pior quadro com vsync foi de 3
 
 - Sem vsync, o FPS é cerca de 40% menor que o da Fase 2 com 64 unidades. Os cenários e o modo de tela são diferentes, então a comparação é só uma indicação. Os draw calls passaram de 22 para 38.
 - Ao alternar com F11, o primeiro segundo cai para perto de 50 FPS e volta ao normal em seguida.
+
+## Fase 4: checagem curta em janela, 22/12/2026
+
+**Não é o benchmark principal**, que continua adiado. Partida real da campanha, com Mago e jogador simulado, em janela de 1366x768 e com vsync. O Edge estava aberto em segundo plano, e havia cerca de 2,7 GB de memória livre.
+
+| Estágio | Duração | FPS médio | Menor leitura por segundo | p99 (ms) | Pior (ms) | Máximo de unidades |
+|---|---|---|---|---|---|---|
+| 1 | 22 s | 59,73 | 59 | 18,06 | 26,36 | 6 |
+| 5 | 40 s | 59,67 | 59 | 18,06 | 29,63 | 8 |
+
+- Nenhuma leitura abaixo de 55 FPS.
+- **Poucas unidades em campo:** o jogador simulado elimina os inimigos depressa. Esta medição não representa 64 unidades; para isso, vale a checagem da Fase 3.
+- **Carregamento:** o pior quadro foi de 139 ms no primeiro, ao montar a batalha, e de 25 ms no outro.
+- 36 draw calls e cerca de 20 MB de memória estática do Godot, que não é a memória física total do processo.
+- Leituras avulsas, sem dados brutos salvos.

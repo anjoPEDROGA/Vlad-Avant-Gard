@@ -8,7 +8,13 @@ Cada fase só começa com autorização expressa de Ph.
 | 1. Base e medição | Estrutura do projeto, documentação e benchmark com 32, 48 e 64 unidades | Concluída e aprovada em 21/12/2026 |
 | 2. Primeira batalha funcional | Herói, soldados e inimigos com IA, ouro, recrutamento, fortalezas, vitória e derrota | Concluída em 21/12/2026: batalha jogável, testada, medida e jogada por Ph |
 | 3. Combate completo | Quatro classes com duas habilidades, heróis aliados com IA, poções, mais um soldado e um inimigo | Concluída em 21/12/2026: testada e jogada por Ph. Benchmark principal adiado para a Fase 5, ou antes se surgir lentidão |
-| 4. Campanha | A definir em proposta | Não autorizada |
+| 4. Campanha | Menu, configurações, três espaços de salvamento, mapa com cinco estágios, Herói, Loja, Pronto, carregamento com lore, resultado, pausa e moedas permanentes | Implementada e testada em 22/12/2026. Aguarda Ph jogar e avaliar |
 | 5. Protótipo | A definir em proposta | Não autorizada |
 
 O combate é desenvolvido antes da campanha.
+
+**Pendências registradas:**
+- Controle de volume, quando houver áudio.
+- Benchmark principal com o combate completo, na Fase 5 ou antes se surgir lentidão.
+- Ajuste fino da dificuldade dos cinco estágios.
+- Chefes, equipamentos, arte e áudio finais: sem fase definida.

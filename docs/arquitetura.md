@@ -5,18 +5,45 @@
 | Item | Local |
 |---|---|
 | Configuração do projeto | `project.godot` |
-| Tela técnica, com o botão da batalha de teste | `cenas/telas/inicial.tscn`, `scripts/telas/inicial.gd` |
+| Tela principal: menu | `cenas/telas/menu.tscn`, `scripts/telas/menu.gd` |
+| Campanha e suas quatro abas | `cenas/telas/campanha.tscn`, `cenas/interface/aba_*.tscn`, `scripts/telas/` |
+| Carregamento | `cenas/telas/carregamento.tscn`, `scripts/telas/carregamento.gd` |
+| Batalha da campanha, pausa e resultado | `cenas/telas/batalha_campanha.tscn`, `cenas/interface/pausa.tscn`, `cenas/interface/resultado.tscn` |
+| Serviços globais | `scripts/servicos/` |
+| Tela técnica, fora do menu | `cenas/telas/inicial.tscn`, `scripts/telas/inicial.gd` |
 | F11 para tela cheia, em qualquer tela | `scripts/servicos/janela.gd` |
-| Tela da batalha e HUD | `cenas/telas/tela_batalha.tscn`, `cenas/interface/hud_batalha.tscn`, `scripts/telas/` |
+| Batalha de teste, fora do menu, e HUD | `cenas/telas/tela_batalha.tscn`, `cenas/interface/hud_batalha.tscn`, `scripts/telas/` |
 | Batalha | `cenas/batalha/batalha.tscn`, `scripts/batalha/` |
 | Escolha de classe | `cenas/interface/escolha_de_classe.tscn`, `scripts/telas/escolha_de_classe.gd` |
 | Estrutura dos dados | `scripts/modelos/` |
-| Dados | `dados/classes/`, `dados/habilidades/`, `dados/itens/`, `dados/unidades/`, `dados/estagios/` |
+| Dados | `dados/classes/`, `dados/habilidades/`, `dados/itens/`, `dados/unidades/`, `dados/estagios/`, `dados/melhorias/`, `dados/lore/`; `dados/campanha.tres` reúne o que a campanha usa |
 | Arte provisória, gerada por script | `ferramentas/gerar_arte_provisoria.gd` |
 | Testes funcionais | `testes/funcionais/` |
 | Benchmarks, isolados do jogo | `testes/benchmark/`, `testes/benchmark_ia/` |
 
-Campanha, loja, equipamentos, progressão e salvamento são **planejados** e ainda não existem.
+Equipamentos, chefes e áudio ainda não existem.
+
+## Campanha
+
+Fluxo: Menu > Campanha > Carregamento > Batalha > Resultado > Campanha.
+
+| Arquivo em `scripts/servicos/` | Responsabilidade |
+|---|---|
+| `salvamento.gd` | Lê e grava os três espaços |
+| `configuracoes.gd` | Tela cheia e vsync, em `config.cfg` |
+| `navegacao.gd` | Troca de telas |
+| `campanha.gd` | Regras sobre o perfil ativo: estágios, compras, melhorias, pedido e resultado |
+| `janela.gd` | F11 |
+
+- **Fonte única:** o perfil (`scripts/modelos/perfil.gd`) fica em `campanha.gd`. As telas leem dele a cada sinal `alterada` e não guardam cópia.
+- **Melhorias:** `classe_melhorada()` cria uma cópia da classe. Os dados originais não mudam, e os heróis aliados não recebem melhorias.
+- **Recompensa uma única vez:** só o pedido aberto rende. O resultado é aplicado e gravado antes de o painel aparecer.
+
+**Gravação:** escreve em `espaco_N.tmp`, confere lendo de volta, renomeia o atual para `espaco_N.bak` e troca. A leitura tenta, em ordem, o principal, o temporário e a cópia. Valores fora do limite são corrigidos ao ler. Ao gravar por cima de um arquivo ilegível, ele vira `espaco_N.preservado-*`. Ao mudar o formato, aumente `VERSAO` e converta os antigos: hoje só a versão 1 é aceita.
+
+**Para criar um item da loja:** crie um arquivo em `dados/itens/` e inclua-o em `itens`, em `dados/campanha.tres`. **Para criar um estágio da campanha:** crie o arquivo em `dados/estagios/`, com `id` único, e inclua-o em `estagios`. O mapa hoje tem posição para cinco. Não mude um `id` já usado: ele está nos salvamentos.
+
+**Testes:** `--pasta-dados=<pasta>` muda onde ficam salvamentos e configurações.
 
 ## Batalha
 
@@ -50,7 +77,7 @@ Campanha, loja, equipamentos, progressão e salvamento são **planejados** e ain
 
 **Para criar um estágio:** copie `dados/estagios/estagio_teste.tres`, mude os valores e indique o arquivo no campo `estagio` da tela de batalha. O limite de unidades é `limite_unidades`, definido só ali.
 
-**Para criar uma classe:** crie um arquivo em `dados/classes/` com atributos e habilidades e inclua-o em `herois`, no estágio. Todas usam a mesma cena e o mesmo script. O desenho precisa de linhas próprias no atlas.
+**Para criar uma classe:** crie um arquivo em `dados/classes/` com atributos e habilidades e inclua-o em `herois`, no estágio, e em `classes`, em `dados/campanha.tres`. Todas usam a mesma cena e o mesmo script. O desenho precisa de linhas próprias no atlas.
 
 **Para criar uma habilidade:** crie um arquivo em `dados/habilidades/` com forma (em volta, à frente ou projétil), lado atingido, alcance, recarga e lista de efeitos, e inclua-o na classe. O HUD cria um botão para cada uma, mas só há teclas para quatro.
 
