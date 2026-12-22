@@ -8,7 +8,7 @@ const BarraVida := preload("res://scripts/batalha/barra_vida.gd")
 func configurar(novo_lado: int, vida_inicial: float, atlas: Texture) -> void:
 	lado = novo_lado
 	meia_largura = 100.0
-	folga_cerco = 34.0 # permite duas linhas de atacantes
+	folga_cerco = 50.0 # permite duas linhas de atacantes
 	texture = atlas
 	region_enabled = true
 	region_rect = REGIAO[lado]

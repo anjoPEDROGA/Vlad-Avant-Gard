@@ -17,5 +17,5 @@ meia_largura = 20.0
 custo = 50
 recompensa = 0
 linha_atlas = 2
-escala = 1.0
+escala = 0.85
 textura = ExtResource( 2 )

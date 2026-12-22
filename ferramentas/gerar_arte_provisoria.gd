@@ -42,8 +42,13 @@ func _init() -> void:
 	quit()
 
 
-func _r(o: Vector2, x: float, y: float, w: float, h: float, cor: Color) -> void:
-	_img.fill_rect(Rect2(o + Vector2(x, y), Vector2(w, h)), cor)
+# Recorta na borda da célula. Sem isso, uma arma esticada vazava para o quadro
+# vizinho e aparecia como um ponto solto perto de outra unidade.
+func _r(o: Vector2, x: float, y: float, w: float, h: float, cor: Color, celula := C) -> void:
+	var area := Rect2(o + Vector2(x, y), Vector2(w, h)).clip(Rect2(o, Vector2(celula - 1, celula - 1)))
+	if area.has_no_area():
+		return
+	_img.fill_rect(area, cor)
 
 
 # Os pés ficam em y=124. Todos olham para a direita.
@@ -189,21 +194,21 @@ func _caido(tipo: int, o: Vector2, q: int) -> void:
 
 func _fortaleza(o: Vector2, pedra: Color, bandeira: Color, espinhos: bool) -> void:
 	var escura := pedra.darkened(0.3)
-	_r(o, 44, 110, 168, 146, pedra)
+	_r(o, 44, 110, 168, 146, pedra, 2 * C)
 	for torre in [20.0, 180.0]:
-		_r(o, torre, 70, 56, 186, pedra.lightened(0.08))
+		_r(o, torre, 70, 56, 186, pedra.lightened(0.08), 2 * C)
 		if espinhos: # pontas em degraus
 			for i in 5:
-				_r(o, torre + i * 5, 62 - i * 8, 56 - i * 10, 8, escura)
+				_r(o, torre + i * 5, 62 - i * 8, 56 - i * 10, 8, escura, 2 * C)
 		else: # ameias
 			for i in 3:
-				_r(o, torre + i * 20, 56, 16, 14, pedra.lightened(0.08))
-		_r(o, torre + 22, 100, 12, 24, escura)
+				_r(o, torre + i * 20, 56, 16, 14, pedra.lightened(0.08), 2 * C)
+		_r(o, torre + 22, 100, 12, 24, escura, 2 * C)
 	for i in 5:
-		_r(o, 80 + i * 20, 96, 14, 14, pedra)
-	_r(o, 100, 176, 56, 80, Color("2b2024"))
-	_r(o, 126, 20, 5, 90, Color("6b4c30"))
-	_r(o, 131, 22, 48, 28, bandeira)
+		_r(o, 80 + i * 20, 96, 14, 14, pedra, 2 * C)
+	_r(o, 100, 176, 56, 80, Color("2b2024"), 2 * C)
+	_r(o, 126, 20, 5, 90, Color("6b4c30"), 2 * C)
+	_r(o, 131, 22, 48, 28, bandeira, 2 * C)
 
 
 func _cenario() -> void:

@@ -28,6 +28,6 @@ meia_largura = 20.0
 custo = 70
 recompensa = 0
 linha_atlas = 14
-escala = 1.0
+escala = 0.85
 textura = ExtResource( 2 )
 projetil = SubResource( 1 )

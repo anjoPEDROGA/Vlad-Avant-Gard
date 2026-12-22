@@ -5,7 +5,7 @@ extends Reference
 signal quantidade_alterada(total)
 
 const FILEIRAS := 6
-const ESPACO_ENTRE_ALIADOS := 34.0
+const ESPACO_ENTRE_ALIADOS := 50.0
 
 var unidades := [[], []] # índice: lado
 var fortalezas := [null, null] # índice: lado
