@@ -2,7 +2,7 @@
 
 Jogo 2D de ação e estratégia em rolagem lateral, com temática de fantasia, para Windows. É inspirado no Brave Heroes original, da Com2uS (2013).
 
-**Situação atual:** Fase 2 em andamento, com a primeira batalha funcional. Veja o [ROADMAP.md](ROADMAP.md).
+**Situação atual:** Fase 2 em andamento. A primeira batalha já é jogável do começo ao fim; falta medir o desempenho com IA. Veja o [ROADMAP.md](ROADMAP.md).
 
 ## Requisitos
 
@@ -16,8 +16,33 @@ Computador de referência: Intel Core i5-2430M, Intel HD Graphics 3000 (driver 9
 
 1. Abra `C:\Godot\Godot_v3.6.3-stable_win64.exe`.
 2. Clique em **Importar** e escolha `C:\Vlad-Avant-Gard\project.godot`.
-3. Pressione **F5** para executar. A tela mostra o nome do projeto, a versão da engine e o renderizador.
-4. **F11** alterna entre janela e tela cheia.
+3. Pressione **F5** para executar e clique em **Iniciar batalha de teste**.
+
+Para jogar sem abrir o editor, no PowerShell:
+
+```powershell
+C:\Godot\Godot_v3.6.3-stable_win64.exe --path C:\Vlad-Avant-Gard
+```
+
+## Controles
+
+| Tecla | Ação |
+|---|---|
+| A / D ou setas | Mover o herói |
+| Espaço ou J | Atacar (pode segurar) |
+| 1, ou o botão na tela | Recrutar um soldado |
+| R, ou o botão na tela | Reiniciar, depois do fim da batalha |
+| F11 | Janela ou tela cheia |
+
+Vença destruindo a fortaleza inimiga. No estágio de teste, você perde se a sua fortaleza cair ou se o herói morrer. Vida, dano, custos e ondas ficam nos arquivos de `dados/`.
+
+## Testes funcionais
+
+```powershell
+C:\Vlad-Avant-Gard\testes\funcionais\executar.ps1
+```
+
+Levam cerca de 15 segundos, sem abrir janela. O código de saída é a quantidade de testes reprovados e o log fica em `testes/funcionais/resultados/`.
 
 ## Benchmark
 
@@ -27,7 +52,7 @@ Fica em `testes/benchmark/` e não faz parte do jogo. No PowerShell:
 C:\Vlad-Avant-Gard\testes\benchmark\executar.ps1 -Serie curta
 ```
 
-`-Serie longa` executa a sequência completa, de cerca de 17 minutos. Feche navegadores e o Godot antes. Metodologia e resultados: [docs/desempenho.md](docs/desempenho.md).
+`-Serie longa` executa a sequência completa, de cerca de 17 minutos. Feche navegadores e o Godot antes. O benchmark com IA e combate fica em `testes/benchmark_ia/` e usa os mesmos parâmetros. Metodologia e resultados: [docs/desempenho.md](docs/desempenho.md).
 
 ## Documentação
 

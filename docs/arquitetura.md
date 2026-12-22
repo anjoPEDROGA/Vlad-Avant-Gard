@@ -5,12 +5,42 @@
 | Item | Local |
 |---|---|
 | Configuração do projeto | `project.godot` |
-| Tela técnica, com F11 para tela cheia | `cenas/telas/inicial.tscn`, `scripts/telas/inicial.gd` |
-| Benchmark, isolado do jogo | `testes/benchmark/` |
+| Tela técnica, com o botão da batalha de teste | `cenas/telas/inicial.tscn`, `scripts/telas/inicial.gd` |
+| F11 para tela cheia, em qualquer tela | `scripts/servicos/janela.gd` |
+| Tela da batalha e HUD | `cenas/telas/tela_batalha.tscn`, `cenas/interface/hud_batalha.tscn`, `scripts/telas/` |
+| Batalha | `cenas/batalha/batalha.tscn`, `scripts/batalha/` |
+| Dados de unidades e estágio | `scripts/modelos/`, `dados/unidades/`, `dados/estagios/` |
+| Arte provisória, gerada por script | `ferramentas/gerar_arte_provisoria.gd` |
+| Testes funcionais | `testes/funcionais/` |
+| Benchmarks, isolados do jogo | `testes/benchmark/`, `testes/benchmark_ia/` |
 
-Todo o restante deste documento é **planejado** e ainda não foi implementado.
+Campanha, habilidades, itens, loja e salvamento são **planejados** e ainda não existem.
 
-## Camadas planejadas
+## Batalha
+
+| Arquivo em `scripts/batalha/` | Responsabilidade |
+|---|---|
+| `batalha.gd` | Monta o campo, avança a simulação e decide o fim |
+| `combatente.gd` | Vida, lado e dano; recusa dano do próprio lado |
+| `fortaleza.gd` | Combatente parado, com estado destruído |
+| `unidade.gd` | Movimento, ataque com intervalo e animação de morte |
+| `controle_heroi.gd` / `controle_ia.gd` | Quem decide pela unidade: teclado ou IA |
+| `registro_combatentes.gd` | Quem está vivo, busca de alvo, filas e contagem |
+| `economia.gd` | Ouro da batalha |
+| `recrutamento.gd` | Verifica ouro, limite e fim da batalha antes de criar o soldado |
+| `gerador_inimigos.gd` | Ondas de inimigos |
+| `barra_vida.gd`, `camera_batalha.gd` | Exibição |
+
+- A simulação avança por `batalha.avancar(delta)`. O jogo chama a cada quadro e os testes chamam com passo fixo de 1/60 s.
+- Não há física da engine: distância e alcance são contas no eixo horizontal.
+- A IA escolhe alvo e fileira 5 vezes por segundo, em instantes diferentes para cada unidade, e anda a cada quadro.
+- O HUD só escuta sinais e emite pedidos.
+- Reiniciar cria outra instância da batalha, para nenhum estado antigo sobreviver.
+- **Sem reaproveitamento de unidades (pooling):** elas surgem poucas por vez. Só vale rever se o benchmark com IA apontar custo na criação.
+
+**Para criar um estágio:** copie `dados/estagios/estagio_teste.tres`, mude os valores e indique o arquivo no campo `estagio` da tela de batalha. O limite de unidades é `limite_unidades`, definido só ali.
+
+## Camadas
 
 | Camada | Responsabilidade | Local |
 |---|---|---|

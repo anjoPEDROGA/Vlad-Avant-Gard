@@ -6,7 +6,7 @@ Cada fase só começa com autorização expressa de Ph.
 |---|---|---|
 | 0. Validação | Godot 3.6.3 e GLES2 no computador de referência | Concluída em 21/12/2026 |
 | 1. Base e medição | Estrutura do projeto, documentação e benchmark com 32, 48 e 64 unidades | Concluída e aprovada em 21/12/2026 |
-| 2. Primeira batalha funcional | Herói, soldados e inimigos com IA, ouro, recrutamento, fortalezas, vitória e derrota | Em andamento |
+| 2. Primeira batalha funcional | Herói, soldados e inimigos com IA, ouro, recrutamento, fortalezas, vitória e derrota | Em andamento: batalha jogável e testada; falta o benchmark com IA |
 | 3. Combate completo | A definir em proposta | Não autorizada |
 | 4. Campanha | A definir em proposta | Não autorizada |
 | 5. Protótipo | A definir em proposta | Não autorizada |

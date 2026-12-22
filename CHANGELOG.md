@@ -1,5 +1,23 @@
 # Alterações
 
+## Fase 2 (em andamento)
+
+### Adicionado
+- Primeira batalha jogável: herói controlado pelo teclado, soldado e inimigo com IA própria, duas fortalezas, ouro, recrutamento, vitória, derrota e reinício.
+- Dados de unidades e do estágio de teste em `dados/`.
+- HUD provisório e botão "Iniciar batalha de teste" na tela técnica.
+- Arte provisória original, gerada por `ferramentas/gerar_arte_provisoria.gd`.
+- Testes funcionais em `testes/funcionais/`: os 18 exigidos e 3 extras (multidão, partida completa e derrota por inatividade).
+- Benchmark com IA e combate em `testes/benchmark_ia/`. Só validado em execuções curtas; a medição ainda não foi feita.
+
+### Alterado
+- O F11 passou da tela técnica para o serviço `scripts/servicos/janela.gd`, porque agora duas telas precisam dele.
+
+### Corrigido durante a fase
+- Unidades na fila da fortaleza ficavam paradas ou se sobrepunham. Agora quem ataca encosta na fortaleza e a troca de fileira só acontece com espaço livre.
+- O alcance do herói era menor que o dos inimigos, e ele apanhava sem poder responder.
+- Parte do céu não era desenhada.
+
 ## Fase 1 (concluída e aprovada em 21/12/2026)
 
 ### Adicionado

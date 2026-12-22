@@ -1,6 +1,6 @@
 # Mecânicas
 
-Nenhuma mecânica está implementada na Fase 1. Este documento só registra o que está definido e o que não está.
+Este documento separa o que vem do jogo original, o que Ph decidiu, o que ainda é proposta e o que já está implementado.
 
 ## 1. Confirmado por referência histórica do Brave Heroes
 
@@ -39,8 +39,32 @@ A fonte descreve o jogo original. Isso não significa que Vlad Avant-Gard adotar
 
 ## 3. Suposição ou proposta ainda não aprovada
 
-- Faixa única de combate.
+- Faixa única de combate. Na Fase 2 há 6 fileiras visuais, que servem para as unidades não se cobrirem; o alcance só conta a distância horizontal.
 - Valores de ouro, custos e recargas.
 - IA decidindo cinco vezes por segundo.
 - Três espaços de salvamento.
 - Loja vendendo poções e melhorias de atributos.
+
+## 4. Implementado na Fase 2
+
+Todos os valores são provisórios e ficam em `dados/`.
+
+| | Vida | Dano | Velocidade | Alcance | Intervalo | Ouro |
+|---|---|---|---|---|---|---|
+| Herói provisório | 1200 | 34 | 210 | 62 | 0,6 s | não se aplica |
+| Soldado | 110 | 14 | 75 | 44 | 1,0 s | custa 50 |
+| Inimigo básico | 100 | 12 | 60 | 42 | 1,1 s | rende 20 |
+
+- **Fortalezas:** 1500 de vida a do jogador e 12000 a inimiga.
+- **Ouro:** 150 no início e 20 por inimigo derrotado, não importa quem derrotou. Não há ouro com o passar do tempo.
+- **Ondas:** a primeira aos 3 s e as seguintes a cada 10 s, com 2 inimigos. A cada 4 ondas, vem mais um por onda.
+- **Limite:** 64 unidades somando herói, soldados e inimigos, com no máximo 30 inimigos. Inimigo sem vaga é descartado.
+- **Alvos:** cada unidade ataca o oponente vivo mais próximo que detectar. A fortaleza só é atacada quando não há oponente detectado.
+- **Fim:** vitória ao destruir a fortaleza inimiga. Derrota se a do jogador cair ou, quando o estágio pedir, se o herói morrer.
+
+**Dificuldade medida com um jogador simulado, não com pessoas:** jogando com herói e soldados, ele venceu 5 de 6 partidas, em 182 a 223 s, variando só o tempo de reação. Perdeu uma, aos 372 s. Só recrutando, só lutando ou parado, perdeu sempre, em 60 a 123 s.
+
+## 5. Em aberto, para Ph decidir
+
+- **Morte do herói sem derrota:** quando o estágio desliga essa condição, a batalha continua sem o herói e ele não volta. Falta decidir se ele deve renascer.
+- **Dificuldade e duração** do estágio de teste, depois de jogar.
