@@ -5,9 +5,10 @@ signal escolhido(espaco)
 signal exclusao_pedida(espaco)
 signal fechado
 
+const Servico := preload("res://scripts/servicos/salvamento.gd")
 const AVISOS := {
-	Salvamento.Estado.ILEGIVEL: "O arquivo está danificado e não há cópia legível.\nEle não foi apagado.",
-	Salvamento.Estado.VERSAO_DESCONHECIDA: "O arquivo é de outra versão do jogo.\nEle não foi apagado.",
+	Servico.Estado.ILEGIVEL: "O arquivo está danificado e não há cópia legível.\nEle não foi apagado.",
+	Servico.Estado.VERSAO_DESCONHECIDA: "O arquivo é de outra versão do jogo.\nEle não foi apagado.",
 }
 
 var _novo := false
