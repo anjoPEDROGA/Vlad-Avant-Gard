@@ -1,0 +1,24 @@
+[gd_resource type="Resource" load_steps=5 format=2]
+
+[ext_resource path="res://scripts/modelos/dados_estagio.gd" type="Script" id=1]
+[ext_resource path="res://dados/unidades/heroi_provisorio.tres" type="Resource" id=2]
+[ext_resource path="res://dados/unidades/soldado.tres" type="Resource" id=3]
+[ext_resource path="res://dados/unidades/inimigo_basico.tres" type="Resource" id=4]
+
+[resource]
+script = ExtResource( 1 )
+nome = "Estágio de teste"
+largura_campo = 2400.0
+vida_fortaleza_jogador = 1500.0
+vida_fortaleza_inimiga = 12000.0
+morte_do_heroi_derrota = true
+ouro_inicial = 150
+limite_unidades = 64
+heroi = ExtResource( 2 )
+recrutaveis = [ ExtResource( 3 ) ]
+inimigos = [ ExtResource( 4 ) ]
+maximo_inimigos = 30
+primeira_onda = 3.0
+intervalo_ondas = 10.0
+inimigos_por_onda = 2
+ondas_para_crescer = 4

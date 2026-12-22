@@ -1,0 +1,21 @@
+[gd_resource type="Resource" load_steps=3 format=2]
+
+[ext_resource path="res://scripts/modelos/dados_unidade.gd" type="Script" id=1]
+[ext_resource path="res://imagens/personagens/atlas_provisorio.png" type="Texture" id=2]
+
+[resource]
+script = ExtResource( 1 )
+nome = "Herói provisório"
+vida_maxima = 1200.0
+dano = 34.0
+velocidade = 210.0
+alcance = 62.0
+alcance_deteccao = 0.0
+intervalo_ataque = 0.6
+tempo_golpe = 0.15
+meia_largura = 26.0
+custo = 0
+recompensa = 0
+linha_atlas = 0
+escala = 1.25
+textura = ExtResource( 2 )

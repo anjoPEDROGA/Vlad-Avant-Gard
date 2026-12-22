@@ -1,0 +1,21 @@
+[gd_resource type="Resource" load_steps=3 format=2]
+
+[ext_resource path="res://scripts/modelos/dados_unidade.gd" type="Script" id=1]
+[ext_resource path="res://imagens/personagens/atlas_provisorio.png" type="Texture" id=2]
+
+[resource]
+script = ExtResource( 1 )
+nome = "Inimigo básico"
+vida_maxima = 100.0
+dano = 12.0
+velocidade = 60.0
+alcance = 42.0
+alcance_deteccao = 220.0
+intervalo_ataque = 1.1
+tempo_golpe = 0.2
+meia_largura = 20.0
+custo = 0
+recompensa = 20
+linha_atlas = 4
+escala = 1.0
+textura = ExtResource( 2 )
