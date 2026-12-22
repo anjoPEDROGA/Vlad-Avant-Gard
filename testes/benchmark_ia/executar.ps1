@@ -2,6 +2,7 @@
 # Executa o benchmark, um processo por vez, e mede memoria e CPU de fora.
 #   -Serie curta   10 s medidos por configuracao, em janela, sem vsync, com captura (so valida)
 #   -Serie media   menos de 5 min no total, em tela cheia, com e sem vsync, vida reduzida (-Vida)
+#   -Serie checagem  menos de 2 min: so 64 unidades, 40 s com vsync e 25 s sem
 #   -Completo      cenario da Fase 3: habilidades, projeteis e herois aliados
 #   -Serie longa   mesma sequencia da Fase 1; -Segundos define a duracao com vsync
 #                  e -Repetir acrescenta a rodada na ordem inversa
@@ -9,7 +10,7 @@
 #   -Exe           usa um .exe de teste (ferramentas\exportar.ps1 -Teste) em vez do Godot
 #   -ComNavegador  mede mesmo com navegador aberto; a condicao vai para condicoes.txt
 # A serie longa nao comeca com navegador ou outro Godot aberto, nem na bateria.
-param([ValidateSet('curta','media','longa')][string]$Serie = 'curta',
+param([ValidateSet('curta','checagem','media','longa')][string]$Serie = 'curta',
       [int]$Segundos = 150,
       [int]$Vida = 0,
       [switch]$Completo,
@@ -68,7 +69,7 @@ function Executar($ordem, $un, $dur, $aq, $vsync, $cheia, $captura) {
     Write-Output "$nome fps=$($linha['fps_medio']) min=$($linha['fps_menor_1s']) max=$($linha['fps_maior_1s']) p99=$($linha['quadro_p99_ms']) pior=$($linha['quadro_pior_ms']) dc=$($linha['draw_calls_medio']) res=$($linha['resolucao_real']) menorTotal=$($linha['menor_total']) mortes=$($linha['mortes_repostas']) projeteis=$($linha['projeteis_max']) habilidades=$($linha['habilidades_do_heroi']) simMs=$($linha['simulacao_media_ms'])/$($linha['simulacao_pior_ms']) fisicaMax=$($linha['fisica_max_mb']) cpu=$($linha['cpu_media_pct_de_um_nucleo']) saida=$($p.ExitCode)"
 }
 
-if ($Serie -eq 'media' -and $Vida -eq 0) { $Vida = 40 }
+if ($Serie -in 'media','checagem' -and $Vida -eq 0) { $Vida = 40 }
 if ($Serie -ne 'curta') {
     $abertos = Get-Process | Where-Object { $_.Name -match '^(chrome|msedge|firefox|opera|brave|vivaldi|iexplore)$|^Godot' -and $_.MainWindowHandle -ne 0 } | Select-Object -ExpandProperty Name -Unique
     if ($abertos -and -not $ComNavegador) { throw "Feche antes de medir: $($abertos -join ', ')" }
@@ -83,6 +84,9 @@ if ($Serie -eq 'curta') {
     $i = 1
     foreach ($u in 32, 48, 64) { Executar $i $u 10 3 'nao' 'nao' $true; $i++ }
     Executar $i 64 12 5 'sim' 'nao' $false
+} elseif ($Serie -eq 'checagem') {
+    Executar 1 64 40 8 'sim' 'sim' $false; Start-Sleep 5
+    Executar 2 64 25 8 'nao' 'sim' $false
 } elseif ($Serie -eq 'media') {
     $i = 1
     foreach ($u in 32, 48, 64) { Executar $i $u 40 8 'sim' 'sim' $false; $i++; Start-Sleep 5 }

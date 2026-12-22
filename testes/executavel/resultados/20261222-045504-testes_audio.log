@@ -1,0 +1,14 @@
+
+Godot Engine v3.6.3.stable.official.a3378686f - https://godotengine.org
+OpenGL ES 2.0 Renderer: Intel(R) HD Graphics 3000
+ 
+TESTE 58 APROVADO | Arquivos de som inteiros e sem distorção | 28 sons, sem distorção nem estalo no fim, o mais longo com 1.4 s
+TESTE 59 APROVADO | Cada acontecimento toca o seu som | os 28 sons tocaram a partir do próprio jogo, com as 4 classes
+TESTE 60 APROVADO | Limites de vozes, repetição e prioridade | máximo de 16 vozes; 2 cópias de grito em 10 pedidos; vitória entra mesmo com tudo ocupado
+TESTE 61 APROVADO | 64 unidades: vozes e pico sob controle | em 12 s com volume em 100%: 104 sons tocados, 53 recusados, até 5 vozes, pico de -3.1 dB
+TESTE 62 APROVADO | Volume, mudo e botões das configurações | 80% para 70% no botão; limites em 0 e 100%; mudo liga e desliga; padrão restaurado
+TESTE 63 APROVADO | Áudio salvo, configuração antiga e inválida | 30%, 60% e mudo relidos do arquivo; arquivo da Fase 4 aberto com o som no padrão; valores inválidos corrigidos
+TESTE 64 APROVADO | Som durante a pausa | nenhum som da batalha em 1 s de pausa; os botões da pausa continuam soando
+TESTE 65 APROVADO | Sem dispositivo de áudio | com o driver mudo, o jogo e o serviço de áudio seguem normais; não testado sem placa de som de verdade
+TESTE 66 APROVADO | Desvio das fileiras é só visual | 45 s de batalha terminaram com as mesmas posições, vidas e ouro
+TOTAL: 9 aprovados, 0 reprovados

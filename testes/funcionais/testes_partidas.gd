@@ -5,7 +5,7 @@ const CLASSES := {
 	"guerreiro": preload("res://dados/classes/guerreiro.tres"),
 	"mago": preload("res://dados/classes/mago.tres"),
 	"arqueiro": preload("res://dados/classes/arqueiro.tres"),
-	"sacerdote": preload("res://dados/classes/sacerdote.tres"),
+	"clerigo": preload("res://dados/classes/clerigo.tres"),
 }
 
 
@@ -14,7 +14,7 @@ func _testes() -> Array:
 		["P1", "Partida vencida com o Guerreiro", "_guerreiro"],
 		["P2", "Partida vencida com o Mago", "_mago"],
 		["P3", "Partida vencida com o Arqueiro", "_arqueiro"],
-		["P4", "Partida vencida com o Sacerdote", "_sacerdote"],
+		["P4", "Partida vencida com o Clérigo", "_clerigo"],
 		["P5", "Ficar parado perde com as quatro classes", "_parado"],
 	]
 
@@ -31,8 +31,8 @@ func _arqueiro():
 	return _partida_completa(CLASSES.arqueiro)
 
 
-func _sacerdote():
-	return _partida_completa(CLASSES.sacerdote)
+func _clerigo():
+	return _partida_completa(CLASSES.clerigo)
 
 
 func _parado() -> void:

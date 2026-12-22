@@ -49,11 +49,9 @@ func _criar_unidades() -> void:
 	estagio.ouro_inicial = 100000000
 	estagio.limite_unidades = _unidades
 	estagio.maximo_inimigos = _unidades / 2
-	estagio.primeira_onda = VIDA_SEM_FIM # só a reposição cria inimigos
 	_completo = _opcoes["completo"] == "sim"
 	if _completo:
 		estagio.heroi = estagio.herois[1] # Mago: projéteis e áreas
-		estagio.fator_vida_heroi_aliado = VIDA_SEM_FIM
 	var classe: Resource = estagio.heroi.duplicate()
 	classe.vida_maxima = VIDA_SEM_FIM
 	estagio.herois.erase(estagio.heroi)
@@ -71,6 +69,7 @@ func _criar_unidades() -> void:
 	if _completo:
 		for i in 3:
 			_batalha.recrutar_heroi(i)
+			_batalha.registro.unidades[0].back().definir_vida(VIDA_SEM_FIM)
 	if _opcoes["som"] == "sim":
 		var audio := get_node("/root/Audio")
 		audio.acompanhar(_batalha)
@@ -98,7 +97,7 @@ func _criar_projeteis() -> void:
 func _repor() -> int:
 	var criados := 0
 	for _i in _unidades / 2 - _batalha.registro.unidades[1].size():
-		_batalha._ao_pedir_inimigo(_batalha.estagio.inimigos[_tipo(_batalha.estagio.inimigos)])
+		_batalha._criar_com_ia(_batalha.estagio.inimigos[_tipo(_batalha.estagio.inimigos)], 1)
 		criados += 1
 	for _i in _unidades - _batalha.registro.total():
 		_batalha.recrutar(_tipo(_batalha.estagio.recrutaveis))
@@ -124,8 +123,8 @@ func _atualizar_texto(agora: int) -> void:
 	if _completo:
 		for i in _batalha.heroi.habilidades.lista.size():
 			if _batalha.heroi.habilidades.pronta(i) and not i in _pedidas:
-				_batalha.usar_habilidade(i)
-				_pedidas.append(i)
+				if _batalha.usar_habilidade(i) == 0:
+					_pedidas.append(i)
 			elif i in _pedidas and not _batalha.heroi.habilidades.pronta(i):
 				_pedidas.erase(i)
 				_habilidades += int(_medindo)

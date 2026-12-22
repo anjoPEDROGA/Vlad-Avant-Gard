@@ -59,19 +59,14 @@ func _jornada() -> void:
 	_conferir(campanha.perfil.vencidos.size() == 5, "venceu %d de 5" % campanha.perfil.vencidos.size())
 	var gravado: Reference = salvamento.ler(1).perfil
 	_conferir(gravado.vencidos == campanha.perfil.vencidos and gravado.moedas == campanha.perfil.moedas, "arquivo diferente do jogo")
-	_anotar("%d compras, melhorias %s, %d moedas no fim" % [compras, campanha.perfil.melhorias.values(), campanha.perfil.moedas])
+	_anotar("%d melhorias compradas %s, %d moedas no fim" % [compras, campanha.perfil.melhorias.values(), campanha.perfil.moedas])
 	_apertar("Abas/Menu")
 	yield(_quadros(4), "completed")
 
 
-# Uma poção de vida de reserva e, com o resto, melhorias em ordem.
+# Melhorias em ordem, enquanto houver moedas.
 func _gastar() -> int:
 	var feitas := 0
-	_apertar("Abas/Loja")
-	while campanha.perfil.pocoes.get("pocao_de_vida", 0) < 1 and not current_scene.get_node("Paginas/Loja/Itens/Item1/Comprar").disabled:
-		_apertar("Paginas/Loja/Itens/Item1/Comprar")
-		OS.delay_msec(310)
-		feitas += 1
 	_apertar("Abas/Heroi")
 	var comprou := true
 	while comprou:

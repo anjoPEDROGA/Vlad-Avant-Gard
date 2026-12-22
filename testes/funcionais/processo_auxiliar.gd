@@ -18,7 +18,6 @@ func _executar() -> void:
 	var perfil = load("res://scripts/modelos/perfil.gd").new()
 	perfil.classe = "arqueiro"
 	perfil.moedas = 777
-	perfil.pocoes = {"pocao_de_vida": 4, "pocao_de_furia": 1}
 	perfil.melhorias = {"vida": 2, "dano": 5, "recarga": 1}
 	perfil.vencidos = ["vau_do_moinho", "bosque_dos_sussurros"]
 	perfil.tempo = 3723.5

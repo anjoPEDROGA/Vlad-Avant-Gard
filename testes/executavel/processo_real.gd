@@ -1,6 +1,6 @@
 extends SceneTree
 # Dirige o .exe de verdade, de fora do pacote, um processo por etapa:
-#   --etapa=vencer    novo jogo, compra, batalha e fica parado no resultado
+#   --etapa=vencer    novo jogo, batalha e fica parado no resultado
 #   --etapa=conferir  reabre pelo menu, confere, melhora e pede para fechar
 #   --etapa=final     reabre e mostra o que ficou gravado
 # Sem --pasta-dados: usa a pasta user:// padrão do jogo. Por isso o executor
@@ -32,8 +32,6 @@ func _vencer() -> void:
 	_apertar("Espacos/Espaco2/Usar")
 	_apertar("EscolhaDeClasse/Painel/Cartoes/Classe3/Escolher")
 	yield(_quadros(5), "completed")
-	_apertar("Abas/Loja")
-	_apertar("Paginas/Loja/Itens/Item1/Comprar")
 	_apertar("Abas/Pronto")
 	_apertar("Paginas/Pronto/Iniciar")
 	while current_scene == null or current_scene.name != "BatalhaCampanha":
@@ -66,8 +64,8 @@ func _final() -> void:
 
 func _mostrar(etapa: String) -> void:
 	var p: Reference = _campanha.perfil
-	_registrar("%s tela=%s classe=%s moedas=%d vida=%d pocoes=%d vencidos=%s" % [etapa, current_scene.name, p.classe, p.moedas,
-		p.melhorias.get("vida", 0), p.pocoes.get("pocao_de_vida", 0), p.vencidos])
+	_registrar("%s tela=%s classe=%s moedas=%d vida=%d vencidos=%s" % [etapa, current_scene.name, p.classe, p.moedas,
+		p.melhorias.get("vida", 0), p.vencidos])
 
 
 # Em arquivo: a versão release só descarrega o console ao fechar.

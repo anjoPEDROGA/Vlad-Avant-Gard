@@ -3,7 +3,7 @@ extends "res://testes/funcionais/testes_batalha.gd"
 # Exige --pasta-dados: nunca lê nem grava os salvamentos de quem joga.
 
 const EstadoSave := {"VAZIO": 0, "OK": 1, "RECUPERADO": 2, "ILEGIVEL": 3, "VERSAO": 4}
-const CLASSES_IDS := ["guerreiro", "mago", "arqueiro", "sacerdote"]
+const CLASSES_IDS := ["guerreiro", "mago", "arqueiro", "clerigo"]
 
 var salvamento: Node
 var campanha: Node
@@ -19,9 +19,9 @@ func _testes() -> Array:
 		["42", "Falha no meio da gravação", "_falha_na_gravacao"],
 		["43", "Confirmação ao substituir e apagar", "_confirmacoes"],
 		["44", "Valores inválidos no arquivo", "_valores_invalidos"],
-		["45", "Compras na loja", "_compras"],
+		["45", "Loja sem itens, dito com clareza", "_loja"],
 		["46", "Melhorias: compra e efeito na batalha", "_melhorias"],
-		["47", "Estoque vai à batalha e volta com o gasto certo", "_estoque"],
+		["47", "Salvamento da versão anterior convertido", "_migracao"],
 		["48", "Bloqueio e liberação de estágios", "_estagios"],
 		["49", "Recompensa cheia, parcial, zero e nunca em dobro", "_recompensas"],
 		["50", "Pausa congela a batalha", "_pausa"],
@@ -186,10 +186,10 @@ func _reabrir() -> void:
 	_conferir("PERFIL " in saida, "processo 2 não leu")
 	var lido = JSON.parse(saida.split("PERFIL ")[1].split("\n")[0]).result
 	var esperado := {"classe": "arqueiro", "moedas": 777.0, "tempo": 3723.5, "vencidos": ["vau_do_moinho", "bosque_dos_sussurros"],
-		"pocoes": {"pocao_de_vida": 4.0, "pocao_de_furia": 1.0}, "melhorias": {"vida": 2.0, "dano": 5.0, "recarga": 1.0}}
+		"melhorias": {"vida": 2.0, "dano": 5.0, "recarga": 1.0}}
 	for campo in esperado:
 		_conferir(JSON.print(lido[campo], "", true) == JSON.print(esperado[campo], "", true), "%s: %s" % [campo, lido[campo]])
-	_anotar("um processo gravou e fechou; outro leu os 6 campos iguais (777 moedas, 2 estágios, níveis 2/5/1)")
+	_anotar("um processo gravou e fechou; outro leu os 5 campos iguais (777 moedas, 2 estágios, níveis 2/5/1)")
 
 
 func _danificados() -> void:
@@ -292,7 +292,7 @@ func _confirmacoes() -> void:
 	_apertar("Confirmacao/Caixa/Sim")
 	_apertar("EscolhaDeClasse/Painel/Cartoes/Classe4/Escolher")
 	yield(_quadros(4), "completed")
-	_conferir(salvamento.ler(1).perfil.classe == "sacerdote" and salvamento.ler(1).perfil.moedas == 100, "não substituiu")
+	_conferir(salvamento.ler(1).perfil.classe == "clerigo" and salvamento.ler(1).perfil.moedas == 100, "não substituiu")
 	_apertar("Abas/Menu")
 	yield(_quadros(4), "completed")
 	_apertar("Opcoes/Carregar")
@@ -309,40 +309,24 @@ func _valores_invalidos() -> void:
 		"vencidos": ["vau_do_moinho", "estagio_que_nao_existe", 7]}}))
 	var perfil: Reference = salvamento.ler(1).perfil
 	_conferir(perfil != null, "recusou o perfil inteiro")
-	_conferir(perfil.moedas == 0 and perfil.tempo == 0.0, "moedas ou tempo inválidos")
-	_conferir(_iguais(perfil.pocoes, {"pocao_de_vida": 9, "pocao_de_furia": 0}), "poções: %s" % perfil.pocoes)
+	_conferir(perfil.moedas == 270 and perfil.tempo == 0.0, "moedas %d ou tempo inválidos" % perfil.moedas)
 	_conferir(_iguais(perfil.melhorias, {"vida": 5, "dano": 0, "recarga": 0}), "melhorias: %s" % perfil.melhorias)
 	_conferir(perfil.vencidos == ["vau_do_moinho"], "estágios: %s" % [perfil.vencidos])
 	_escrever(salvamento.caminho(1), "{\"versao\": 1, \"perfil\": {\"classe\": \"mago\", \"moedas\": [], \"pocoes\": 3, \"melhorias\": \"x\", \"vencidos\": {}}}")
 	_conferir(salvamento.ler(1).perfil != null and salvamento.ler(1).perfil.moedas == 0, "tipos trocados derrubaram a leitura")
-	_anotar("-500 moedas viraram 0; 9999 poções, 9; nível 80, 5; estágio, item e melhoria inexistentes ignorados")
+	_anotar("-500 moedas viraram 0; 9999 poções, 9, devolvidas como 270 moedas; nível 80, 5; estágio, item e melhoria inexistentes ignorados")
 
 
-func _compras() -> void:
+func _loja() -> void:
 	_jogo("mago", 100)
 	yield(_ir("campanha"), "completed")
 	_apertar("Abas/Loja")
-	var comprar := "Paginas/Loja/Itens/Item1/Comprar"
-	_apertar(comprar)
-	current_scene.get_node(comprar).emit_signal("pressed") # clique duplo
-	_conferir(campanha.perfil.moedas == 70 and campanha.perfil.pocoes.get("pocao_de_vida") == 1, "clique duplo: %d moedas" % campanha.perfil.moedas)
-	_conferir(salvamento.ler(1).perfil.moedas == 70, "não gravou na hora")
-	OS.delay_msec(320)
-	_apertar("Paginas/Loja/Itens/Item2/Comprar")
-	_conferir(campanha.perfil.moedas == 30 and "Moedas: 30" in current_scene.get_node("Moedas").text, "Fúria: %d moedas" % campanha.perfil.moedas)
-	OS.delay_msec(320)
-	_apertar(comprar)
-	_conferir(campanha.perfil.moedas == 0 and current_scene.get_node(comprar).disabled, "botão habilitado sem moedas")
-	OS.delay_msec(320)
-	current_scene.get_node(comprar).emit_signal("pressed")
-	_conferir(campanha.perfil.moedas == 0 and campanha.perfil.pocoes["pocao_de_vida"] == 2, "comprou sem moedas")
-	_conferir("insuficientes" in current_scene.get_node("Paginas/Loja/Mensagem").text, "não explicou")
-	campanha.perfil.moedas = 5000
-	for _i in 12:
-		campanha.comprar(campanha.DADOS.itens[0])
-	_conferir(campanha.perfil.pocoes["pocao_de_vida"] == 9 and campanha.perfil.moedas == 5000 - 7 * 30, "passou do estoque máximo")
-	_conferir(current_scene.get_node(comprar).disabled and "cheio" in current_scene.get_node(comprar).text, "botão com estoque cheio")
-	_anotar("100 moedas: Vida 70, Fúria 30, Vida 0; clique duplo comprou 1; sem saldo bloqueou; parou em 9 no estoque")
+	var pagina: Control = current_scene.get_node("Paginas/Loja")
+	_conferir(pagina.visible and "sem itens" in pagina.get_node("Painel/Titulo").text, "a loja não diz que está sem itens")
+	for no in pagina.get_node("Painel").get_children():
+		_conferir(not no is BaseButton, "a loja mostra um botão que não faz nada")
+	_conferir(campanha.perfil.moedas == 100, "mudou as moedas")
+	_anotar("'%s'; nenhum botão falso" % pagina.get_node("Painel/Titulo").text)
 
 
 func _melhorias() -> void:
@@ -371,55 +355,63 @@ func _melhorias() -> void:
 	_conferir(heroi.vida == 1680.0, "vida %.0f" % heroi.vida)
 	heroi.position.x = 1000.0
 	var alvo := _inimigo(1070.0)
-	alvo.dados = alvo.dados.duplicate()
-	alvo.dados.velocidade = 0.0
-	alvo.dados.dano = 0.0
+	alvo.velocidade = 0.0
+	alvo.ataque = 0.0
+	alvo.defesa = 0.0
 	alvo.definir_vida(1e5)
 	Input.action_press("heroi_atacar")
 	_avancar(0.3)
 	Input.action_release("heroi_atacar")
 	var golpe: float = 1e5 - alvo.vida
-	_conferir(abs(golpe - 34.0 * 1.4) < 0.1, "golpe %.1f" % golpe)
+	_conferir(abs(golpe - 60.0 * 1.4) < 0.1, "golpe %.1f" % golpe)
 	_avancar(1.0)
 	batalha.usar_habilidade(0)
 	_avancar(0.05)
 	var recarga: float = heroi.habilidades.recarga(0)
 	_avancar(0.5)
-	var giro: float = 1e5 - alvo.vida - golpe
-	_conferir(abs(giro - 70.0 * 1.4) < 0.1 and abs(recarga - 6.0) < 0.1, "giro %.1f, recarga %.2f" % [giro, recarga])
+	var investida: float = 1e5 - alvo.vida - golpe
+	_conferir(abs(investida - 90.0 * 1.4) < 0.1 and abs(recarga - 6.0) < 0.1, "investida %.1f, recarga %.2f" % [investida, recarga])
 	var original: Resource = load("res://dados/classes/guerreiro.tres")
-	_conferir(original.vida_maxima == 1200.0 and original.habilidades[0].recarga == 8.0 and original.habilidades[0].efeitos[0].valor == 70.0, "mudou os dados originais")
+	_conferir(original.vida_maxima == 1200.0 and original.habilidades[0].recarga == 8.0 and original.ataque == 60.0 and original.reducao_recarga == 0.0, "mudou os dados originais")
 	_conferir(batalha.recrutamento.herois.size() == 3, "o herói melhorado apareceu como aliado")
-	_anotar("nível 5: vida 1200 para %.0f, golpe 34 para %.1f, giro 70 para %.0f, recarga 8 para %.0f s; custo total %d" % [heroi.vida, golpe, giro, round(recarga), 830 * 3])
+	_anotar("nível 5: vida 1200 para %.0f, golpe 60 para %.1f, Investida 90 para %.0f, recarga 8 para %.0f s; custo total %d" % [heroi.vida, golpe, investida, round(recarga), 830 * 3])
 
 
-func _estoque() -> void:
-	_jogo("guerreiro", 0)
-	campanha.perfil.pocoes = {"pocao_de_vida": 5, "pocao_de_furia": 1}
-	yield(_ir("campanha"), "completed")
-	_apertar("Abas/Pronto")
-	var linha := "Paginas/Pronto/Pocoes/Lista/Pocao1/"
-	_conferir(current_scene.get_node(linha + "Quantidade").text == "3" and current_scene.get_node(linha + "Mais").disabled, "não parou no máximo por batalha")
-	_apertar(linha + "Menos")
-	_conferir(current_scene.get_node(linha + "Quantidade").text == "2", "Menos não funcionou")
-	yield(_abrir_batalha(), "completed")
-	_conferir(batalha.pocoes.quantidades == [2, 1], "chegou %s" % [batalha.pocoes.quantidades])
-	batalha.heroi.vida = 100.0
-	batalha.usar_pocao(0)
-	batalha.usar_pocao(1)
-	_vencer()
-	_conferir(_iguais(campanha.perfil.pocoes, {"pocao_de_vida": 4, "pocao_de_furia": 0}), "após vitória: %s" % campanha.perfil.pocoes)
-	_conferir(_iguais(salvamento.ler(1).perfil.pocoes, campanha.perfil.pocoes), "gasto não gravado")
-	yield(_abrir_batalha(), "completed")
-	batalha.heroi.vida = 100.0
-	batalha.usar_pocao(0)
-	batalha.heroi.receber_dano(1e9, INIMIGO)
-	_conferir(campanha.perfil.pocoes["pocao_de_vida"] == 3, "a derrota devolveu a poção")
-	_apertar("Resultado/Caixa/TentarDeNovo")
-	batalha = current_scene.batalha
-	batalha.set_process(false)
-	_conferir(batalha.pocoes.quantidades == [2, 0], "nova tentativa com %s" % [batalha.pocoes.quantidades])
-	_anotar("de 5, levou 2; usou 1 e voltaram 4; na derrota gastou mais 1 (3); nova tentativa levou o que havia")
+# Formato exato da versão 1, a das Fases 4 e 5.
+const VERSAO_1 := {"versao": 1, "perfil": {"classe": "sacerdote", "moedas": 640, "pocoes": {"pocao_de_vida": 5, "pocao_de_furia": 2},
+	"melhorias": {"vida": 3, "dano": 2, "recarga": 1}, "vencidos": ["vau_do_moinho", "bosque_dos_sussurros"], "tempo": 3723.5}}
+
+
+func _migracao() -> void:
+	_limpar()
+	var original := JSON.print(VERSAO_1)
+	_escrever(salvamento.caminho(1), original)
+	var perfil: Reference = salvamento.ler(1).perfil
+	# 640 + 5 x 30 + 2 x 40
+	_conferir(perfil != null and perfil.classe == "clerigo" and perfil.moedas == 870, "classe ou moedas erradas")
+	_conferir(_iguais(perfil.melhorias, {"vida": 3, "dano": 2, "recarga": 1}) and perfil.vencidos == VERSAO_1.perfil.vencidos and perfil.tempo == 3723.5, "progresso perdido")
+	_conferir(_ler_texto(salvamento.caminho(1)) == original, "ler mudou o arquivo")
+	yield(_ir("menu"), "completed")
+	_apertar("Opcoes/Carregar")
+	_conferir("Clérigo" in current_scene.get_node("Espacos/Espaco1/Texto").text, "resumo no menu")
+	_apertar("Espacos/Espaco1/Usar")
+	yield(_quadros(4), "completed")
+	_conferir("230" in current_scene.get_node("Aviso").text, "não avisou das moedas: " + current_scene.get_node("Aviso").text)
+	campanha._gravar()
+	var guardados := _arquivos("versao1")
+	_conferir(guardados.size() == 1 and _ler_texto(salvamento.pasta_dados + "saves/" + guardados[0]) == original, "original não preservado: %s" % [guardados])
+	campanha.sair()
+	campanha.continuar(1)
+	_conferir(campanha.perfil.moedas == 870 and campanha.perfil.moedas_devolvidas == 0, "devolveu de novo: %d" % campanha.perfil.moedas)
+	campanha._gravar()
+	campanha._gravar()
+	_conferir(_arquivos("versao1").size() == 1, "o original foi trocado")
+	# Só a cópia de segurança é da versão antiga: também serve.
+	_limpar()
+	_escrever(salvamento.caminho(1), "{{{")
+	_escrever(salvamento.caminho(1, ".bak"), original)
+	_conferir(salvamento.ler(1).estado == EstadoSave.RECUPERADO and salvamento.ler(1).perfil.moedas == 870, "cópia antiga não aproveitada")
+	_anotar("Sacerdote virou Clérigo; 5 + 2 poções viraram 230 moedas uma só vez; melhorias, estágios e tempo iguais; arquivo original guardado")
 
 
 func _estagios() -> void:
@@ -505,7 +497,7 @@ func _pausa() -> void:
 
 
 func _retrato() -> String:
-	var partes := [batalha._tempo, batalha.economia.ouro, batalha.registro.total(), batalha.gerador._tempo_ate_onda, batalha.projeteis.quantidade_ativa(), batalha.heroi.habilidades._recargas]
+	var partes := [batalha._tempo, batalha.economia.ouro, batalha.registro.total(), batalha.comandante.economia._fracao, batalha.heroi.habilidades.mana, batalha.projeteis.quantidade_ativa(), batalha.heroi.habilidades._recargas]
 	for lado in batalha.registro.unidades:
 		for u in lado:
 			partes.append([u.position, u.vida, u.frame])
@@ -514,7 +506,6 @@ func _retrato() -> String:
 
 func _abandonar() -> void:
 	_jogo("guerreiro", 10)
-	campanha.perfil.pocoes = {"pocao_de_vida": 1}
 	yield(_abrir_batalha(), "completed")
 	batalha.heroi.vida = 10.0
 	batalha.usar_pocao(0)
@@ -527,10 +518,10 @@ func _abandonar() -> void:
 	_apertar("Pausa/Confirmacao/Caixa/Sim")
 	_conferir(not paused and batalha.resultado != null and not batalha.resultado.vitoria and batalha.resultado.motivo == "abandonada", "não contou como derrota")
 	_conferir("abandonou" in current_scene.get_node("Resultado/Caixa/Detalhes").text, "o resultado não explica")
-	_conferir(campanha.perfil.moedas == 10 and campanha.perfil.pocoes["pocao_de_vida"] == 0, "moedas ou poção erradas")
+	_conferir(campanha.perfil.moedas == 10, "moedas erradas")
 	yield(_teclar(KEY_ESCAPE), "completed")
 	_conferir(not paused, "pausou depois do fim")
-	_anotar("cancelar manteve a batalha; confirmar deu derrota, 0 moedas e poção gasta; Esc não pausa depois do fim")
+	_anotar("cancelar manteve a batalha; confirmar deu derrota, 0 moedas; Esc não pausa depois do fim")
 
 
 func _carregamento() -> void:
@@ -617,20 +608,20 @@ func _cinco_estagios() -> void:
 	var vida_anterior := 0.0
 	for i in 5:
 		var e: Resource = campanha.DADOS.estagios[i]
-		for campo in ["id", "nome", "descricao", "largura_campo", "vida_fortaleza_inimiga", "ouro_inicial", "recompensa_primeira", "intervalo_ondas", "cor_ceu", "cor_chao"]:
+		for campo in ["id", "nome", "descricao", "largura_campo", "numero", "inimigos", "recompensa_primeira", "cor_ceu", "cor_chao"]:
 			var chave := "%s=%s" % [campo, e.get(campo)]
 			_conferir(not vistos.has(chave), "repetido: " + chave)
 			vistos[chave] = true
 		_conferir(e.recompensa_repetida > 0 and e.recompensa_repetida < e.recompensa_primeira, "recompensa parcial")
-		_conferir(e.vida_fortaleza_inimiga > vida_anterior, "fortaleza não cresce")
-		vida_anterior = e.vida_fortaleza_inimiga
+		_conferir(e.vida_da_fortaleza(true) > vida_anterior, "fortaleza não cresce")
+		vida_anterior = e.vida_da_fortaleza(true)
 		campanha.estagio_escolhido = i
 		yield(_abrir_batalha(), "completed")
 		_avancar(1.0)
 		_conferir(batalha._camera.largura_campo == e.largura_campo and batalha.get_node("Ceu/Imagem").modulate == e.cor_ceu, "campo ou cor do estágio %d" % (i + 1))
 		batalha.heroi.receber_dano(1e9, INIMIGO)
 		_conferir(batalha.resultado != null and batalha.resultado.motivo == "heroi_morto", "estágio %d não encerrou" % (i + 1))
-	_anotar("5 estágios sem valores repetidos em 10 campos; fortaleza cresce; morte do herói encerrou os 5")
+	_anotar("5 estágios sem valores repetidos em 9 campos; fortaleza cresce; morte do herói encerrou os 5")
 
 
 func _teclado() -> void:
@@ -643,9 +634,9 @@ func _teclado() -> void:
 	yield(_teclar(KEY_2), "completed") # Mago
 	yield(_quadros(4), "completed")
 	_conferir(current_scene.name == "TelaCampanha" and campanha.espaco == 2 and campanha.perfil.classe == "mago", "teclado não criou o jogo no espaço 2")
-	yield(_teclar(KEY_3), "completed") # Loja
+	yield(_teclar(KEY_2), "completed") # Herói
 	yield(_teclar(KEY_ENTER), "completed")
-	_conferir(campanha.perfil.moedas == 70, "Enter não comprou")
+	_conferir(campanha.perfil.moedas == 40, "Enter não comprou a melhoria")
 	yield(_teclar(KEY_4), "completed") # Pronto
 	yield(_teclar(KEY_ENTER), "completed")
 	yield(_quadros(4), "completed")
@@ -654,7 +645,7 @@ func _teclado() -> void:
 	yield(_teclar(KEY_ESCAPE), "completed")
 	yield(_quadros(4), "completed")
 	_conferir(current_scene.name == "Menu", "Esc não voltou ao menu")
-	_anotar("novo jogo no espaço 2, Mago, uma compra e início da batalha só com teclas; Esc voltou ao menu")
+	_anotar("novo jogo no espaço 2, Mago, uma melhoria e início da batalha só com teclas; Esc voltou ao menu")
 
 
 func _salvamentos_reais() -> void:

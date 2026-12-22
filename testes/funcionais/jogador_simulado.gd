@@ -26,16 +26,16 @@ func jogar(batalha: Node2D, delta: float) -> void:
 	# Ferido e com tropa em campo, fica atrás dela. Sem tropa, luta.
 	var ferido: bool = heroi.vida < heroi.vida_maxima * 0.5 and batalha.registro.unidades[0].size() > 2
 	var destino := frente - 260.0 if ferido else frente + 10.0
-	var alvo: Node2D = batalha.registro.oponente_mais_proximo(heroi, max(260.0, heroi.dados.alcance))
+	var alvo: Node2D = batalha.registro.oponente_mais_proximo(heroi, max(260.0, heroi.alcance))
 	if completo:
 		_usar_recursos(batalha, alvo)
 	var fortaleza: Node2D = batalha.registro.fortalezas[1]
 	if alvo != null and not ferido and alvo.position.x < frente + 120.0:
-		destino = alvo.position.x - max(60.0, heroi.dados.alcance * 0.8)
-	var perto: bool = (alvo != null and heroi.distancia_ate(alvo) <= heroi.dados.alcance) or heroi.alcanca(fortaleza)
+		destino = alvo.position.x - max(60.0, heroi.alcance * 0.8)
+	var perto: bool = (alvo != null and heroi.distancia_ate(alvo) <= heroi.alcance) or heroi.alcanca(fortaleza)
 	var diferenca: float = destino - heroi.position.x
 	# Vira para o alvo antes de bater: o golpe só acerta quem está à frente.
-	if alvo != null and heroi.distancia_ate(alvo) <= heroi.dados.alcance \
+	if alvo != null and heroi.distancia_ate(alvo) <= heroi.alcance \
 			and (not ferido or heroi.position.x <= destino + 25.0):
 		_pressionar("heroi_atacar", true)
 		_pressionar("heroi_direita", alvo.position.x > heroi.position.x)
@@ -64,19 +64,28 @@ func _recrutar(batalha: Node2D) -> void:
 		recrutados += 1
 
 
+# Usa o que a batalha aceitar: ela mesma recusa sem Mana, sem carga ou sem alvo.
 func _usar_recursos(batalha: Node2D, alvo: Node2D) -> void:
 	var heroi: Node2D = batalha.heroi
 	if heroi.vida < heroi.vida_maxima * 0.4 and batalha.usar_pocao(0) == 0:
 		pocoes += 1
-	if alvo == null:
-		return
-	if heroi.distancia_ate(alvo) < 200.0:
-		for i in heroi.habilidades.lista.size():
-			if heroi.habilidades.pronta(i) and batalha.usar_habilidade(i) == 0:
-				habilidades += 1
-				break
-		if batalha.registro.unidades[1].size() > 5 and heroi.efeitos.multiplicador_dano == 1.0 and batalha.usar_pocao(1) == 0:
-			pocoes += 1
+	for i in range(heroi.habilidades.lista.size() - 1, -1, -1):
+		if heroi.habilidades.pronta(i) and _vale_a_pena(batalha, heroi.habilidades.lista[i], alvo) and batalha.usar_habilidade(i) == 0:
+			habilidades += 1
+			break
+
+
+func _vale_a_pena(batalha: Node2D, habilidade: Resource, alvo: Node2D) -> bool:
+	var heroi: Node2D = batalha.heroi
+	if habilidade.alvo == habilidade.Alvo.ALIADOS and habilidade.exige_alvo: # curas
+		for aliado in batalha.executor.alvos(heroi, habilidade):
+			if aliado.vida < aliado.vida_maxima * 0.7:
+				return true
+		return false
+	if habilidade.exige_alvo:
+		return true
+	# Proteções e movimentos: só com o inimigo por perto.
+	return alvo != null and heroi.distancia_ate(alvo) < 180.0
 
 
 func _pressionar(acao: String, ligado: bool) -> void:

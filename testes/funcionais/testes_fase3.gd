@@ -5,8 +5,8 @@ extends "res://testes/funcionais/testes_batalha.gd"
 const GUERREIRO := preload("res://dados/classes/guerreiro.tres")
 const MAGO := preload("res://dados/classes/mago.tres")
 const ARQUEIRO := preload("res://dados/classes/arqueiro.tres")
-const SACERDOTE := preload("res://dados/classes/sacerdote.tres")
-const CLASSES := [GUERREIRO, MAGO, ARQUEIRO, SACERDOTE]
+const CLERIGO := preload("res://dados/classes/clerigo.tres")
+const CLASSES := [GUERREIRO, MAGO, ARQUEIRO, CLERIGO]
 const RESISTENTE := preload("res://dados/unidades/inimigo_resistente.tres")
 const Pocao := preload("res://scripts/batalha/pocoes.gd").Resposta
 const Batalha := preload("res://scripts/batalha/batalha.gd")
@@ -20,7 +20,7 @@ func _testes() -> Array:
 		["20", "Habilidades do Guerreiro", "_guerreiro"],
 		["21", "Habilidades do Mago", "_mago"],
 		["22", "Habilidades do Arqueiro", "_arqueiro"],
-		["23", "Habilidades do Sacerdote", "_sacerdote"],
+		["23", "Habilidades do Clérigo", "_clerigo"],
 		["24", "Recarga bloqueia o uso", "_recarga"],
 		["25", "Classe com quatro habilidades", "_quatro_habilidades"],
 		["26", "Projéteis: lados, limite e fim", "_projeteis"],
@@ -33,7 +33,7 @@ func _testes() -> Array:
 		["33", "Morte do aliado e morte do jogador", "_mortes"],
 		["34", "Escolha e troca de classe", "_escolha"],
 		["35", "Cinco reinícios com tudo em uso", "_reinicios"],
-		["36", "Atirador, inimigo resistente e ondas", "_unidades_novas"],
+		["36", "Atirador, infantaria pesada e compras do inimigo", "_unidades_novas"],
 		["37", "Teclas", "_teclas"],
 		["38", "Multidão mista: ninguém preso", "_multidao_mista"],
 	]
@@ -54,12 +54,24 @@ func _boneco(x: float) -> Node2D:
 
 
 func _imobilizar(unidade: Node2D) -> Node2D:
-	unidade.dados = unidade.dados.duplicate()
-	unidade.dados.velocidade = 0.0
-	unidade.dados.dano = 0.0
-	unidade.dados.alcance_deteccao = 0.0
+	unidade.velocidade = 0.0
+	unidade.ataque = 0.0
+	unidade.deteccao = 0.0
+	unidade.defesa = 0.0 # o golpe tira o ATK inteiro; a DEF tem testes próprios
 	unidade.definir_vida(MUITA_VIDA)
 	return unidade
+
+
+# Mana e carga cheias, sem recargas: um teste por habilidade, sem esperar.
+func _pronto(heroi: Node2D) -> void:
+	heroi.habilidades.mana = heroi.habilidades.mana_maxima
+	heroi.habilidades.carga = 100.0
+	for i in heroi.habilidades._recargas.size():
+		heroi.habilidades._recargas[i] = 0.0
+
+
+func _perto(a: float, b: float, folga := 0.1) -> bool:
+	return abs(a - b) <= folga
 
 
 func _perdida(unidade: Node2D) -> float:
@@ -92,175 +104,237 @@ func _classes() -> void:
 		_avancar(1.0)
 		Input.action_release("heroi_direita")
 		var andou: float = heroi.position.x - 1000.0
-		_conferir(abs(andou - classe.velocidade) < 1.0, "%s andou %.1f" % [classe.nome, andou])
-		var alvo := _boneco(heroi.position.x + classe.alcance + 30.0)
+		_conferir(abs(andou - classe.movimento_protagonista * 70.0) < 1.5, "%s andou %.1f" % [classe.nome, andou])
+		var alvo := _boneco(heroi.position.x + classe.alcance * 60.0 + 30.0)
 		Input.action_press("heroi_atacar")
 		_avancar(5.0)
 		Input.action_release("heroi_atacar")
 		_avancar(1.0)
-		var golpes: float = _perdida(alvo) / classe.dano
-		_conferir(abs(golpes - 5.0 / classe.intervalo_ataque) <= 1.0 and golpes == round(golpes), "%s: %.2f golpes em 5 s" % [classe.nome, golpes])
-		var longe := _boneco(heroi.position.x + classe.alcance + 400.0)
+		var golpes: float = _perdida(alvo) / classe.ataque
+		_conferir(abs(golpes - 5.0 * classe.ataques_por_segundo) <= 1.0 and _perto(golpes, round(golpes), 0.01), "%s: %.2f golpes em 5 s" % [classe.nome, golpes])
+		var longe := _boneco(heroi.position.x + classe.alcance * 60.0 + 400.0)
 		alvo.receber_dano(1e9, JOGADOR)
 		Input.action_press("heroi_atacar")
 		_avancar(2.0)
 		Input.action_release("heroi_atacar")
 		_conferir(_perdida(longe) == 0.0, classe.nome + " acertou fora do alcance")
-		_anotar("%s: %.0f px/s, %.0f golpes de %.0f em 5 s" % [classe.nome, andou, golpes, classe.dano])
+		_anotar("%s: %.0f px/s, %.0f golpes de %.0f em 5 s" % [classe.nome, andou, golpes, classe.ataque])
 		yield(_fechar(), "completed")
 
 
 func _guerreiro() -> void:
 	var heroi := _arena(GUERREIRO)
-	var frente := _boneco(1100.0)
+	var caminho := _boneco(1120.0)
 	var costas := _boneco(900.0)
-	var fora := _boneco(1200.0)
+	var fora := _boneco(1300.0)
 	_usar(0)
-	_conferir(_perdida(frente) == 70.0 and _perdida(costas) == 70.0 and _perdida(fora) == 0.0,
-		"giro: %.0f, %.0f e fora %.0f" % [_perdida(frente), _perdida(costas), _perdida(fora)])
-	_anotar("giro tirou %.0f à frente, %.0f atrás e %.0f fora da área" % [_perdida(frente), _perdida(costas), _perdida(fora)])
-	var perto := _imobilizar(_soldado(1100.0))
-	var distante := _imobilizar(_soldado(1600.0))
+	_conferir(_perto(_perdida(caminho), 90.0) and _perdida(costas) == 0.0 and _perdida(fora) == 0.0, "investida: %.1f, %.1f, %.1f" % [_perdida(caminho), _perdida(costas), _perdida(fora)])
+	_conferir(_perto(heroi.position.x, 1180.0, 1.0) and _perto(caminho.position.x, 1180.0, 1.0), "avançou até %.0f, empurrou até %.0f" % [heroi.position.x, caminho.position.x])
+	_anotar("Investida: avançou 180 px, tirou 90 (150%% de 60) e empurrou 60 px" % [])
+	_pronto(heroi)
+	heroi.position.x = 1000.0
+	caminho.position.x = 1150.0
+	fora.position.x = 1260.0
 	_usar(1)
-	_conferir(heroi.efeitos.multiplicador_dano == 1.4 and perto.efeitos.multiplicador_dano == 1.4, "sem reforço")
-	_conferir(distante.efeitos.multiplicador_dano == 1.0 and frente.efeitos.multiplicador_dano == 1.0, "reforçou quem não devia")
-	var antes := _perdida(frente)
-	Input.action_press("heroi_atacar")
-	_avancar(0.3)
-	Input.action_release("heroi_atacar")
-	var golpe := _perdida(frente) - antes
-	_conferir(abs(golpe - 34.0 * 1.4) < 0.1, "golpe reforçado: %.1f" % golpe)
-	_avancar(6.0)
-	_conferir(heroi.efeitos.multiplicador_dano == 1.0, "o reforço não acabou")
-	_anotar("com o grito, golpe de 34 virou %.1f; acabou em 6 s" % golpe)
+	_conferir(caminho.efeitos.provocador == heroi and costas.efeitos.provocador == heroi and fora.efeitos.provocador == null, "provocação errada")
+	heroi.defesa = 0.0
+	heroi.vida = 1000.0
+	heroi.receber_dano(100.0, INIMIGO)
+	_conferir(_perto(heroi.vida, 940.0), "com a Muralha, 100 de dano tiraram %.1f" % (1000.0 - heroi.vida))
+	_avancar(4.8)
+	_conferir(heroi.efeitos.protecao == 0.0 and caminho.efeitos.provocador == null, "a Muralha passou de 5 s")
+	_anotar("Muralha: 100 de dano viraram 60; provocou os 2 a até 180 px por 5 s")
+	_pronto(heroi)
+	var antes := _perdida(caminho)
+	caminho.position.x = 1120.0
+	fora.position.x = 1160.0
+	_usar(2)
+	_conferir(_perto(_perdida(caminho) - antes, 72.0) and _perto(_perdida(costas), 72.0) and _perdida(fora) == 0.0, "giro: %.1f, %.1f, %.1f" % [_perdida(caminho) - antes, _perdida(costas), _perdida(fora)])
+	_anotar("Giro: 72 (120%%) nos dois lados, 0 a 160 px" % [])
+	_pronto(heroi)
+	var perto := _soldado(1250.0)
+	var distante := _soldado(1700.0)
+	_usar(3)
+	_conferir(_perto(perto.defesa_atual(), 12.5, 0.01) and _perto(distante.defesa_atual(), 10.0, 0.01), "DEF com o Grito: %.2f e %.2f" % [perto.defesa_atual(), distante.defesa_atual()])
+	_avancar(7.8)
+	_conferir(_perto(perto.defesa_atual(), 10.0, 0.01), "o Grito não acabou em 8 s")
+	_anotar("Grito: DEF do soldado de 10 para 12,5 por 8 s; longe, nada")
 
 
 func _mago() -> void:
-	var _heroi := _arena(MAGO)
+	var heroi := _arena(MAGO)
 	var a := _boneco(1250.0)
 	var b := _boneco(1330.0)
 	var fora := _boneco(1450.0)
 	_usar(0, 1.5)
-	_conferir(_perdida(a) == 90.0 and _perdida(b) == 90.0 and _perdida(fora) == 0.0,
-		"bola: %.0f, %.0f, fora %.0f" % [_perdida(a), _perdida(b), _perdida(fora)])
-	_anotar("bola de fogo tirou %.0f do alvo, %.0f do vizinho e %.0f fora da área" % [_perdida(a), _perdida(b), _perdida(fora)])
-	var andante := _inimigo(1190.0)
+	_conferir(_perto(_perdida(a), 172.8) and _perto(_perdida(b), 172.8) and _perdida(fora) == 0.0,
+		"bola: %.1f, %.1f, fora %.1f" % [_perdida(a), _perdida(b), _perdida(fora)])
+	_anotar("Bola de Fogo: %.1f no alvo e no vizinho, %.0f fora" % [_perdida(a), _perdida(fora)])
+	_pronto(heroi)
+	for alvo in [a, b, fora]:
+		alvo.position.x += 600.0
+	var andante := _inimigo(1300.0)
 	andante.definir_vida(MUITA_VIDA)
-	andante.dados = andante.dados.duplicate()
-	andante.dados.alcance_deteccao = 0.0
+	andante.defesa = 0.0
+	andante.deteccao = 0.0
 	_usar(1, 0.3)
-	_conferir(_perdida(andante) == 20.0, "nova: %.0f" % _perdida(andante))
-	andante.position.x = 1800.0
+	_conferir(_perto(_perdida(andante), 76.8), "nevasca: %.1f" % _perdida(andante))
 	var x: float = andante.position.x
 	_avancar(1.0)
 	var lento: float = x - andante.position.x
-	_avancar(4.0)
+	andante.position.x = 1800.0
+	_avancar(3.0)
 	x = andante.position.x
 	_avancar(1.0)
 	var normal: float = x - andante.position.x
-	_conferir(abs(lento - 30.0) < 1.0 and abs(normal - 60.0) < 1.0, "velocidade %.1f e %.1f" % [lento, normal])
-	_anotar("nova gélida tirou 20; inimigo andou %.0f px/s lento e %.0f depois" % [lento, normal])
+	_conferir(_perto(lento, 58.8, 1.0) and _perto(normal, 98.0, 1.7), "velocidade %.1f e %.1f" % [lento, normal])
+	_anotar("Nevasca: 76,8 e inimigo de %.0f para %.0f px/s por 4 s" % [normal, lento])
+	_pronto(heroi)
+	_usar(2, 0.3)
+	_conferir(_perto(heroi.efeitos.escudo, 192.0), "barreira: %.1f" % heroi.efeitos.escudo)
+	_avancar(5.6)
+	_conferir(heroi.efeitos.escudo > 0.0, "a barreira acabou antes de 6 s")
+	_avancar(0.4)
+	_conferir(heroi.efeitos.escudo == 0.0, "a barreira passou de 6 s")
+	_pronto(heroi)
+	andante.position.x = 5000.0
+	a.position.x = 1300.0
+	b.position.x = 1530.0
+	fora.position.x = 1580.0
+	var antes := [_perdida(a), _perdida(b), _perdida(fora)]
+	_usar(3, 0.8)
+	_conferir(_perto(_perdida(a) - antes[0], 384.0) and _perto(_perdida(b) - antes[1], 384.0) and _perdida(fora) == antes[2], "meteoro: %.1f, %.1f, %.1f" % [_perdida(a) - antes[0], _perdida(b) - antes[1], _perdida(fora) - antes[2]])
+	_anotar("Barreira: 192 por 6 s; Meteoro: 384 em raio de 240 px")
 
 
 func _arqueiro() -> void:
-	var _heroi := _arena(ARQUEIRO)
-	var fila := [_boneco(1100.0), _boneco(1250.0), _boneco(1400.0)]
-	var atras := _boneco(850.0)
+	var heroi := _arena(ARQUEIRO)
+	var fila := [_boneco(1100.0), _boneco(1210.0), _boneco(1400.0)]
+	var atras := _boneco(700.0)
 	_usar(0, 1.2)
 	for alvo in fila:
-		_conferir(_perdida(alvo) == 75.0, "perfurante: %.0f" % _perdida(alvo))
+		_conferir(_perto(_perdida(alvo), 102.4), "perfurante: %.1f" % _perdida(alvo))
 	_conferir(_perdida(atras) == 0.0, "acertou atrás")
-	_anotar("tiro perfurante: %.0f, %.0f, %.0f em linha e %.0f atrás" % [_perdida(fila[0]), _perdida(fila[1]), _perdida(fila[2]), _perdida(atras)])
-	_usar(1)
-	# Área de 130 em volta de x = 1260; 1100 fica a 160 menos o corpo de 22.
-	_conferir(_perdida(fila[0]) == 75.0 and _perdida(fila[1]) == 135.0 and _perdida(fila[2]) == 135.0,
-		"chuva: %.0f, %.0f, %.0f" % [_perdida(fila[0]), _perdida(fila[1]), _perdida(fila[2])])
-	_anotar("chuva de flechas: +60 nos 2 da área e 0 no de fora")
+	_anotar("Perfurante: 102,4 em cada um dos 3 da linha, 0 atrás")
+	_pronto(heroi)
+	_usar(1, 0.4)
+	_conferir(_perto(_perdida(fila[0]), 102.4 + 38.4), "1ª onda: %.1f" % _perdida(fila[0]))
+	_avancar(1.5)
+	_conferir(_perto(_perdida(fila[0]), 102.4 + 115.2) and _perto(_perdida(fila[1]), 102.4 + 115.2) and _perto(_perdida(fila[2]), 102.4),
+		"chuva: %.1f, %.1f, %.1f" % [_perdida(fila[0]), _perdida(fila[1]), _perdida(fila[2])])
+	_anotar("Chuva: 3 ondas de 38,4 em 1,5 s nos 2 da área, 0 no de fora")
+	_pronto(heroi)
+	var antes := [_perdida(fila[0]), _perdida(fila[1])]
+	_usar(2)
+	_conferir(_perto(heroi.position.x, 880.0, 1.0) and heroi.direcao == 1.0, "recuou até %.0f" % heroi.position.x)
+	_conferir(_perto(_perdida(fila[0]) - antes[0], 64.0) and _perdida(fila[1]) == antes[1], "recuo: %.1f, %.1f" % [_perdida(fila[0]) - antes[0], _perdida(fila[1]) - antes[1]])
+	_conferir(fila[0].efeitos.lentidao == 0.3, "sem lentidão")
+	_avancar(1.7)
+	_conferir(fila[0].efeitos.lentidao == 0.0, "a lentidão passou de 2 s")
+	_pronto(heroi)
+	antes = [_perdida(fila[0]), _perdida(fila[1])]
+	_usar(3, 1.0)
+	_conferir(_perto(_perdida(fila[0]) - antes[0], 384.0) and _perdida(fila[1]) == antes[1], "certeiro: %.1f, %.1f" % [_perdida(fila[0]) - antes[0], _perdida(fila[1]) - antes[1]])
+	_anotar("Recuo: 120 px para trás, 64 de dano e 30%% de lentidão por 2 s; Tiro Certeiro: 384 só no primeiro" % [])
 
 
-func _sacerdote() -> void:
-	var heroi := _arena(SACERDOTE)
-	var ferido := _soldado(1100.0)
-	var quase := _soldado(900.0)
+func _clerigo() -> void:
+	var heroi := _arena(CLERIGO)
+	var ferido := _imobilizar(_soldado(1100.0))
+	var quase := _imobilizar(_soldado(900.0))
 	var inimigo := _boneco(1150.0)
-	for u in [ferido, quase]:
-		u.dados = u.dados.duplicate()
-		u.dados.velocidade = 0.0
-		u.dados.dano = 0.0
-	ferido.definir_vida(500.0)
+	ferido.definir_vida(1000.0)
+	quase.definir_vida(1000.0)
 	ferido.vida = 100.0
-	quase.vida = 100.0
+	quase.vida = 950.0
 	inimigo.vida = 50000.0
 	var morto := _soldado(1000.0)
 	morto.receber_dano(1e9, INIMIGO)
 	_usar(0, 0.4)
-	_conferir(ferido.vida == 280.0, "cura: %.0f" % ferido.vida)
-	_conferir(quase.vida == quase.vida_maxima, "passou do máximo: %.0f" % quase.vida)
+	_conferir(_perto(ferido.vida, 268.0) and quase.vida == 950.0, "cura: %.1f e %.1f" % [ferido.vida, quase.vida])
+	heroi.vida = 10.0
+	_pronto(heroi)
+	_usar(0, 0.4)
+	_conferir(_perto(heroi.vida, 178.0), "não se curou, sendo o mais ferido: %.1f" % heroi.vida)
 	_conferir(not morto.vivo and morto.vida == 0.0 and morto.curar(50.0) == 0.0, "reviveu")
-	_conferir(inimigo.vida == 50000.0, "curou o inimigo")
-	_anotar("cura: 100 para %.0f; soldado parou no máximo de %.0f; morto não reviveu" % [ferido.vida, quase.vida])
+	_anotar("Cura: 168 (350%% de 48) no mais ferido, ele incluído; morto não reviveu" % [])
+	_pronto(heroi)
 	_usar(1, 0.3)
-	_conferir(heroi.efeitos.escudo == 120.0 and ferido.efeitos.escudo == 120.0, "sem escudo")
-	ferido.receber_dano(100.0, INIMIGO)
-	_conferir(ferido.vida == 280.0 and ferido.efeitos.escudo == 20.0, "o escudo não absorveu")
+	_conferir(_perto(heroi.efeitos.escudo, 96.0) and _perto(ferido.efeitos.escudo, 96.0), "sem escudo")
+	ferido.receber_dano(80.0, INIMIGO)
+	_conferir(_perto(ferido.vida, 268.0) and _perto(ferido.efeitos.escudo, 16.0), "o escudo não absorveu")
 	ferido.receber_dano(50.0, INIMIGO)
-	_conferir(ferido.vida == 250.0 and ferido.efeitos.escudo == 0.0, "sobra errada: %.0f" % ferido.vida)
-	_avancar(8.2)
+	_conferir(_perto(ferido.vida, 234.0) and ferido.efeitos.escudo == 0.0, "sobra errada: %.1f" % ferido.vida)
+	_avancar(6.0)
 	_conferir(heroi.efeitos.escudo == 0.0, "o escudo não expirou")
-	_anotar("escudo de 120: 150 de dano tiraram 30 de vida; expirou em 8 s")
+	_anotar("Escudo: 96; 130 de dano tiraram 34 de vida; expirou em 6 s")
+	_pronto(heroi)
+	_usar(2, 0.4)
+	_conferir(_perto(50000.0 - inimigo.vida, 81.6), "julgamento: %.1f" % (50000.0 - inimigo.vida))
+	_pronto(heroi)
+	quase.vida = 950.0
+	_usar(3, 0.4)
+	_conferir(_perto(ferido.vida, 378.0) and quase.vida == 1000.0, "bênção: %.1f e %.1f" % [ferido.vida, quase.vida])
+	_conferir(inimigo.vida < 50000.0, "curou o inimigo")
+	_anotar("Julgamento: 81,6; Bênção: 144 em todos, sem passar do máximo")
 
 
 func _recarga() -> void:
 	var heroi := _arena(GUERREIRO)
 	var alvo := _boneco(1080.0)
-	_usar(0)
-	_conferir(batalha.usar_habilidade(0) == Habilidade.RECARGA, "aceitou em recarga")
+	alvo.dados = alvo.dados.duplicate()
+	alvo.dados.imune_a_empurrao = true
+	_usar(2)
+	_conferir(batalha.usar_habilidade(2) == Habilidade.RECARGA, "aceitou em recarga")
 	_conferir(batalha.usar_habilidade(1) == Habilidade.OK, "a recarga de uma bloqueou a outra")
-	_conferir(batalha.usar_habilidade(2) == Habilidade.INDISPONIVEL, "aceitou habilidade inexistente")
-	_avancar(6.0)
+	_conferir(batalha.usar_habilidade(4) == Habilidade.INDISPONIVEL, "aceitou habilidade inexistente")
+	_avancar(8.0)
 	tela.get_node("Hud")._atualizar_recargas()
-	var texto: String = _hud("Base/Acoes/Habilidade1").text
-	_conferir(_hud("Base/Acoes/Habilidade1").disabled and "1.4 s" in texto, "HUD: " + texto)
-	_conferir(batalha.usar_habilidade(0) == Habilidade.RECARGA and _perdida(alvo) == 70.0, "usou antes da hora")
+	var texto: String = _hud("Base/Acoes/Habilidade3").text
+	_conferir(_hud("Base/Acoes/Habilidade3").disabled and "1.4 s" in texto, "HUD: " + texto)
+	_conferir(batalha.usar_habilidade(2) == Habilidade.RECARGA and _perto(_perdida(alvo), 72.0), "usou antes da hora")
 	_avancar(1.5)
-	_conferir(heroi.habilidades.pronta(0), "não recarregou em 8 s")
-	_usar(0)
-	_anotar("recarga de 8 s: bloqueada aos 6,6 s, liberada aos 8,1 s; as outras seguem livres")
+	_conferir(heroi.habilidades.pronta(2), "não recarregou em 10 s")
+	_usar(2)
+	_anotar("recarga de 10 s: bloqueada aos 8,6 s, liberada aos 10,1 s; as outras seguem livres")
 	# Pedido feito no meio de um ataque comum não se perde.
-	_avancar(9.0)
+	_pronto(heroi)
 	var antes := _perdida(alvo)
 	Input.action_press("heroi_atacar")
 	_avancar(0.05)
 	Input.action_release("heroi_atacar")
-	_usar(0, 1.0)
-	_conferir(_perdida(alvo) > antes + 70.0, "o pedido durante o ataque se perdeu")
-	# Duas teclas no mesmo instante: as duas habilidades saem, uma após a outra.
-	_avancar(17.0)
-	batalha.usar_habilidade(0)
+	_usar(2, 1.0)
+	_conferir(_perdida(alvo) > antes + 72.0, "o pedido durante o ataque se perdeu")
+	# Duas teclas no mesmo instante: as duas saem, uma após a outra.
+	_pronto(heroi)
 	batalha.usar_habilidade(1)
+	batalha.usar_habilidade(2)
 	_avancar(1.0)
-	_conferir(not heroi.habilidades.pronta(0) and not heroi.habilidades.pronta(1), "um dos dois pedidos se perdeu")
+	_conferir(not heroi.habilidades.pronta(1) and not heroi.habilidades.pronta(2), "um dos dois pedidos se perdeu")
 
 
 func _quatro_habilidades() -> void:
-	var classe: Resource = GUERREIRO.duplicate()
-	classe.habilidades = GUERREIRO.habilidades + SACERDOTE.habilidades
-	var heroi := _arena(classe)
-	_conferir(heroi.habilidades.lista.size() == 4, "lista incompleta")
-	var acoes: Node = _hud("Base/Acoes")
-	_conferir(acoes.has_node("Habilidade4") and "[C]" in acoes.get_node("Habilidade4").text, "HUD sem a quarta")
-	heroi.vida = 500.0
-	tela._unhandled_input(_tecla(KEY_X))
-	_avancar(0.6)
-	_conferir(heroi.vida == 680.0, "a tecla X não curou: %.0f" % heroi.vida)
-	tela._unhandled_input(_tecla(KEY_C))
-	_avancar(0.6)
-	_conferir(heroi.efeitos.escudo == 120.0, "a tecla C não protegeu")
-	yield(self, "idle_frame")
-	yield(self, "idle_frame")
-	var fim: float = acoes.rect_position.x + acoes.rect_size.x
-	_conferir(fim <= _hud("Base/Mensagem").rect_position.x, "botões passam do espaço: %.0f" % fim)
-	_anotar("4 botões; X curou 180 e C deu escudo de 120; botões terminam em x=%.0f" % fim)
+	var maior_fim := 0.0
+	for classe in CLASSES:
+		var heroi := _arena(classe)
+		_conferir(heroi.habilidades.lista.size() == 4 and heroi.habilidades.lista[3].ultimate, classe.nome + ": lista errada")
+		var acoes: Node = _hud("Base/Acoes")
+		var teclas := [KEY_Q, KEY_E, KEY_X, KEY_C]
+		for i in 4:
+			_pronto(heroi)
+			heroi.position.x = 1000.0
+			heroi.vida = heroi.vida_maxima * 0.5
+			var _alvo := _boneco(1100.0)
+			_conferir(classe.habilidades[i].nome in acoes.get_node("Habilidade%d" % (i + 1)).text, "botão %d" % (i + 1))
+			tela._unhandled_input(_tecla(teclas[i]))
+			_avancar(1.0)
+			_conferir(heroi.habilidades.usos[i] == 1, "%s: a tecla %d não usou %s" % [classe.nome, i + 1, classe.habilidades[i].nome])
+		yield(self, "idle_frame")
+		yield(self, "idle_frame")
+		maior_fim = max(maior_fim, acoes.rect_position.x + acoes.rect_size.x)
+		_conferir(acoes.rect_position.x + acoes.rect_size.x <= 1366.0, classe.nome + ": botões passam da tela")
+		yield(_fechar(), "completed")
+	_anotar("Q, E, X e C usaram as 16 habilidades; botões terminam em x=%.0f" % maior_fim)
 
 
 func _projeteis() -> void:
@@ -273,13 +347,14 @@ func _projeteis() -> void:
 	Input.action_release("heroi_atacar")
 	_usar(0, 1.0)
 	_conferir(_perdida(aliado) == 0.0 and heroi.vida == heroi_vida, "feriu aliado")
-	_conferir(_perdida(alvo) > 100.0, "não acertou o alvo atrás do aliado")
+	_conferir(_perdida(alvo) > 200.0, "não acertou o alvo atrás do aliado")
 	_conferir(batalha.projeteis.quantidade_ativa() == 0, "sobrou projétil")
 	_anotar("tiros passaram pelo aliado (perdeu 0) e tiraram %.0f do inimigo" % _perdida(alvo))
 	# Fora do campo.
 	heroi.position.x = heroi.limite_direito
 	batalha.registro.fortalezas[INIMIGO].position.x = 200.0
-	heroi.habilidades._recargas[0] = 0.0
+	alvo.position.x = heroi.limite_direito + 300.0 # fora do campo, só para haver quem mirar
+	_pronto(heroi)
 	_usar(0, 0.25)
 	_conferir(batalha.projeteis.quantidade_ativa() == 1, "não disparou")
 	_avancar(0.3)
@@ -295,7 +370,7 @@ func _projeteis() -> void:
 	_avancar(3.0)
 	Input.action_release("heroi_atacar")
 	_avancar(1.0)
-	_conferir(nos == 1 and batalha.projeteis.get_child_count() == 1 and _perdida(alvo) >= 24.0 * 5, "limite: %d nós, dano %.0f" % [nos, _perdida(alvo)])
+	_conferir(nos == 1 and batalha.projeteis.get_child_count() == 1 and _perdida(alvo) >= 64.0 * 3, "limite: %d nós, dano %.0f" % [nos, _perdida(alvo)])
 	# Fim da batalha com projétil no ar.
 	Input.action_press("heroi_atacar")
 	_avancar(0.25)
@@ -309,107 +384,128 @@ func _projeteis() -> void:
 
 func _efeitos() -> void:
 	var heroi := _arena(GUERREIRO)
-	var grito: Resource = GUERREIRO.habilidades[1].efeitos[0]
-	var furia: Resource = ESTAGIO.pocoes[1].efeitos[0]
+	var minha: Reference = heroi.origem()
+	var inimiga: Reference = _boneco(1500.0).origem()
+	var grito: Resource = GUERREIRO.habilidades[3].efeitos[0]
 	for _i in 10:
-		heroi.aplicar_efeito(grito, JOGADOR)
-	_conferir(heroi.efeitos.multiplicador_dano == 1.4, "acumulou: %.2f" % heroi.efeitos.multiplicador_dano)
-	heroi.aplicar_efeito(furia, JOGADOR)
-	_conferir(heroi.efeitos.multiplicador_dano == 1.6, "não ficou o mais forte")
-	_avancar(9.9)
-	_conferir(heroi.efeitos.multiplicador_dano == 1.6, "acabou cedo")
-	_avancar(0.2)
-	_conferir(heroi.efeitos.multiplicador_dano == 1.0, "não expirou")
-	_anotar("10 gritos seguidos = 1,4; grito com fúria = 1,6; tudo voltou a 1,0 após 10 s")
-	var gelo: Resource = MAGO.habilidades[1].efeitos[1]
-	_conferir(not heroi.aplicar_efeito(gelo, JOGADOR) and heroi.aplicar_efeito(gelo, INIMIGO), "lentidão do lado errado")
-	heroi.aplicar_efeito(furia, JOGADOR)
-	heroi.aplicar_efeito(SACERDOTE.habilidades[1].efeitos[0], JOGADOR)
+		heroi.aplicar_efeito(grito, minha)
+	_conferir(_perto(heroi.defesa_atual(), 75.0, 0.01), "acumulou: DEF %.2f" % heroi.defesa_atual())
+	_avancar(5.0)
+	heroi.aplicar_efeito(grito, minha)
+	_avancar(5.0)
+	_conferir(heroi.efeitos.bonus_defesa == 0.25, "usar de novo não renovou a duração")
+	_avancar(3.1)
+	_conferir(heroi.efeitos.bonus_defesa == 0.0, "não expirou")
+	# Lentidões diferentes: vale a mais forte; quando ela acaba, sobra a outra.
+	var forte: Resource = MAGO.habilidades[1].efeitos[1]
+	var fraca: Resource = ARQUEIRO.habilidades[2].efeitos[1].duplicate()
+	fraca.duracao = 6.0
+	heroi.aplicar_efeito(fraca, inimiga)
+	heroi.aplicar_efeito(forte, inimiga)
+	heroi.aplicar_efeito(fraca, inimiga)
+	_conferir(heroi.efeitos.lentidao == 0.4, "lentidão: %.2f" % heroi.efeitos.lentidao)
+	_avancar(4.1)
+	_conferir(heroi.efeitos.lentidao == 0.3, "a fraca não ficou: %.2f" % heroi.efeitos.lentidao)
+	_avancar(2.1)
+	_conferir(heroi.efeitos.lentidao == 0.0, "a lentidão não acabou")
+	_anotar("10 Gritos seguidos = +25%, renovado ao repetir; 40% e 30% juntos = 40%, depois 30%")
+	_conferir(not heroi.aplicar_efeito(forte, minha) and not heroi.aplicar_efeito(grito, inimiga), "efeito do lado errado")
+	var escudo: Resource = CLERIGO.habilidades[1].efeitos[0]
+	heroi.aplicar_efeito(escudo, minha)
+	heroi.aplicar_efeito(escudo, minha)
+	_conferir(_perto(heroi.efeitos.escudo, 120.0), "escudo acumulou: %.1f" % heroi.efeitos.escudo)
+	heroi.aplicar_efeito(grito, minha)
 	var efeitos: Reference = heroi.efeitos
 	heroi.receber_dano(1e9, INIMIGO)
-	_conferir(efeitos.escudo == 0.0 and efeitos.multiplicador_dano == 1.0 and efeitos.multiplicador_velocidade == 1.0, "sobraram após a morte")
-	_conferir(not heroi.aplicar_efeito(furia, JOGADOR), "morto recebeu efeito")
+	_conferir(efeitos.escudo == 0.0 and efeitos.bonus_defesa == 0.0 and efeitos.lentidao == 0.0, "sobraram após a morte")
+	_conferir(not heroi.aplicar_efeito(grito, minha), "morto recebeu efeito")
 	tela.reiniciar()
 	_adotar()
-	_conferir(batalha.heroi.efeitos.multiplicador_dano == 1.0 and batalha.heroi.efeitos.escudo == 0.0 and batalha.heroi.habilidades.pronta(0), "sobreviveu ao reinício")
+	_conferir(batalha.heroi.efeitos.bonus_defesa == 0.0 and batalha.heroi.habilidades.mana == 100.0 and batalha.heroi.habilidades.carga == 0.0, "sobreviveu ao reinício")
 	_anotar("limpos na morte e no reinício")
 
 
 func _fortaleza() -> void:
-	var _heroi := _arena(SACERDOTE)
+	var heroi := _arena(CLERIGO)
 	var minha: Node2D = batalha.registro.fortalezas[JOGADOR]
 	var inimiga: Node2D = batalha.registro.fortalezas[INIMIGO]
 	minha.receber_dano(500.0, INIMIGO)
-	batalha.heroi.position.x = minha.position.x + 60.0
+	heroi.position.x = minha.position.x + 60.0
+	heroi.vida = 100.0
 	_usar(0)
 	_usar(1)
-	for efeito in [GUERREIRO.habilidades[1].efeitos[0], SACERDOTE.habilidades[0].efeitos[0], SACERDOTE.habilidades[1].efeitos[0]]:
-		_conferir(not minha.aplicar_efeito(efeito, JOGADOR), "aceitou efeito %d" % efeito.tipo)
-	_conferir(not inimiga.aplicar_efeito(MAGO.habilidades[1].efeitos[1], JOGADOR), "aceitou lentidão")
-	_conferir(minha.vida == 1000.0, "vida mudou: %.0f" % minha.vida)
-	_anotar("cura, escudo, reforço e lentidão recusados; vida ficou em %.0f" % minha.vida)
+	for classe in CLASSES:
+		for habilidade in classe.habilidades:
+			for efeito in habilidade.efeitos + habilidade.efeitos_proprios:
+				if efeito.tipo != 0:
+					_conferir(not minha.aplicar_efeito(efeito, heroi.origem()) and not inimiga.aplicar_efeito(efeito, heroi.origem()), "aceitou " + habilidade.nome)
+	_conferir(minha.vida == 2500.0 and inimiga.vida == 2000.0, "vida mudou: %.0f e %.0f" % [minha.vida, inimiga.vida])
+	_anotar("cura, escudo, DEF, lentidão, provocação e empurrão recusados; vida ficou em %.0f" % minha.vida)
 	yield(_fechar(), "completed")
-	var heroi := _arena(MAGO, 1900.0)
+	heroi = _arena(MAGO, 1900.0)
 	_usar(0, 1.5)
-	_conferir(batalha.registro.fortalezas[INIMIGO].vida == ESTAGIO.vida_fortaleza_inimiga - 90.0, "bola de fogo não feriu a fortaleza")
+	_conferir(_perto(batalha.registro.fortalezas[INIMIGO].vida, 2000.0 - 172.8), "bola de fogo não feriu a fortaleza")
 	_conferir(heroi.vivo, "herói")
-	_anotar("bola de fogo tirou 90 da fortaleza inimiga")
+	_anotar("bola de fogo tirou 172,8 da fortaleza inimiga, que não tem DEF")
 
 
 func _pocoes() -> void:
 	var heroi := _arena(GUERREIRO)
-	_conferir(batalha.usar_pocao(0) == Pocao.SEM_EFEITO and batalha.pocoes.quantidades[0] == 3, "gastou com vida cheia")
+	batalha.economia.renda = 0.0
+	_conferir(batalha.usar_pocao(0) == Pocao.SEM_EFEITO and batalha.usar_pocao(1) == Pocao.SEM_EFEITO and batalha.economia.ouro == 150, "gastou com as barras cheias")
 	heroi.vida = 100.0
 	tela._unhandled_input(_tecla(KEY_F))
-	_conferir(heroi.vida == 500.0 and batalha.pocoes.quantidades[0] == 2, "F: vida %.0f" % heroi.vida)
-	heroi.vida = 1100.0
-	batalha.usar_pocao(0)
-	_conferir(heroi.vida == 1200.0, "passou do máximo")
-	heroi.vida = 100.0
-	batalha.usar_pocao(0)
-	heroi.vida = 100.0
-	_conferir(batalha.usar_pocao(0) == Pocao.SEM_POCAO and heroi.vida == 100.0, "usou sem ter")
-	_conferir(_hud("Base/Acoes/Pocao1").disabled, "botão habilitado com zero")
+	_conferir(_perto(heroi.vida, 520.0) and batalha.economia.ouro == 90, "F: vida %.0f, ouro %d" % [heroi.vida, batalha.economia.ouro])
+	_conferir(batalha.usar_pocao(0) == Pocao.RECARGA and _hud("Base/Acoes/Pocao1").disabled, "sem recarga")
+	heroi.habilidades.mana = 30.0
 	_hud("Base/Acoes/Pocao2").emit_signal("pressed")
-	var alvo := _boneco(1080.0)
-	Input.action_press("heroi_atacar")
+	_conferir(_perto(heroi.habilidades.mana, 70.0) and batalha.economia.ouro == 50, "Mana %.0f, ouro %d" % [heroi.habilidades.mana, batalha.economia.ouro])
+	_avancar(29.8)
+	_conferir(batalha.usar_pocao(0) == Pocao.RECARGA, "a recarga acabou antes de 30 s")
 	_avancar(0.3)
-	Input.action_release("heroi_atacar")
-	_conferir(abs(_perdida(alvo) - 34.0 * 1.6) < 0.1, "fúria: %.1f" % _perdida(alvo))
-	_anotar("vida: 100 para 500, 3 usos e bloqueio com zero; fúria: golpe de 34 virou %.1f" % _perdida(alvo))
-	_avancar(10.0)
-	_conferir(heroi.efeitos.multiplicador_dano == 1.0, "a fúria não acabou")
+	_conferir(batalha.usar_pocao(0) == Pocao.SEM_OURO and batalha.economia.ouro == 50, "usou sem ouro")
+	batalha.economia.ganhar(1000, "teste")
+	heroi.vida = 1100.0
+	_conferir(batalha.usar_pocao(0) == Pocao.OK and heroi.vida == 1200.0, "passou do máximo")
+	_avancar(31.0)
+	heroi.vida = 100.0
+	_conferir(batalha.usar_pocao(0) == Pocao.ESGOTADA and heroi.vida == 100.0, "terceiro uso")
+	tela.get_node("Hud")._atualizar_recargas()
+	_conferir("Esgotada" in _hud("Base/Acoes/Pocao1").text, _hud("Base/Acoes/Pocao1").text)
+	_anotar("Vida: 100 para 520 (35%) por 60; Mana: 30 para 70 por 40; recarga de 30 s, 2 usos, sem ouro bloqueia")
 	batalha.registro.fortalezas[INIMIGO].receber_dano(1e9, JOGADOR)
 	_conferir(batalha.usar_pocao(1) == Pocao.ENCERRADA and batalha.usar_habilidade(0) == Habilidade.ENCERRADA, "usou após o fim")
 
 
 func _herois_aliados() -> void:
 	_abrir({"inimigos": [], "ouro_inicial": 1000, "maximo_herois_aliados": 2}, MAGO)
+	batalha.economia.renda = 0.0
 	var recrutamento: Reference = batalha.recrutamento
-	_conferir(recrutamento.herois == [GUERREIRO, ARQUEIRO, SACERDOTE], "lista de aliados errada")
-	_conferir(batalha.recrutar_heroi(0) == Resposta.OK and batalha.economia.ouro == 820, "ouro: %d" % batalha.economia.ouro)
+	_conferir(recrutamento.herois == [GUERREIRO, ARQUEIRO, CLERIGO], "lista de aliados errada")
+	_conferir(batalha.recrutar_heroi(0) == Resposta.OK and batalha.economia.ouro == 750, "ouro: %d" % batalha.economia.ouro)
 	var aliado: Node2D = batalha.registro.unidades[JOGADOR].back()
-	_conferir(aliado.dados == GUERREIRO and aliado.vida == 600.0, "aliado com %.0f de vida" % aliado.vida)
+	_conferir(aliado.dados == GUERREIRO and aliado.vida == 1200.0 and _perto(aliado.velocidade, 84.0), "aliado com %.0f de vida, %.0f px/s" % [aliado.vida, aliado.velocidade])
 	_conferir(batalha.recrutar_heroi(0) == Resposta.EM_CAMPO, "dois iguais em campo")
 	tela._unhandled_input(_tecla(KEY_4))
-	_conferir(batalha.registro.total() == 3 and batalha.economia.ouro == 620, "a tecla 4 não recrutou")
-	_conferir(batalha.recrutar_heroi(2) == Resposta.LIMITE_HEROIS and batalha.economia.ouro == 620, "passou do limite de heróis")
+	_conferir(batalha.registro.total() == 3 and batalha.economia.ouro == 500, "a tecla 4 não recrutou")
+	_conferir(batalha.recrutar_heroi(2) == Resposta.LIMITE_HEROIS and batalha.economia.ouro == 500, "passou do limite de heróis")
 	aliado.receber_dano(1e9, INIMIGO)
 	_conferir(batalha.recrutar_heroi(0) == Resposta.ESPERA, "voltou sem espera")
 	tela.get_node("Hud")._atualizar_recargas()
-	_conferir("Volta em 20 s" in _hud("Tropas/Heroi1").text, _hud("Tropas/Heroi1").text)
-	_avancar(19.0)
+	_conferir("Volta em 30 s" in _hud("Tropas/Heroi1").text, _hud("Tropas/Heroi1").text)
+	_avancar(29.0)
 	_conferir(batalha.recrutar_heroi(0) == Resposta.ESPERA, "voltou cedo")
 	_avancar(1.2)
-	_conferir(batalha.recrutar_heroi(0) == Resposta.OK and batalha.economia.ouro == 440, "não voltou pagando: %d" % batalha.economia.ouro)
-	_anotar("1000 para 820 de ouro; repetido, limite e espera de 20 s bloqueiam; volta cobrando outra vez (%d)" % batalha.economia.ouro)
+	_conferir(batalha.recrutar_heroi(0) == Resposta.OK and batalha.economia.ouro == 250, "não voltou pagando: %d" % batalha.economia.ouro)
+	_conferir(batalha.registro.unidades[JOGADOR].back().vida == 1200.0, "não voltou com a vida cheia")
+	_anotar("250 de ouro cada; espera de 30 s; volta com vida cheia e cobra outra vez (1000 para %d em 3 compras)" % batalha.economia.ouro)
 	yield(_fechar(), "completed")
-	_abrir({"inimigos": [], "ouro_inicial": 179, "limite_unidades": 2}, MAGO)
+	_abrir({"inimigos": [], "ouro_inicial": 249, "limite_unidades": 2}, MAGO)
 	_conferir(batalha.recrutar_heroi(0) == Resposta.SEM_OURO, "recrutou sem ouro")
 	batalha.economia.ganhar(1000, "teste")
 	batalha.recrutar(0)
 	_conferir(batalha.recrutar_heroi(0) == Resposta.LIMITE, "passou do limite de unidades")
-	_anotar("bloqueado com 179 de ouro e no limite de unidades")
+	_anotar("bloqueado com 249 de ouro e no limite de unidades")
 
 
 func _ia_herois() -> void:
@@ -420,35 +516,39 @@ func _ia_herois() -> void:
 		var aliado: Node2D = batalha.registro.unidades[JOGADOR].back()
 		aliado.position.x = 1000.0
 		aliado.definir_vida(MUITA_VIDA)
-		var amigo := _imobilizar(_soldado(960.0))
+		aliado.habilidades.carga = 100.0
+		var amigos := [_imobilizar(_soldado(960.0)), _imobilizar(_soldado(940.0))]
 		_avancar(1.0)
-		_conferir(aliado.habilidades.pronta(0) and aliado.habilidades.pronta(1), classe.nome + " gastou habilidade à toa")
+		_conferir(aliado.habilidades.usos == [0, 0, 0, 0], "%s gastou habilidade à toa: %s" % [classe.nome, aliado.habilidades.usos])
 		_conferir(aliado.position.x > 1050.0, classe.nome + " não avançou")
-		amigo.position.x = aliado.position.x - 60.0
-		amigo.vida = amigo.vida_maxima * 0.3
-		for i in 3:
-			_boneco(aliado.position.x + 150.0 + i * 40.0)
-		_avancar(5.0)
-		var usadas := 0
-		for i in 2:
-			if not aliado.habilidades.pronta(i):
-				usadas += 1
-		_conferir(usadas == 2, "%s usou %d de 2" % [classe.nome, usadas])
-		_anotar("%s: %d de 2" % [classe.nome, usadas])
+		aliado.vida *= 0.5
+		for amigo in amigos:
+			amigo.position.x = aliado.position.x - 40.0
+			amigo.vida = amigo.vida_maxima * 0.3
+		for i in 4:
+			_boneco(aliado.position.x + 100.0 + i * 20.0).ataque = 1.0
+		_avancar(25.0)
+		for i in 4:
+			_conferir(aliado.habilidades.usos[i] > 0, "%s não usou %s" % [classe.nome, classe.habilidades[i].nome])
+		_anotar("%s: %s" % [classe.nome, aliado.habilidades.usos])
 		yield(_fechar(), "completed")
 
 
 func _recuo() -> void:
-	for classe in [MAGO, ARQUEIRO, SACERDOTE]:
+	for classe in [MAGO, ARQUEIRO, CLERIGO]:
 		_abrir({"inimigos": [], "ouro_inicial": 1000}, GUERREIRO)
 		batalha.heroi.position.x = 200.0
 		batalha.recrutar_heroi(batalha.recrutamento.herois.find(classe))
 		var aliado: Node2D = batalha.registro.unidades[JOGADOR].back()
 		aliado.position.x = 1200.0
+		aliado.habilidades.mana = 0.0 # sem o Recuo, que afastaria mais
+		aliado.dados = aliado.dados.duplicate()
+		aliado.dados.regeneracao_mana = 0.0
+		aliado.habilidades._dados = aliado.dados
 		var alvo := _boneco(1260.0)
 		_avancar(4.0)
 		var distancia: float = aliado.distancia_ate(alvo)
-		_conferir(distancia >= classe.distancia_segura - 5.0 and distancia <= classe.alcance, "%s ficou a %.0f" % [classe.nome, distancia])
+		_conferir(distancia >= aliado.distancia_segura - 5.0 and distancia <= aliado.alcance, "%s ficou a %.0f" % [classe.nome, distancia])
 		_conferir(_perdida(alvo) > 0.0, classe.nome + " não atacou")
 		_anotar("%s: de 12 para %.0f px" % [classe.nome, distancia])
 		yield(_fechar(), "completed")
@@ -492,13 +592,13 @@ func _escolha() -> void:
 	_conferir(escolha.visible and tela.batalha == null, "não voltou à escolha")
 	escolha._unhandled_input(_tecla(KEY_4))
 	_adotar()
-	_conferir(batalha.heroi.dados == SACERDOTE and batalha.registro.total() == 1, "a tecla 4 não escolheu o Sacerdote")
-	_anotar("4 cartões; Mago pelo botão, mantido ao reiniciar; Sacerdote pela tecla 4 após trocar")
+	_conferir(batalha.heroi.dados == CLERIGO and batalha.registro.total() == 1, "a tecla 4 não escolheu o Clérigo")
+	_anotar("4 cartões; Mago pelo botão, mantido ao reiniciar; Clérigo pela tecla 4 após trocar")
 	yield(self, "idle_frame")
 
 
 func _reinicios() -> void:
-	_abrir({"ouro_inicial": 1000}, ARQUEIRO)
+	_abrir({"ouro_inicial": 2000}, ARQUEIRO)
 	yield(_esperar_quadros(), "completed")
 	var nos := _contar(tela)
 	var globais = Performance.get_monitor(Performance.OBJECT_NODE_COUNT)
@@ -516,8 +616,8 @@ func _reinicios() -> void:
 		tela.reiniciar()
 		_adotar()
 		yield(_esperar_quadros(), "completed")
-		_conferir(batalha.economia.ouro == 1000 and batalha.registro.total() == 1, "estado antigo na rodada %d" % i)
-		_conferir(batalha.pocoes.quantidades == [3, 2] and batalha.projeteis.quantidade_ativa() == 0, "poções ou projéteis antigos")
+		_conferir(batalha.economia.ouro == 2000 and batalha.registro.total() == 1, "estado antigo na rodada %d" % i)
+		_conferir(batalha.pocoes.quantidades == [2, 2] and batalha.projeteis.quantidade_ativa() == 0, "poções ou projéteis antigos")
 		_conferir(batalha.recrutamento.verificar_heroi(0) == Resposta.OK, "herói aliado preso")
 		_conferir(tela.get_node("Hud").get_signal_connection_list("habilidade_pedida").size() == 1, "sinais duplicados")
 	_conferir(_contar(tela) == nos and Performance.get_monitor(Performance.OBJECT_NODE_COUNT) == globais, "nós: %d para %d" % [nos, _contar(tela)])
@@ -526,32 +626,33 @@ func _reinicios() -> void:
 
 func _unidades_novas() -> void:
 	var _heroi := _arena(GUERREIRO, 200.0)
+	batalha.economia.renda = 0.0
 	batalha.economia.ganhar(1000, "teste")
 	tela._unhandled_input(_tecla(KEY_2))
 	var atirador: Node2D = batalha.registro.unidades[JOGADOR].back()
-	_conferir(atirador.dados.nome == "Atirador" and batalha.economia.ouro == 1080, "a tecla 2 não recrutou o atirador")
+	_conferir(atirador.dados.nome == "Atirador" and batalha.economia.ouro == 1100, "a tecla 2 não recrutou o atirador")
 	atirador.position.x = 1000.0
 	var alvo := _boneco(1400.0)
 	_avancar(6.0)
 	var distancia: float = atirador.distancia_ate(alvo)
-	_conferir(distancia > 100.0 and distancia <= atirador.dados.alcance and _perdida(alvo) > 0.0, "atirador a %.0f, dano %.0f" % [distancia, _perdida(alvo)])
+	_conferir(distancia > 100.0 and distancia <= atirador.alcance and _perdida(alvo) > 0.0, "atirador a %.0f, dano %.0f" % [distancia, _perdida(alvo)])
 	_anotar("atirador lutou a %.0f px e tirou %.0f" % [distancia, _perdida(alvo)])
 	var bruto := _colocar(RESISTENTE, INIMIGO, 1900.0)
 	var x: float = bruto.position.x
 	_avancar(1.0)
-	_conferir(bruto.vida == 320.0 and abs(x - bruto.position.x - 36.0) < 1.0, "resistente: %.0f de vida, %.0f px/s" % [bruto.vida, x - bruto.position.x])
+	_conferir(bruto.vida == 380.0 and abs(x - bruto.position.x - 56.0) < 1.0, "resistente: %.0f de vida, %.0f px/s" % [bruto.vida, x - bruto.position.x])
 	var ouro: int = batalha.economia.ouro
 	bruto.receber_dano(1e9, JOGADOR)
-	_conferir(batalha.economia.ouro == ouro + 45, "recompensa")
-	_anotar("resistente: 320 de vida, %.0f px/s, rende 45" % (x - bruto.position.x))
+	_conferir(batalha.economia.ouro == ouro + 32, "recompensa")
+	_anotar("infantaria pesada: 380 de vida, %.0f px/s, rende 32 (40%% de 80)" % (x - bruto.position.x))
 	yield(_fechar(), "completed")
 	_abrir({"vida_fortaleza_jogador": 1e9, "morte_do_heroi_derrota": false}, GUERREIRO)
 	_avancar(40.0)
 	var tipos := {}
 	for inimigo in batalha.registro.unidades[INIMIGO]:
 		tipos[inimigo.dados.nome] = tipos.get(inimigo.dados.nome, 0) + 1
-	_conferir(tipos.size() == 2, "ondas sem mistura: %s" % tipos)
-	_anotar("ondas em 40 s: %s" % tipos)
+	_conferir(tipos.size() == 2, "compras sem mistura: %s" % tipos)
+	_anotar("em 40 s com 5 de ouro por segundo: %s" % tipos)
 
 
 func _teclas() -> void:

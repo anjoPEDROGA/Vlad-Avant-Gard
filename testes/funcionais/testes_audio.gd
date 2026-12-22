@@ -4,6 +4,7 @@ extends "res://testes/funcionais/testes_campanha.gd"
 # dispositivo de áudio. Estes testes não dizem se os sons são agradáveis.
 
 const DO_JOGO := ["golpe", "disparo", "impacto", "giro", "grito", "fogo", "gelo", "perfurante", "flechas", "cura", "escudo",
+	"investida", "muralha", "barreira", "meteoro", "recuo", "certeiro", "julgamento", "bencao",
 	"pocao", "recrutar", "morte", "fortaleza", "moeda", "clique", "bloqueio", "vitoria", "derrota"]
 
 var audio: Node
@@ -69,10 +70,10 @@ func _acontecimentos() -> void:
 	audio.tocados.clear()
 	for i in 4:
 		_jogo(CLASSES_IDS[i], 500)
-		campanha.perfil.pocoes = {"pocao_de_vida": 2}
 		yield(_abrir_batalha(), "completed")
+		batalha.registro.fortalezas[INIMIGO].definir_vida(1e6)
 		var jogador = JogadorSimulado.new()
-		for passo in 60 * 40:
+		for passo in 60 * 30:
 			jogador.jogar(batalha, DT)
 			batalha.avancar(DT)
 			if batalha.resultado != null:
@@ -80,7 +81,20 @@ func _acontecimentos() -> void:
 			if passo % 6 == 0:
 				yield(self, "idle_frame")
 		_soltar_tudo()
+		# As que o jogador simulado não chegou a usar.
+		var heroi: Node2D = batalha.heroi
+		for h in 4:
+			var _alvo := _inimigo(heroi.position.x + 100.0)
+			heroi.virar(1.0)
+			heroi.vida = heroi.vida_maxima * 0.5
+			heroi.habilidades.mana = 100.0
+			heroi.habilidades.carga = 100.0
+			heroi.habilidades._recargas = [0.0, 0.0, 0.0, 0.0]
+			_conferir(batalha.usar_habilidade(h) == 0, "%s recusada" % heroi.habilidades.lista[h].nome)
+			_avancar(0.6)
+			yield(create_timer(0.2), "timeout")
 		batalha.heroi.vida = 1.0
+		batalha.economia.ganhar(100, "teste")
 		batalha.usar_pocao(0)
 		if i % 2 == 0:
 			_vencer()
@@ -90,7 +104,7 @@ func _acontecimentos() -> void:
 	yield(_esperar_silencio(), "completed")
 	_apertar("Resultado/Caixa/Continuar")
 	yield(_quadros(4), "completed")
-	campanha.comprar(campanha.DADOS.itens[0])
+	campanha.melhorar(campanha.DADOS.melhorias[0])
 	yield(_abrir_batalha(), "completed")
 	batalha.economia.gastar(batalha.economia.ouro, "teste")
 	yield(_teclar(KEY_1), "completed")

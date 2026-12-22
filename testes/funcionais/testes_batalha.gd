@@ -158,14 +158,14 @@ func _movimentacao() -> void:
 	Input.action_press("heroi_direita")
 	_avancar(1.0)
 	var direita = heroi.position.x - x0
-	_conferir(abs(direita - heroi.dados.velocidade) < 1.0, "1 s à direita andou %.1f px" % direita)
+	_conferir(abs(direita - heroi.velocidade) < 1.0, "1 s à direita andou %.1f px" % direita)
 	Input.action_release("heroi_direita")
 	_avancar(0.5)
 	_conferir(heroi.position.x == x0 + direita, "não parou ao soltar a tecla")
 	Input.action_press("heroi_esquerda")
 	_avancar(0.5)
 	var esquerda = x0 + direita - heroi.position.x
-	_conferir(abs(esquerda - heroi.dados.velocidade / 2) < 1.0, "0,5 s à esquerda andou %.1f px" % esquerda)
+	_conferir(abs(esquerda - heroi.velocidade / 2) < 1.0, "0,5 s à esquerda andou %.1f px" % esquerda)
 	_avancar(20.0)
 	var minimo = heroi.position.x
 	Input.action_release("heroi_esquerda")
@@ -196,13 +196,14 @@ func _ataque_heroi() -> void:
 	var alvo = _inimigo(1070.0)
 	Input.action_press("heroi_atacar")
 	_avancar(0.3)
-	_conferir(alvo.vida == alvo.vida_maxima - heroi.dados.dano, "vida do alvo: %.0f" % alvo.vida)
+	var golpe: float = heroi.origem().dano(1.0, alvo.defesa_atual())
+	_conferir(abs(alvo.vida_maxima - alvo.vida - golpe) < 0.01, "vida do alvo: %.1f" % alvo.vida)
 	_anotar("1 golpe: %.0f para %.0f" % [alvo.vida_maxima, alvo.vida])
 	alvo.definir_vida(10000.0)
 	_avancar(6.0)
-	var golpes = (10000.0 - alvo.vida) / heroi.dados.dano
-	_conferir(abs(golpes - 6.0 / heroi.dados.intervalo_ataque) <= 1.0, "golpes em 6 s: %.0f" % golpes)
-	_anotar("%.0f golpes em 6 s com intervalo de %.1f s" % [golpes, heroi.dados.intervalo_ataque])
+	var golpes = (10000.0 - alvo.vida) / golpe
+	_conferir(abs(golpes - 6.0 / heroi.intervalo_ataque) <= 1.0, "golpes em 6 s: %.0f" % golpes)
+	_anotar("%.0f golpes em 6 s com intervalo de %.1f s" % [golpes, heroi.intervalo_ataque])
 	alvo.position.x = 1400.0
 	alvo.definir_vida(10000.0)
 	heroi.virar(1.0)
@@ -227,11 +228,10 @@ func _ia_soldado() -> void:
 	var soldado = _soldado(600.0)
 	_avancar(2.0)
 	var andou = soldado.position.x - 600.0
-	_conferir(abs(andou - soldado.dados.velocidade * 2) < 20.0, "avanço em 2 s: %.0f px" % andou)
+	_conferir(abs(andou - soldado.velocidade * 2) < 20.0, "avanço em 2 s: %.0f px" % andou)
 	var inimigo = _inimigo(soldado.position.x + 200.0)
-	inimigo.dados = inimigo.dados.duplicate()
-	inimigo.dados.velocidade = 0.0
-	inimigo.dados.dano = 0.0
+	inimigo.velocidade = 0.0
+	inimigo.ataque = 0.0
 	_avancar(5.0)
 	_conferir(soldado.alcanca(inimigo) or not inimigo.vivo, "não chegou ao alvo")
 	_conferir(inimigo.vida < inimigo.vida_maxima, "não atacou")
@@ -251,7 +251,7 @@ func _ia_inimigo() -> void:
 	var inimigo = _inimigo(1800.0)
 	_avancar(2.0)
 	var andou = 1800.0 - inimigo.position.x
-	_conferir(abs(andou - inimigo.dados.velocidade * 2) < 20.0, "avanço em 2 s: %.0f px" % andou)
+	_conferir(abs(andou - inimigo.velocidade * 2) < 20.0, "avanço em 2 s: %.0f px" % andou)
 	var soldado = _soldado(inimigo.position.x - 80.0)
 	_avancar(3.0)
 	_conferir(soldado.vida < soldado.vida_maxima, "não atacou o soldado")
@@ -310,23 +310,23 @@ func _dano_fortalezas() -> void:
 	batalha.heroi.virar(1.0)
 	Input.action_press("heroi_atacar")
 	_avancar(0.3)
-	_conferir(antes - f_inimiga.vida >= batalha.heroi.dados.dano, "herói não danificou a fortaleza")
+	_conferir(antes - f_inimiga.vida >= batalha.heroi.ataque, "herói não danificou a fortaleza")
 
 
 func _ouro_inicial() -> void:
 	_abrir(_sem_ondas())
 	_conferir(batalha.economia.ouro == ESTAGIO.ouro_inicial, "ouro: %d" % batalha.economia.ouro)
 	_avancar(10.0)
-	_conferir(batalha.economia.ouro == ESTAGIO.ouro_inicial, "o ouro mudou sem abates")
-	_anotar("%d; HUD mostra '%s'" % [batalha.economia.ouro, _texto("Base/Ouro")])
-	_conferir(_texto("Base/Ouro") == "Ouro: %d" % ESTAGIO.ouro_inicial, "HUD errado")
+	_conferir(abs(batalha.economia.ouro - ESTAGIO.ouro_inicial - 40) <= 1, "em 10 s, a renda deu %d" % (batalha.economia.ouro - ESTAGIO.ouro_inicial))
+	_anotar("%d no início e mais %d em 10 s; HUD mostra '%s'" % [ESTAGIO.ouro_inicial, batalha.economia.ouro - ESTAGIO.ouro_inicial, _texto("Base/Ouro")])
+	_conferir(_texto("Base/Ouro") == "Ouro: %d" % batalha.economia.ouro, "HUD errado")
 
 
 func _recompensa() -> void:
 	_abrir(_sem_ondas())
 	var antes: int = batalha.economia.ouro
 	var inimigo = _inimigo(1500.0)
-	var recompensa: int = inimigo.dados.recompensa
+	var recompensa := 12 # 40% dos 30 que ela custa
 	inimigo.receber_dano(9999.0, JOGADOR)
 	inimigo.receber_dano(9999.0, JOGADOR)
 	_conferir(batalha.economia.ouro == antes + recompensa, "ouro: %d" % batalha.economia.ouro)
@@ -373,8 +373,9 @@ func _no_limite() -> void:
 	batalha.registro.unidades[JOGADOR].back().receber_dano(9999.0, INIMIGO)
 	_conferir(batalha.recrutar(0) == Resposta.OK, "não liberou a vaga após uma morte")
 	yield(_fechar(), "completed")
-	# Com o limite real e ondas exageradas, inimigos não tomam as vagas do jogador.
-	_abrir({"intervalo_ondas": 0.1, "primeira_onda": 0.0, "inimigos_por_onda": 5, "vida_fortaleza_jogador": 1e9, "morte_do_heroi_derrota": false})
+	# Com o limite real e ouro inimigo de sobra, inimigos não tomam as vagas do jogador.
+	_abrir({"vida_fortaleza_jogador": 1e9, "morte_do_heroi_derrota": false})
+	batalha.comandante.economia.ganhar(100000, "teste")
 	_avancar(15.0)
 	var inimigos: int = batalha.registro.unidades[INIMIGO].size()
 	_conferir(inimigos <= ESTAGIO.maximo_inimigos and ESTAGIO.maximo_inimigos < ESTAGIO.limite_unidades, "inimigos: %d" % inimigos)
@@ -394,7 +395,7 @@ func _vitoria() -> void:
 	batalha.heroi.position.x = fortaleza.position.x - 140.0
 	for inimigo in batalha.registro.unidades[INIMIGO].duplicate():
 		inimigo.position.x = 700.0
-	fortaleza.vida = 30.0
+	fortaleza.vida = 20.0
 	batalha.heroi.virar(1.0)
 	Input.action_press("heroi_atacar")
 	_avancar(0.5)
@@ -522,7 +523,7 @@ func _contar(no: Node) -> int:
 # --- testes adicionais ---
 
 func _multidao(mista := false) -> void:
-	_abrir({"inimigos": [], "ouro_inicial": 100000, "vida_fortaleza_jogador": 3000.0, "vida_fortaleza_inimiga": 3000.0, "morte_do_heroi_derrota": false})
+	_abrir({"inimigos": [], "ouro_inicial": 100000, "vida_fortaleza_jogador": 1000.0, "vida_fortaleza_inimiga": 1000.0, "morte_do_heroi_derrota": false})
 	batalha.heroi.receber_dano(1e9, INIMIGO)
 	if mista:
 		for i in 3:

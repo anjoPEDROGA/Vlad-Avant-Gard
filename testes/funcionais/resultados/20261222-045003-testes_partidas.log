@@ -1,0 +1,10 @@
+
+Godot Engine v3.6.3.stable.official.a3378686f - https://godotengine.org
+OpenGL ES 2.0 Renderer: Intel(R) HD Graphics 3000
+ 
+TESTE P1 APROVADO | Partida vencida com o Guerreiro | venceu em 50 s; 6 abates; 5 soldados e 1 heróis recrutados; 8 habilidades; 0 poções; herói com 1169 de vida; fortaleza com 3000
+TESTE P2 APROVADO | Partida vencida com o Mago | venceu em 33 s; 4 abates; 5 soldados e 0 heróis recrutados; 4 habilidades; 0 poções; herói com 640 de vida; fortaleza com 3000
+TESTE P3 APROVADO | Partida vencida com o Arqueiro | venceu em 32 s; 4 abates; 5 soldados e 0 heróis recrutados; 6 habilidades; 0 poções; herói com 760 de vida; fortaleza com 3000
+TESTE P4 APROVADO | Partida vencida com o Clérigo | venceu em 38 s; 4 abates; 5 soldados e 0 heróis recrutados; 6 habilidades; 0 poções; herói com 910 de vida; fortaleza com 3000
+TESTE P5 APROVADO | Ficar parado perde com as quatro classes | guerreiro; derrota em 64 s: heroi_morto; mago; derrota em 44 s: heroi_morto; arqueiro; derrota em 47 s: heroi_morto; clerigo; derrota em 52 s: heroi_morto
+TOTAL: 5 aprovados, 0 reprovados
