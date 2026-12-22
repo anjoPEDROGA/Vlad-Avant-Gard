@@ -51,16 +51,30 @@ func usar(unidade: Node2D, habilidade: Resource) -> bool:
 			_usar_area(unidade, habilidade, origem)
 		Habilidade.Forma.PROPRIO:
 			_visuais.area(Vector2(unidade.position.x, unidade.position.y + Y_DA_AREA), 60.0, habilidade.cor)
-		Habilidade.Forma.INVESTIDA, Habilidade.Forma.MAIS_FERIDO:
+		Habilidade.Forma.INVESTIDA:
+			_investir(unidade, habilidade, origem)
+		Habilidade.Forma.MAIS_FERIDO:
 			var atingidos := alvos(unidade, habilidade, true)
 			for alvo in atingidos:
 				_visuais.area(Vector2(alvo.position.x, alvo.position.y + Y_DA_AREA), 50.0, habilidade.cor)
 			_aplicar(atingidos, habilidade, origem)
 	if _cura(habilidade):
 		origem.usou_cura()
-	if habilidade.deslocamento != 0.0:
+	if habilidade.deslocamento != 0.0 and habilidade.forma != Habilidade.Forma.INVESTIDA:
 		unidade.deslizar(unidade.direcao * _px(habilidade.deslocamento))
 	return true
+
+
+# Avança até encostar no primeiro inimigo, medido antes do empurrão: quem usa
+# nunca passa dele. Se o alvo sumiu durante a conjuração, avança tudo.
+func _investir(unidade: Node2D, habilidade: Resource, origem: Reference) -> void:
+	var distancia := _px(habilidade.deslocamento)
+	var atingidos := alvos(unidade, habilidade, true)
+	for alvo in atingidos:
+		distancia = clamp(unidade.distancia_ate(alvo), 0.0, distancia)
+		_visuais.area(Vector2(alvo.position.x, alvo.position.y + Y_DA_AREA), 50.0, habilidade.cor)
+	_aplicar(atingidos, habilidade, origem)
+	unidade.deslizar(unidade.direcao * distancia)
 
 
 func _usar_area(unidade: Node2D, habilidade: Resource, origem: Reference) -> void:
@@ -102,7 +116,7 @@ func alvos(unidade: Node2D, habilidade: Resource, com_fortaleza := false) -> Arr
 		Habilidade.Forma.MAIS_FERIDO:
 			return _mais_ferido(lado, x, _px(habilidade.alcance))
 		Habilidade.Forma.INVESTIDA:
-			return _a_frente(lado, x, unidade.direcao, _px(habilidade.alcance), com_fortaleza)
+			return _primeiro_no_caminho(unidade, _a_frente(lado, x, unidade.direcao, _px(habilidade.alcance), com_fortaleza))
 		Habilidade.Forma.PROJETIL:
 			var no_caminho := _a_frente(lado, x, unidade.direcao, _px(habilidade.alcance), com_fortaleza)
 			if habilidade.projetil.atravessa or no_caminho.empty():
@@ -167,6 +181,16 @@ func _mais_proximo(lista: Array, x: float) -> Node2D:
 				and abs(combatente.position.x - x) < abs(melhor.position.x - x)):
 			melhor = combatente
 	return melhor
+
+
+# O primeiro em que o corpo encosta. Quem já ficou para trás não conta.
+func _primeiro_no_caminho(unidade: Node2D, lista: Array) -> Array:
+	var melhor: Node2D = null
+	for combatente in lista:
+		if (combatente.position.x - unidade.position.x) * unidade.direcao >= 0.0 \
+				and (melhor == null or unidade.distancia_ate(combatente) < unidade.distancia_ate(melhor)):
+			melhor = combatente
+	return [melhor] if melhor != null else []
 
 
 func _mais_ferido(lado: int, x: float, distancia: float) -> Array:
