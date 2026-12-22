@@ -1,0 +1,2 @@
+unidades,vsync,modo,resolucao_real,renderizador,placa,segundos_medidos,quadros,fps_medio,fps_menor_1s,fps_maior_1s,quadro_p95_ms,quadro_p99_ms,quadro_pior_ms,quadros_acima_33ms,draw_calls_medio,draw_calls_max,build_depuracao
+64,nao,janela,1366x749,GLES2,Intel(R) HD Graphics 3000,10.01,1335,133.41,125.60,136.90,8.78,10.16,21.42,0,38.0,38,sim

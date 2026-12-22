@@ -5,7 +5,9 @@ extends "res://testes/benchmark/benchmark.gd"
 # O total fica constante: quem morre é reposto no quadro seguinte. O herói e as
 # fortalezas não morrem, para a batalha não acabar no meio da medição.
 #
-#   --bench-vida=40   vida de soldados e inimigos; 0 mantém a dos dados
+#   --bench-vida=40        vida de soldados e inimigos; 0 mantém a dos dados
+#   --bench-completo=sim   Fase 3: herói e três aliados usando habilidades,
+#                          atiradores com projéteis e inimigos resistentes
 
 const CENA_BATALHA := preload("res://cenas/batalha/batalha.tscn")
 const CENA_HUD := preload("res://cenas/interface/hud_batalha.tscn")
@@ -23,10 +25,17 @@ var _sim_soma := 0
 var _sim_pior := 0
 var _sim_quadros := 0
 var _lutando_soma := 0
+var _completo := false
+var _proximo := 0
+var _habilidades := 0
+var _hud: CanvasLayer
+var _projeteis_max := 0
+var _pedidas := []
 
 
 func _init() -> void:
 	_opcoes["vida"] = "0"
+	_opcoes["completo"] = "nao"
 
 
 func _criar_unidades() -> void:
@@ -38,19 +47,35 @@ func _criar_unidades() -> void:
 	estagio.limite_unidades = _unidades
 	estagio.maximo_inimigos = _unidades / 2
 	estagio.primeira_onda = VIDA_SEM_FIM # só a reposição cria inimigos
-	estagio.heroi = estagio.heroi.duplicate()
-	estagio.heroi.vida_maxima = VIDA_SEM_FIM
+	_completo = _opcoes["completo"] == "sim"
+	if _completo:
+		estagio.heroi = estagio.herois[1] # Mago: projéteis e áreas
+		estagio.fator_vida_heroi_aliado = VIDA_SEM_FIM
+	var classe: Resource = estagio.heroi.duplicate()
+	classe.vida_maxima = VIDA_SEM_FIM
+	estagio.herois.erase(estagio.heroi)
+	estagio.heroi = classe
 	if float(_opcoes["vida"]) > 0.0:
-		estagio.recrutaveis = [_com_vida(estagio.recrutaveis[0])]
-		estagio.inimigos = [_com_vida(estagio.inimigos[0])]
+		estagio.recrutaveis = _todos_com_vida(estagio.recrutaveis)
+		estagio.inimigos = _todos_com_vida(estagio.inimigos)
 	_batalha = CENA_BATALHA.instance()
 	$Unidades.add_child(_batalha)
 	_batalha.set_process(false) # avançada aqui, para medir quanto custa
 	_batalha.iniciar(Pedido.new(estagio))
-	var hud := CENA_HUD.instance()
-	add_child(hud)
-	hud.acompanhar(_batalha)
+	_hud = CENA_HUD.instance()
+	add_child(_hud)
+	_hud.acompanhar(_batalha)
+	if _completo:
+		for i in 3:
+			_batalha.recrutar_heroi(i)
 	_repor()
+
+
+func _todos_com_vida(lista: Array) -> Array:
+	var copias := []
+	for dados in lista:
+		copias.append(_com_vida(dados))
+	return copias
 
 
 func _com_vida(dados: Resource) -> Resource:
@@ -66,12 +91,18 @@ func _criar_projeteis() -> void:
 func _repor() -> int:
 	var criados := 0
 	for _i in _unidades / 2 - _batalha.registro.unidades[1].size():
-		_batalha._ao_pedir_inimigo(_batalha.estagio.inimigos[0])
+		_batalha._ao_pedir_inimigo(_batalha.estagio.inimigos[_tipo(_batalha.estagio.inimigos)])
 		criados += 1
 	for _i in _unidades - _batalha.registro.total():
-		_batalha.recrutar(0)
+		_batalha.recrutar(_tipo(_batalha.estagio.recrutaveis))
 		criados += 1
 	return criados
+
+
+# No cenário completo os tipos se alternam; no da Fase 2, só o primeiro.
+func _tipo(lista: Array) -> int:
+	_proximo += 1
+	return _proximo % lista.size() if _completo else 0
 
 
 func _atualizar_texto(agora: int) -> void:
@@ -83,12 +114,21 @@ func _atualizar_texto(agora: int) -> void:
 	_pressionar("heroi_atacar", true)
 
 	var inicio := OS.get_ticks_usec()
+	if _completo:
+		for i in _batalha.heroi.habilidades.lista.size():
+			if _batalha.heroi.habilidades.pronta(i) and not i in _pedidas:
+				_batalha.usar_habilidade(i)
+				_pedidas.append(i)
+			elif i in _pedidas and not _batalha.heroi.habilidades.pronta(i):
+				_pedidas.erase(i)
+				_habilidades += int(_medindo)
 	_batalha.avancar(min(delta, _batalha.DELTA_MAXIMO))
 	var criados := _repor()
 	var custo := OS.get_ticks_usec() - inicio
 	if _medindo:
 		_repostos += criados
 		_menor_total = int(min(_menor_total, _batalha.registro.total()))
+		_projeteis_max = int(max(_projeteis_max, _batalha.projeteis.quantidade_ativa()))
 		_sim_soma += custo
 		_sim_pior = int(max(_sim_pior, custo))
 		_sim_quadros += 1
@@ -112,6 +152,9 @@ func _finalizar() -> void:
 		"menor_total": _menor_total,
 		"mortes_repostas": _repostos,
 		"atacando_media": "%.1f" % (_lutando_soma / float(max(1, _draw_calls_amostras))),
+		"completo": _opcoes["completo"],
+		"habilidades_do_heroi": _habilidades,
+		"projeteis_max": _projeteis_max,
 		"simulacao_media_ms": "%.3f" % (_sim_soma / 1000.0 / max(1, _sim_quadros)),
 		"simulacao_pior_ms": "%.2f" % (_sim_pior / 1000.0),
 	}

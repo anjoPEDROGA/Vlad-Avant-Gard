@@ -2,12 +2,14 @@
 # Executa o benchmark, um processo por vez, e mede memoria e CPU de fora.
 #   -Serie curta   10 s medidos por configuracao, em janela, sem vsync, com captura (so valida)
 #   -Serie media   menos de 5 min no total, em tela cheia, com e sem vsync, vida reduzida (-Vida)
+#   -Completo      cenario da Fase 3: habilidades, projeteis e herois aliados
 #   -Serie longa   mesma sequencia da Fase 1; -Segundos define a duracao com vsync
 #                  e -Repetir acrescenta a rodada na ordem inversa
 # A serie longa nao comeca com navegador ou outro Godot aberto, nem na bateria.
 param([ValidateSet('curta','media','longa')][string]$Serie = 'curta',
       [int]$Segundos = 150,
       [int]$Vida = 0,
+      [switch]$Completo,
       [switch]$Repetir,
       [string]$Godot = 'C:\Godot\Godot_v3.6.3-stable_win64.exe')
 $ErrorActionPreference = 'Stop'
@@ -20,7 +22,7 @@ function N($v) { ([math]::Round($v, 1)).ToString([Globalization.CultureInfo]::In
 function Executar($ordem, $un, $dur, $aq, $vsync, $cheia, $captura) {
     $nome = '{0:00}-{1}un-vsync_{2}-telacheia_{3}' -f $ordem, $un, $vsync, $cheia
     $base = "$pasta\$nome"
-    $a = "--path `"$projeto`" res://testes/benchmark_ia/benchmark_ia.tscn --bench-unidades=$un --bench-duracao=$dur --bench-aquecimento=$aq --bench-vsync=$vsync --bench-telacheia=$cheia --bench-vida=$Vida `"--bench-csv=$base.csv`""
+    $a = "--path `"$projeto`" res://testes/benchmark_ia/benchmark_ia.tscn --bench-unidades=$un --bench-duracao=$dur --bench-aquecimento=$aq --bench-vsync=$vsync --bench-telacheia=$cheia --bench-vida=$Vida --bench-completo=$(if ($Completo) { 'sim' } else { 'nao' }) `"--bench-csv=$base.csv`""
     if ($captura) { $a += " `"--bench-captura=$base.png`"" }
     $livre = LivreMB
     $hora = Get-Date -Format 's'
@@ -56,7 +58,7 @@ function Executar($ordem, $un, $dur, $aq, $vsync, $cheia, $captura) {
     $linha['cpu_media_pct_de_um_nucleo'] = N $c.Average; $linha['amostras_sem_resposta'] = $semResposta
     $linha['linhas_de_erro'] = @(Get-Content "$base.err.log" | Where-Object { $_.Trim() }).Count
     [pscustomobject]$linha | Export-Csv "$pasta\resumo.csv" -NoTypeInformation -Encoding UTF8 -Append -Force
-    Write-Output "$nome fps=$($linha['fps_medio']) min=$($linha['fps_menor_1s']) max=$($linha['fps_maior_1s']) p99=$($linha['quadro_p99_ms']) pior=$($linha['quadro_pior_ms']) dc=$($linha['draw_calls_medio']) res=$($linha['resolucao_real']) menorTotal=$($linha['menor_total']) mortes=$($linha['mortes_repostas']) simMs=$($linha['simulacao_media_ms'])/$($linha['simulacao_pior_ms']) fisicaMax=$($linha['fisica_max_mb']) cpu=$($linha['cpu_media_pct_de_um_nucleo']) saida=$($p.ExitCode)"
+    Write-Output "$nome fps=$($linha['fps_medio']) min=$($linha['fps_menor_1s']) max=$($linha['fps_maior_1s']) p99=$($linha['quadro_p99_ms']) pior=$($linha['quadro_pior_ms']) dc=$($linha['draw_calls_medio']) res=$($linha['resolucao_real']) menorTotal=$($linha['menor_total']) mortes=$($linha['mortes_repostas']) projeteis=$($linha['projeteis_max']) habilidades=$($linha['habilidades_do_heroi']) simMs=$($linha['simulacao_media_ms'])/$($linha['simulacao_pior_ms']) fisicaMax=$($linha['fisica_max_mb']) cpu=$($linha['cpu_media_pct_de_um_nucleo']) saida=$($p.ExitCode)"
 }
 
 if ($Serie -eq 'media' -and $Vida -eq 0) { $Vida = 40 }
@@ -70,6 +72,7 @@ Write-Output "Resultados em $pasta"
 if ($Serie -eq 'curta') {
     $i = 1
     foreach ($u in 32, 48, 64) { Executar $i $u 10 3 'nao' 'nao' $true; $i++ }
+    Executar $i 64 12 5 'sim' 'nao' $false
 } elseif ($Serie -eq 'media') {
     $i = 1
     foreach ($u in 32, 48, 64) { Executar $i $u 40 8 'sim' 'sim' $false; $i++; Start-Sleep 5 }
