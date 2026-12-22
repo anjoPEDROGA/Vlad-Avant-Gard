@@ -1,10 +1,11 @@
 extends Resource
-# Um efeito de habilidade, projétil ou poção. Vários podem ser combinados.
+# Um efeito de habilidade ou poção. Vários podem ser combinados.
 
-enum Tipo { DANO, CURA, REFORCO, LENTIDAO, ESCUDO }
+enum Tipo { DANO, CURA, ESCUDO, LENTIDAO, DEFESA, PROTECAO, PROVOCACAO, EMPURRAO, CURA_DO_MAXIMO, MANA }
 
 export(Tipo) var tipo := Tipo.DANO
-# DANO, CURA e ESCUDO: pontos de vida. REFORCO e LENTIDAO: multiplicador de
-# dano e de velocidade (1.4 = 40% a mais; 0.5 = metade).
-export(float) var valor := 10.0
-export(float) var duracao := 0.0 # segundos; só para reforço, lentidão e escudo
+# DANO, CURA e ESCUDO: multiplicador do ATK de quem usa (1.5 = 150%).
+# LENTIDAO, DEFESA e PROTECAO: fração (0.4 = 40%). PROTECAO reduz o dano recebido.
+# EMPURRAO: distância, em alcances. CURA_DO_MAXIMO: fração da vida. MANA: pontos.
+export(float) var valor := 1.0
+export(float) var duracao := 0.0 # segundos; só para o que dura

@@ -14,7 +14,14 @@ const VELOCIDADE_TROCA_FILEIRA := 120.0
 const FILEIRA_HEROI := -1
 const LINHAS_DO_ATLAS := 18
 const COR_LENTIDAO := Color(0.6, 0.75, 1.3)
-const COR_REFORCO := Color(1.3, 1.05, 0.7)
+const COR_PROTEGIDA := Color(1.3, 1.05, 0.7)
+const COR_PROVOCADA := Color(1.35, 0.7, 0.65)
+const VELOCIDADE_DO_SALTO := 900.0
+const REGRAS := preload("res://dados/regras.tres")
+const Origem := preload("res://scripts/batalha/origem.gd")
+const Dados := preload("res://scripts/modelos/dados_unidade.gd")
+# Estes só vêm do adversário; os outros, do próprio lado.
+const HOSTIS := [Efeito.Tipo.DANO, Efeito.Tipo.LENTIDAO, Efeito.Tipo.PROVOCACAO, Efeito.Tipo.EMPURRAO]
 
 var dados: Resource
 var controle: Reference
@@ -22,6 +29,14 @@ var registro: Reference
 var executor: Reference
 var efeitos: Reference
 var habilidades: Reference
+# Atributos desta unidade, já com nível, escala do estágio e em pixels.
+var ataque := 0.0
+var k := 100.0
+var alcance := 0.0
+var deteccao := 0.0
+var distancia_segura := 0.0
+var velocidade := 0.0
+var intervalo_ataque := 1.0
 var estado: int = Estado.PARADO
 var direcao := 1.0
 var fileira := 0
@@ -30,6 +45,7 @@ var limite_esquerdo := 0.0
 var limite_direito := 0.0
 
 var _recarga := 0.0
+var _salto := 0.0 # pixels que faltam deslizar, com sinal
 var _tempo_estado := 0.0
 var _golpe_pendente := false
 var _alvo_golpe: Node2D
@@ -38,7 +54,8 @@ var _habilidades_pedidas := []
 var _barra: Node2D
 
 
-func configurar(novos_dados: Resource, novo_lado: int, novo_registro: Reference, novo_controle: Reference, novo_executor: Reference) -> void:
+# `escala` multiplica vida e ATK, nunca a DEF, que cresce com o nível.
+func configurar(novos_dados: Resource, novo_lado: int, nivel: int, escala: float, novo_registro: Reference, novo_controle: Reference, novo_executor: Reference) -> void:
 	dados = novos_dados
 	lado = novo_lado
 	registro = novo_registro
@@ -46,10 +63,18 @@ func configurar(novos_dados: Resource, novo_lado: int, novo_registro: Reference,
 	executor = novo_executor
 	efeitos = EfeitosAtivos.new()
 	efeitos.connect("alterados", self, "_ao_alterar_efeitos")
-	habilidades = Habilidades.new(dados.habilidades)
+	habilidades = Habilidades.new(dados)
 	direcao = 1.0 if lado == JOGADOR else -1.0
 	meia_largura = dados.meia_largura
-	definir_vida(dados.vida_maxima)
+	definir_vida(dados.vida_maxima * escala)
+	ataque = dados.ataque * escala
+	defesa = REGRAS.defesa(dados.defesa, nivel)
+	k = REGRAS.k(nivel)
+	alcance = dados.alcance * REGRAS.pixels_por_alcance
+	deteccao = dados.deteccao * REGRAS.pixels_por_alcance
+	distancia_segura = dados.distancia_segura * REGRAS.pixels_por_alcance
+	velocidade = dados.movimento * REGRAS.pixels_por_movimento
+	intervalo_ataque = 1.0 / dados.ataques_por_segundo
 	texture = dados.textura
 	hframes = 8
 	vframes = LINHAS_DO_ATLAS
@@ -73,7 +98,8 @@ func avancar(delta: float) -> void:
 	if estado == Estado.ATACANDO:
 		if _golpe_pendente and _tempo_estado >= _tempo_do_golpe():
 			_golpe_pendente = not _aplicar_golpe()
-		if _tempo_estado >= DURACAO_ANIMACAO_ATAQUE and not _golpe_pendente:
+		_avancar_salto(delta)
+		if _tempo_estado >= DURACAO_ANIMACAO_ATAQUE and not _golpe_pendente and _salto == 0.0:
 			_mudar_estado(Estado.PARADO)
 	if estado != Estado.ATACANDO and not _habilidades_pedidas.empty():
 		usar_habilidade(_habilidades_pedidas.pop_front())
@@ -86,8 +112,20 @@ func mover(nova_direcao: float, delta: float) -> void:
 	if estado == Estado.ATACANDO or not vivo:
 		return
 	virar(nova_direcao)
-	position.x = clamp(position.x + direcao * dados.velocidade * efeitos.multiplicador_velocidade * delta, limite_esquerdo, limite_direito)
+	position.x = clamp(position.x + direcao * velocidade * (1.0 - efeitos.lentidao) * delta, limite_esquerdo, limite_direito)
 	_mudar_estado(Estado.ANDANDO)
+
+
+# Avanço ou salto de uma habilidade: rápido, sem virar o corpo.
+func deslizar(distancia: float) -> void:
+	_salto = distancia
+
+
+func _avancar_salto(delta: float) -> void:
+	if _salto != 0.0:
+		var passo: float = sign(_salto) * min(abs(_salto), VELOCIDADE_DO_SALTO * delta)
+		position.x = clamp(position.x + passo, limite_esquerdo, limite_direito)
+		_salto -= passo
 
 
 func parar() -> void:
@@ -113,7 +151,7 @@ func distancia_ate(alvo: Node2D) -> float:
 
 
 func alcanca(alvo: Node2D) -> bool:
-	return distancia_ate(alvo) <= dados.alcance + alvo.folga_cerco
+	return distancia_ate(alvo) <= alcance + alvo.folga_cerco
 
 
 # alvo nulo é um golpe no vazio, possível só para o herói.
@@ -122,7 +160,7 @@ func atacar(alvo: Node2D) -> bool:
 		return false
 	if alvo != null and alvo.position.x != position.x:
 		virar(alvo.position.x - position.x)
-	_recarga = dados.intervalo_ataque
+	_recarga = intervalo_ataque
 	_alvo_golpe = alvo
 	_golpe_pendente = true
 	_mudar_estado(Estado.ATACANDO)
@@ -135,6 +173,14 @@ func pedir_habilidade(indice: int) -> void:
 		_habilidades_pedidas.append(indice)
 
 
+# Mana dos pedidos que ainda esperam a vez.
+func mana_reservada() -> float:
+	var total := 0.0
+	for indice in _habilidades_pedidas:
+		total += habilidades.lista[indice].mana
+	return total
+
+
 func usar_habilidade(indice: int) -> bool:
 	if not vivo or estado == Estado.ATACANDO or not habilidades.pronta(indice):
 		return false
@@ -145,8 +191,12 @@ func usar_habilidade(indice: int) -> bool:
 	return true
 
 
-func dano_atual() -> float:
-	return dados.dano * efeitos.multiplicador_dano
+func origem(da_ultimate := false) -> Reference:
+	return Origem.new(self, da_ultimate)
+
+
+func defesa_atual() -> float:
+	return defesa * (1.0 + efeitos.bonus_defesa)
 
 
 func _tempo_do_golpe() -> float:
@@ -164,8 +214,8 @@ func _aplicar_golpe() -> bool:
 	if dados.projetil != null:
 		return executor.atirar(self, alvo)
 	_alvo_golpe = null
-	if alvo != null and alvo.vivo and distancia_ate(alvo) <= dados.alcance + alvo.folga_cerco + TOLERANCIA_GOLPE:
-		if alvo.receber_dano(dano_atual(), lado):
+	if alvo != null and alvo.vivo and distancia_ate(alvo) <= alcance + alvo.folga_cerco + TOLERANCIA_GOLPE:
+		if alvo.receber_golpe(origem(), 1.0):
 			registro.emit_signal("acontecimento", "golpe", alvo.position.x)
 	return true
 
@@ -181,19 +231,47 @@ func curar(quantia: float) -> float:
 	return vida - antes
 
 
-# Dano e lentidão só vêm do adversário; o resto, do próprio lado.
-func aplicar_efeito(efeito: Resource, lado_de_origem: int, poder := 1.0) -> bool:
-	if not vivo:
+func receber_golpe(origem: Reference, multiplicador: float) -> bool:
+	if not .receber_golpe(origem, multiplicador):
 		return false
-	var hostil: bool = efeito.tipo == Efeito.Tipo.DANO or efeito.tipo == Efeito.Tipo.LENTIDAO
-	if hostil == (lado_de_origem == lado):
+	if vivo:
+		habilidades.marcar_combate()
+		habilidades.carregar_por(Dados.Carga.GOLPE_RECEBIDO)
+	return true
+
+
+func aplicar_efeito(efeito: Resource, origem: Reference) -> bool:
+	if not vivo or (efeito.tipo in HOSTIS) == (origem.lado == lado):
 		return false
+	var valor: float = efeito.valor
+	var duracao: float = efeito.duracao
 	match efeito.tipo:
 		Efeito.Tipo.DANO:
-			return receber_dano(efeito.valor * poder, lado_de_origem)
+			return receber_golpe(origem, valor)
 		Efeito.Tipo.CURA:
-			return curar(efeito.valor) > 0.0
-	efeitos.aplicar(efeito)
+			return curar(origem.ataque * valor) > 0.0
+		Efeito.Tipo.CURA_DO_MAXIMO:
+			return curar(vida_maxima * valor) > 0.0
+		Efeito.Tipo.MANA:
+			return habilidades.recuperar_mana(valor)
+		Efeito.Tipo.EMPURRAO:
+			return _ser_empurrado(origem.direcao * valor * REGRAS.pixels_por_alcance)
+		Efeito.Tipo.ESCUDO:
+			valor *= origem.ataque
+		Efeito.Tipo.LENTIDAO:
+			valor *= 1.0 - dados.resistencia_a_controle
+		Efeito.Tipo.PROVOCACAO:
+			if not origem.autor_vivo():
+				return false
+			duracao *= 1.0 - dados.resistencia_a_controle
+	efeitos.aplicar(efeito, valor, duracao, origem.autor)
+	return true
+
+
+func _ser_empurrado(distancia: float) -> bool:
+	if dados.imune_a_empurrao:
+		return false
+	position.x = clamp(position.x + distancia, limite_esquerdo, limite_direito)
 	return true
 
 
@@ -207,16 +285,19 @@ func destacar(cor: Color) -> void:
 
 func _ao_alterar_efeitos() -> void:
 	_barra.definir_escudo(efeitos.escudo / vida_maxima)
-	if efeitos.multiplicador_velocidade < 1.0:
+	if efeitos.lentidao > 0.0:
 		self_modulate = COR_LENTIDAO
-	elif efeitos.multiplicador_dano > 1.0:
-		self_modulate = COR_REFORCO
+	elif efeitos.provocador != null:
+		self_modulate = COR_PROVOCADA
+	elif efeitos.protecao > 0.0 or efeitos.bonus_defesa > 0.0:
+		self_modulate = COR_PROTEGIDA
 	else:
 		self_modulate = Color.white
 
 
 func _ao_morrer() -> void:
 	_golpe_pendente = false
+	_salto = 0.0
 	_alvo_golpe = null
 	_habilidade_em_uso = null
 	_habilidades_pedidas.clear()

@@ -1,20 +1,36 @@
 extends Resource
-# Atributos de um tipo de unidade. Somente leitura durante a batalha.
+# Atributos de um tipo de unidade, nas unidades das regras: alcance 1 e
+# movimento 1 viram pixels em dados/regras.tres. Somente leitura na batalha.
+
+enum Carga { NENHUMA, GOLPE_RECEBIDO, INIMIGO_EXTRA, ABATE, CURA_USADA }
 
 export(String) var nome := "Unidade"
 export(float) var vida_maxima := 100.0
-export(float) var dano := 10.0
-export(float) var velocidade := 70.0 # pixels por segundo
-export(float) var alcance := 16.0 # pixels, de borda a borda
-export(float) var alcance_deteccao := 220.0 # pixels, de borda a borda
-export(float) var intervalo_ataque := 1.0 # segundos entre o início de dois ataques
+export(float) var ataque := 10.0
+export(float) var defesa := 0.0
+export(float) var ataques_por_segundo := 1.0
+export(float) var alcance := 1.0 # de borda a borda
+export(float) var movimento := 1.0
+export(float) var deteccao := 4.0 # de borda a borda
+export(float) var distancia_segura := 0.0 # a IA recua se o oponente chegar mais perto
 export(float) var tempo_golpe := 0.2 # segundos entre o início do ataque e o dano
 export(Resource) var projetil # DadosProjetil; vazio luta corpo a corpo
-export(float) var distancia_segura := 0.0 # a IA recua se o oponente chegar mais perto
-export(Array, Resource) var habilidades := [] # DadosHabilidade, sem quantidade fixa
-export(float) var meia_largura := 22.0 # pixels
 export(int) var custo := 0 # ouro para recrutar
-export(int) var recompensa := 0 # ouro para quem elimina
+
+# Resistências, pensadas para chefes.
+export(bool) var imune_a_empurrao := false
+export(float) var resistencia_a_controle := 0.0 # 0.5 = metade da lentidão e da provocação
+
+# Só para quem tem habilidades.
+export(Array, Resource) var habilidades := [] # DadosHabilidade, sem quantidade fixa
+export(float) var regeneracao_mana := 0.0 # por segundo
+export(float) var reducao_recarga := 0.0 # CDR: 0.1 = 10% a menos
+export(float) var teto_reducao_recarga := 0.3
+export(Carga) var carga_por := Carga.NENHUMA # o que dá carga extra à Ultimate
+export(float) var carga_extra := 0.0 # %
+export(float) var penetracao := 0.0 # fração da DEF ignorada
+
+export(float) var meia_largura := 22.0 # pixels
 export(Texture) var textura
 export(int) var linha_atlas := 0 # primeira das duas linhas do tipo no atlas
-export(float) var escala := 1.0
+export(float) var escala := 1.0 # do desenho

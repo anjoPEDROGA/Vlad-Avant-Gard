@@ -7,14 +7,13 @@
 [sub_resource type="Resource" id=1]
 script = ExtResource( 2 )
 tipo = 0
-valor = 90.0
+valor = 1.8
 duracao = 0.0
 
 [sub_resource type="Resource" id=2]
 script = ExtResource( 3 )
 velocidade = 520.0
 atravessa = false
-raio_explosao = 110.0
 regiao = Rect2( 600, 768, 32, 32 )
 cor = Color( 1, 0.45, 0.15, 1 )
 escala = 1.3
@@ -22,14 +21,19 @@ escala = 1.3
 [resource]
 script = ExtResource( 1 )
 nome = "Bola de Fogo"
-descricao = "Projétil que explode e causa 90 de dano em área."
-recarga = 7.0
-forma = 2
+descricao = "Explode no primeiro inimigo: 180% do ATK em área."
+ultimate = false
+nivel_desbloqueio = 1
+mana = 40.0
+recarga = 6.0
+forma = 3
 alvo = 0
-alcance = 420.0
-raio = 0.0
+alcance = 7.0
+raio = 2.0
 efeitos = [ SubResource( 1 ) ]
+efeitos_proprios = [  ]
 cor = Color( 1, 0.45, 0.15, 1 )
+som = "fogo"
+exige_alvo = true
 minimo_alvos_ia = 2
 projetil = SubResource( 2 )
-som = "fogo"

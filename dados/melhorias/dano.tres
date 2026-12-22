@@ -6,7 +6,7 @@
 script = ExtResource( 1 )
 id = "dano"
 nome = "Dano"
-descricao = "Aumenta o dano dos ataques e das habilidades."
+descricao = "Aumenta o ATK. Vale para golpes, habilidades, curas e escudos."
 atributo = 1
 por_nivel = 0.08
 custos = [ 60, 100, 150, 220, 300 ]

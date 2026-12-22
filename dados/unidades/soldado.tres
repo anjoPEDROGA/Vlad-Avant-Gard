@@ -5,17 +5,15 @@
 
 [resource]
 script = ExtResource( 1 )
-nome = "Soldado"
-vida_maxima = 110.0
-dano = 14.0
-velocidade = 75.0
-alcance = 44.0
-alcance_deteccao = 220.0
-intervalo_ataque = 1.0
-tempo_golpe = 0.2
-meia_largura = 20.0
-custo = 50
-recompensa = 0
-linha_atlas = 2
-escala = 0.85
 textura = ExtResource( 2 )
+nome = "Soldado"
+custo = 30
+vida_maxima = 140.0
+ataque = 14.0
+defesa = 10.0
+ataques_por_segundo = 1.1
+alcance = 1.0
+movimento = 1.4
+linha_atlas = 2
+meia_largura = 20.0
+escala = 0.85

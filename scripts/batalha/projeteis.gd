@@ -26,7 +26,9 @@ func quantidade_ativa() -> int:
 	return _ativos.size()
 
 
-func disparar(de: Node2D, alvo: Node2D, dados: Resource, alcance: float, dano: float, efeitos: Array, poder: float) -> bool:
+# `golpe`: multiplicador do ataque básico, ou 0 se só os efeitos contam.
+# `raio`: da explosão, em pixels; 0 atinge só quem foi tocado.
+func disparar(de: Node2D, alvo: Node2D, dados: Resource, alcance: float, origem: Reference, golpe: float, efeitos: Array, raio: float) -> bool:
 	if _livres.empty():
 		return false
 	var sprite: Sprite = _livres.pop_back()
@@ -40,7 +42,7 @@ func disparar(de: Node2D, alvo: Node2D, dados: Resource, alcance: float, dano: f
 	_ativos.append({
 		"sprite": sprite, "dados": dados, "lado": de.lado, "direcao": de.direcao,
 		"y": alvo.position.y if alvo != null else de.position.y,
-		"restante": alcance, "dano": dano, "efeitos": efeitos, "poder": poder, "atingidos": [],
+		"restante": alcance, "origem": origem, "golpe": golpe, "efeitos": efeitos, "raio": raio, "atingidos": [],
 	})
 	return true
 
@@ -95,15 +97,16 @@ func _mais_a_direita(a: Node2D, b: Node2D) -> bool:
 func _atingir(projetil: Dictionary, alvo: Node2D) -> void:
 	_registro.emit_signal("acontecimento", "impacto", projetil.sprite.position.x)
 	var alvos := [alvo]
-	if projetil.dados.raio_explosao > 0.0:
+	if projetil.raio > 0.0:
 		var x: float = projetil.sprite.position.x
-		alvos = _registro.combatentes_na_area(1 - projetil.lado, x, projetil.dados.raio_explosao, true)
-		_visuais.area(Vector2(x, projetil.sprite.position.y + 20.0), projetil.dados.raio_explosao, projetil.dados.cor)
+		alvos = _registro.combatentes_na_area(1 - projetil.lado, x, projetil.raio, true)
+		_visuais.area(Vector2(x, projetil.sprite.position.y + 20.0), projetil.raio, projetil.dados.cor)
+		projetil.origem.atingiu_em_area(_registro.so_unidades(alvos))
 	for atingido in alvos:
-		if projetil.dano > 0.0:
-			atingido.receber_dano(projetil.dano, projetil.lado)
+		if projetil.golpe > 0.0:
+			atingido.receber_golpe(projetil.origem, projetil.golpe)
 		for efeito in projetil.efeitos:
-			atingido.aplicar_efeito(efeito, projetil.lado, projetil.poder)
+			atingido.aplicar_efeito(efeito, projetil.origem)
 
 
 func _recolher(projetil: Dictionary) -> void:

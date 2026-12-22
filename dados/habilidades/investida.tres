@@ -6,25 +6,30 @@
 [sub_resource type="Resource" id=1]
 script = ExtResource( 2 )
 tipo = 0
-valor = 20.0
+valor = 1.5
 duracao = 0.0
 
 [sub_resource type="Resource" id=2]
 script = ExtResource( 2 )
-tipo = 3
-valor = 0.5
-duracao = 4.0
+tipo = 7
+valor = 1.0
+duracao = 0.0
 
 [resource]
 script = ExtResource( 1 )
-nome = "Nova Gélida"
-descricao = "20 de dano em volta e metade da velocidade por 4 s."
-recarga = 14.0
-forma = 0
+nome = "Investida"
+descricao = "Avança e causa 150% do ATK em quem estiver no caminho, empurrando."
+ultimate = false
+nivel_desbloqueio = 1
+mana = 20.0
+recarga = 8.0
+forma = 4
 alvo = 0
-alcance = 0.0
-raio = 220.0
+alcance = 3.0
+raio = 0.0
 efeitos = [ SubResource( 1 ), SubResource( 2 ) ]
-cor = Color( 0.45, 0.8, 1, 1 )
-minimo_alvos_ia = 2
-som = "gelo"
+efeitos_proprios = [  ]
+cor = Color( 1, 0.75, 0.35, 1 )
+som = "investida"
+deslocamento = 3.0
+minimo_alvos_ia = 1

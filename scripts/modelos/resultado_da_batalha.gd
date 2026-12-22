@@ -11,3 +11,4 @@ var motivo := ""
 var duracao := 0.0 # segundos de batalha
 var inimigos_eliminados := 0
 var pocoes_usadas := {} # id do item: quantidade
+var ultimates_usadas := 0 # pelo protagonista

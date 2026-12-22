@@ -1,0 +1,34 @@
+[gd_resource type="Resource" load_steps=5 format=2]
+
+[ext_resource path="res://scripts/modelos/dados_habilidade.gd" type="Script" id=1]
+[ext_resource path="res://scripts/modelos/dados_efeito.gd" type="Script" id=2]
+
+[sub_resource type="Resource" id=1]
+script = ExtResource( 2 )
+tipo = 6
+valor = 1.0
+duracao = 5.0
+
+[sub_resource type="Resource" id=2]
+script = ExtResource( 2 )
+tipo = 5
+valor = 0.4
+duracao = 5.0
+
+[resource]
+script = ExtResource( 1 )
+nome = "Muralha"
+descricao = "Recebe 40% menos dano e provoca os inimigos próximos por 5 s."
+ultimate = false
+nivel_desbloqueio = 3
+mana = 30.0
+recarga = 15.0
+forma = 1
+alvo = 0
+alcance = 0.0
+raio = 3.0
+efeitos = [ SubResource( 1 ) ]
+efeitos_proprios = [ SubResource( 2 ) ]
+cor = Color( 0.75, 0.8, 0.95, 1 )
+som = "muralha"
+minimo_alvos_ia = 2

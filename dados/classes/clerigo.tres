@@ -1,0 +1,45 @@
+[gd_resource type="Resource" load_steps=9 format=2]
+
+[ext_resource path="res://scripts/modelos/dados_classe.gd" type="Script" id=1]
+[ext_resource path="res://imagens/personagens/atlas_provisorio.png" type="Texture" id=2]
+[ext_resource path="res://dados/habilidades/cura.tres" type="Resource" id=3]
+[ext_resource path="res://dados/habilidades/escudo.tres" type="Resource" id=4]
+[ext_resource path="res://dados/habilidades/julgamento.tres" type="Resource" id=5]
+[ext_resource path="res://dados/habilidades/bencao.tres" type="Resource" id=6]
+[ext_resource path="res://scripts/modelos/dados_projetil.gd" type="Script" id=7]
+
+[sub_resource type="Resource" id=1]
+script = ExtResource( 7 )
+velocidade = 560.0
+atravessa = false
+regiao = Rect2( 600, 768, 32, 32 )
+cor = Color( 1, 0.95, 0.6, 1 )
+escala = 0.5
+
+[resource]
+script = ExtResource( 1 )
+textura = ExtResource( 2 )
+id = "clerigo"
+nome = "Clérigo"
+descricao = "Cura e protege a tropa a média distância."
+vida_maxima = 920.0
+ataque = 48.0
+defesa = 35.0
+regeneracao_mana = 5.0
+ataques_por_segundo = 0.9
+alcance = 4.0
+movimento = 1.0
+movimento_protagonista = 2.0
+custo = 250
+espera_recrutamento = 30.0
+carga_por = 4
+carga_extra = 5.0
+meia_largura = 26.0
+linha_atlas = 12
+escala = 1.15
+deteccao = 5.5
+distancia_segura = 1.8
+tempo_golpe = 0.18
+teto_reducao_recarga = 0.25
+habilidades = [ ExtResource( 3 ), ExtResource( 4 ), ExtResource( 5 ), ExtResource( 6 ) ]
+projetil = SubResource( 1 )

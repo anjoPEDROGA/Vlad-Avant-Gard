@@ -14,6 +14,7 @@ const Batalha := preload("res://scripts/batalha/batalha.gd")
 const Resultado := preload("res://scripts/modelos/resultado_da_batalha.gd")
 const Recrutamento := preload("res://scripts/batalha/recrutamento.gd")
 const Pocoes := preload("res://scripts/batalha/pocoes.gd")
+const Habilidades := preload("res://scripts/batalha/habilidades.gd")
 const INTERVALO_RECARGAS := 0.1 # segundos entre atualizações dos números
 const TECLAS_HABILIDADES := ["Q", "E", "X", "C"]
 const TECLAS_POCOES := ["F", "G"]
@@ -40,14 +41,19 @@ const HABILIDADE := {
 	Batalha.RespostaHabilidade.INDISPONIVEL: "Habilidade indisponível.",
 	Batalha.RespostaHabilidade.HEROI_MORTO: "O herói está morto.",
 	Batalha.RespostaHabilidade.RECARGA: "Habilidade em recarga.",
+	Batalha.RespostaHabilidade.SEM_MANA: "Mana insuficiente.",
+	Batalha.RespostaHabilidade.SEM_CARGA: "A Ultimate ainda não carregou.",
+	Batalha.RespostaHabilidade.SEM_ALVO: "Ninguém ao alcance.",
 }
 const POCAO := {
 	Pocoes.Resposta.OK: "",
 	Pocoes.Resposta.ENCERRADA: "A batalha terminou.",
 	Pocoes.Resposta.INDISPONIVEL: "Poção indisponível.",
-	Pocoes.Resposta.SEM_POCAO: "Você não tem mais esta poção.",
+	Pocoes.Resposta.ESGOTADA: "Você já usou o máximo desta poção.",
+	Pocoes.Resposta.RECARGA: "Poção em recarga.",
+	Pocoes.Resposta.SEM_OURO: "Ouro insuficiente.",
 	Pocoes.Resposta.HEROI_MORTO: "O herói está morto.",
-	Pocoes.Resposta.SEM_EFEITO: "A vida já está cheia.",
+	Pocoes.Resposta.SEM_EFEITO: "A barra já está cheia.",
 }
 
 var _batalha: Node2D
@@ -89,8 +95,8 @@ func acompanhar(batalha: Node2D) -> void:
 	$Topo/Estado.text = "Batalha em andamento"
 	_soldados = _criar_botoes($Tropas, "Soldado", batalha.estagio.recrutaveis.size(), "recrutamento_pedido", 170)
 	_herois = _criar_botoes($Tropas, "Heroi", batalha.recrutamento.herois.size(), "heroi_pedido", 170)
-	_habilidades = _criar_botoes($Base/Acoes, "Habilidade", batalha.heroi.habilidades.lista.size(), "habilidade_pedida", 150)
-	_pocoes = _criar_botoes($Base/Acoes, "Pocao", batalha.pocoes.lista.size(), "pocao_pedida", 140)
+	_habilidades = _criar_botoes($Base/Acoes, "Habilidade", batalha.heroi.habilidades.lista.size(), "habilidade_pedida", 156)
+	_pocoes = _criar_botoes($Base/Acoes, "Pocao", batalha.pocoes.lista.size(), "pocao_pedida", 156)
 	_atualizar()
 
 
@@ -168,26 +174,62 @@ func _atualizar() -> void:
 		var dados: Resource = _batalha.estagio.recrutaveis[i]
 		var resposta: int = _batalha.recrutamento.verificar(i)
 		_definir(_soldados[i], "[%d] %s" % [i + 1, dados.nome], _situacao(resposta, dados.custo, 0.0), resposta == Recrutamento.Resposta.OK)
-	for i in _pocoes.size():
-		var item: Resource = _batalha.pocoes.lista[i]
-		var quantidade: int = _batalha.pocoes.quantidades[i]
-		_definir(_pocoes[i], "[%s] %s" % [_tecla(TECLAS_POCOES, i), item.nome], "%d restantes" % quantidade if quantidade != 1 else "1 restante",
-			quantidade > 0 and _batalha.pocoes.aberto)
 	_atualizar_recargas()
 
 
-# O que muda com o tempo: recarga das habilidades e espera dos heróis.
+# O que muda com o tempo: Mana, Ultimate, recargas e espera dos heróis.
 func _atualizar_recargas() -> void:
+	var heroi: Node2D = _batalha.heroi
+	_mostrar_barra($Topo/Mana, heroi.habilidades.mana, heroi.habilidades.mana_maxima, "%d / %d" % [heroi.habilidades.mana, heroi.habilidades.mana_maxima])
+	_mostrar_barra($Topo/Ultimate, heroi.habilidades.carga, 100.0, "%d%%" % heroi.habilidades.carga)
 	for i in _habilidades.size():
-		var recarga: float = _batalha.heroi.habilidades.recarga(i)
-		_definir(_habilidades[i], _batalha.heroi.habilidades.lista[i].nome,
-			"[%s] %s" % [_tecla(TECLAS_HABILIDADES, i), "pronta" if recarga <= 0.0 else "%.1f s" % recarga],
-			recarga <= 0.0 and _batalha.resultado == null and _batalha.heroi.vivo)
+		var habilidade: Resource = heroi.habilidades.lista[i]
+		var custo := "" if habilidade.ultimate else " (%d)" % habilidade.mana
+		_definir(_habilidades[i], "[%s] %s%s" % [_tecla(TECLAS_HABILIDADES, i), habilidade.nome, custo], _situacao_da_habilidade(i),
+			heroi.habilidades.pronta(i) and _batalha.resultado == null and heroi.vivo)
+	for i in _pocoes.size():
+		var item: Resource = _batalha.pocoes.lista[i]
+		var resposta: int = _batalha.pocoes.verificar(i, heroi)
+		_definir(_pocoes[i], "[%s] %s (%d)" % [_tecla(TECLAS_POCOES, i), item.nome, item.ouro],
+			_situacao_da_pocao(i, resposta), resposta == Pocoes.Resposta.OK)
 	for i in _herois.size():
 		var classe: Resource = _batalha.recrutamento.herois[i]
 		var resposta: int = _batalha.recrutamento.verificar_heroi(i)
 		_definir(_herois[i], "[%d] %s" % [PRIMEIRA_TECLA_HEROIS + i, classe.nome],
 			_situacao(resposta, classe.custo, _batalha.recrutamento.espera(i)), resposta == Recrutamento.Resposta.OK)
+
+
+func _mostrar_barra(barra: ProgressBar, valor: float, maximo: float, texto: String) -> void:
+	barra.max_value = maximo
+	barra.value = valor
+	if barra.get_node("Valor").text != texto:
+		barra.get_node("Valor").text = texto
+
+
+func _situacao_da_habilidade(indice: int) -> String:
+	var habilidades: Reference = _batalha.heroi.habilidades
+	match habilidades.situacao(indice):
+		Habilidades.Situacao.RECARGA:
+			return "%.1f s" % habilidades.recarga(indice)
+		Habilidades.Situacao.SEM_MANA:
+			return "Falta Mana"
+		Habilidades.Situacao.SEM_CARGA:
+			return "Carregando %d%%" % habilidades.carga
+	return "Pronta"
+
+
+func _situacao_da_pocao(indice: int, resposta: int) -> String:
+	match resposta:
+		Pocoes.Resposta.ESGOTADA:
+			return "Esgotada"
+		Pocoes.Resposta.RECARGA:
+			return "%d s" % ceil(_batalha.pocoes.recarga(indice))
+		Pocoes.Resposta.SEM_OURO:
+			return "Falta ouro"
+		Pocoes.Resposta.SEM_EFEITO:
+			return "Barra cheia"
+	var restantes: int = _batalha.pocoes.quantidades[indice]
+	return "%d usos" % restantes if restantes != 1 else "1 uso"
 
 
 func _situacao(resposta: int, custo: int, espera: float) -> String:

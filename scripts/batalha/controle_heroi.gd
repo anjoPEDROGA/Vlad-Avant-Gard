@@ -18,7 +18,7 @@ func decidir(unidade: Node2D, delta: float) -> void:
 
 
 func _alvo_a_frente(unidade: Node2D) -> Node2D:
-	var alvo: Node2D = unidade.registro.oponente_mais_proximo(unidade, unidade.dados.alcance, unidade.direcao)
+	var alvo: Node2D = unidade.registro.oponente_mais_proximo(unidade, unidade.alcance, unidade.direcao)
 	if alvo != null:
 		return alvo
 	var fortaleza: Node2D = unidade.registro.fortaleza_adversaria(unidade.lado)

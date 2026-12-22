@@ -1,7 +1,10 @@
 extends Resource
 # Regras de um estágio. Um estágio novo é um novo arquivo .tres com este script.
 
+const REGRAS := preload("res://dados/regras.tres")
+
 export(String) var id := "" # gravado nos salvamentos: não mude depois
+export(int) var numero := 1 # na região; define a escala e o nível das tropas
 export(String) var nome := "Estágio"
 export(String, MULTILINE) var descricao := ""
 export(float) var largura_campo := 2400.0
@@ -15,8 +18,9 @@ export(Color) var cor_ceu := Color.white
 export(Color) var cor_morros := Color.white
 export(Color) var cor_chao := Color.white
 
-export(float) var vida_fortaleza_jogador := 1500.0
-export(float) var vida_fortaleza_inimiga := 1500.0
+# Antes da escala do estágio.
+export(float) var vida_fortaleza_jogador := 3000.0
+export(float) var vida_fortaleza_inimiga := 2000.0
 export(bool) var morte_do_heroi_derrota := true
 
 export(int) var ouro_inicial := 150
@@ -26,17 +30,22 @@ export(int) var limite_unidades := 64
 export(Resource) var heroi # DadosClasse sugerida ao jogador
 export(Array, Resource) var herois := [] # DadosClasse: escolha do jogador e aliados
 export(int) var maximo_herois_aliados := 3 # simultâneos
-export(float) var fator_vida_heroi_aliado := 0.5 # sobre a vida da classe
 export(Array, Resource) var recrutaveis := [] # DadosUnidade
-
 export(Array, Resource) var pocoes := [] # DadosItem
-export(Array, int) var quantidade_pocoes := [] # na mesma ordem de pocoes
 export(int) var limite_projeteis := 48 # simultâneos
 
-# Ondas de inimigos. Os tipos se alternam na ordem da lista.
+# O inimigo junta ouro e compra estas tropas, uma após a outra, em ciclo.
 export(Array, Resource) var inimigos := [] # DadosUnidade
 export(int) var maximo_inimigos := 30 # simultâneos; menor que limite_unidades
-export(float) var primeira_onda := 3.0 # segundos
-export(float) var intervalo_ondas := 8.0 # segundos
-export(int) var inimigos_por_onda := 1
-export(int) var ondas_para_crescer := 4 # a cada N ondas, +1 inimigo por onda
+
+
+func escala() -> float:
+	return REGRAS.escala(numero)
+
+
+func nivel() -> int:
+	return REGRAS.nivel(numero)
+
+
+func vida_da_fortaleza(inimiga: bool) -> float:
+	return round((vida_fortaleza_inimiga if inimiga else vida_fortaleza_jogador) * escala())

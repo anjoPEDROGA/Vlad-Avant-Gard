@@ -5,17 +5,16 @@
 
 [sub_resource type="Resource" id=1]
 script = ExtResource( 2 )
-tipo = 2
-valor = 1.6
-duracao = 10.0
+tipo = 9
+valor = 40.0
 
 [resource]
 script = ExtResource( 1 )
-id = "pocao_de_furia"
-preco = 40
-maximo_no_estoque = 9
-maximo_por_batalha = 2
-nome = "Poção de Fúria"
-descricao = "O herói causa 60% mais dano por 10 s."
+id = "pocao_de_mana"
+nome = "Poção de Mana"
+descricao = "Recupera 40 de Mana."
 efeitos = [ SubResource( 1 ) ]
-cor = Color( 1, 0.55, 0.2, 1 )
+cor = Color( 0.35, 0.55, 1, 1 )
+ouro = 40
+recarga = 30.0
+maximo_por_batalha = 2

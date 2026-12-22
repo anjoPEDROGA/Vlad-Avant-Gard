@@ -5,17 +5,15 @@
 
 [resource]
 script = ExtResource( 1 )
-nome = "Inimigo básico"
-vida_maxima = 100.0
-dano = 12.0
-velocidade = 60.0
-alcance = 42.0
-alcance_deteccao = 220.0
-intervalo_ataque = 1.1
-tempo_golpe = 0.2
-meia_largura = 20.0
-custo = 0
-recompensa = 20
-linha_atlas = 4
-escala = 0.85
 textura = ExtResource( 2 )
+nome = "Infantaria leve inimiga"
+custo = 30
+vida_maxima = 140.0
+ataque = 14.0
+defesa = 10.0
+ataques_por_segundo = 1.1
+alcance = 1.0
+movimento = 1.4
+linha_atlas = 4
+meia_largura = 20.0
+escala = 0.85

@@ -22,10 +22,6 @@ func mostrar(resultado: Reference, recompensa: Dictionary) -> void:
 	else:
 		linhas.append("Derrota: nenhuma moeda")
 	linhas.append("Você tem %d moedas" % Campanha.perfil.moedas)
-	for item in Campanha.DADOS.itens:
-		var usadas: int = resultado.pocoes_usadas.get(item.id, 0)
-		if usadas > 0:
-			linhas.append("%s: %d usada%s, %d no estoque" % [item.nome, usadas, "s" if usadas > 1 else "", Campanha.estoque(item)])
 	if recompensa.liberado != "":
 		linhas.append("Estágio liberado: " + recompensa.liberado)
 	elif recompensa.primeira_vitoria:

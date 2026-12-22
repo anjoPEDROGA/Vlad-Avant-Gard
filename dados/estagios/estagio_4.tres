@@ -2,43 +2,38 @@
 
 [ext_resource path="res://scripts/modelos/dados_estagio.gd" type="Script" id=1]
 [ext_resource path="res://dados/classes/guerreiro.tres" type="Resource" id=2]
-[ext_resource path="res://dados/unidades/soldado.tres" type="Resource" id=3]
-[ext_resource path="res://dados/unidades/inimigo_basico.tres" type="Resource" id=4]
-[ext_resource path="res://dados/classes/mago.tres" type="Resource" id=5]
-[ext_resource path="res://dados/classes/arqueiro.tres" type="Resource" id=6]
-[ext_resource path="res://dados/classes/sacerdote.tres" type="Resource" id=7]
-[ext_resource path="res://dados/unidades/atirador.tres" type="Resource" id=8]
-[ext_resource path="res://dados/unidades/inimigo_resistente.tres" type="Resource" id=9]
-[ext_resource path="res://dados/itens/pocao_de_vida.tres" type="Resource" id=10]
-[ext_resource path="res://dados/itens/pocao_de_furia.tres" type="Resource" id=11]
+[ext_resource path="res://dados/classes/mago.tres" type="Resource" id=3]
+[ext_resource path="res://dados/classes/arqueiro.tres" type="Resource" id=4]
+[ext_resource path="res://dados/classes/clerigo.tres" type="Resource" id=5]
+[ext_resource path="res://dados/unidades/soldado.tres" type="Resource" id=6]
+[ext_resource path="res://dados/unidades/atirador.tres" type="Resource" id=7]
+[ext_resource path="res://dados/itens/pocao_de_vida.tres" type="Resource" id=8]
+[ext_resource path="res://dados/itens/pocao_de_mana.tres" type="Resource" id=9]
+[ext_resource path="res://dados/unidades/inimigo_basico.tres" type="Resource" id=10]
+[ext_resource path="res://dados/unidades/inimigo_resistente.tres" type="Resource" id=11]
 
 [resource]
 script = ExtResource( 1 )
 id = "ponte_partida"
 nome = "Ponte Partida"
-descricao = "Um campo longo sob o pôr do sol. As ondas crescem depressa."
+descricao = "Um campo longo sob o pôr do sol. Os brutos marcham em todas as levas."
 largura_campo = 2600.0
 recompensa_primeira = 260
 recompensa_repetida = 65
 cor_ceu = Color( 1, 0.7, 0.6, 1 )
 cor_morros = Color( 0.85, 0.55, 0.55, 1 )
 cor_chao = Color( 1, 0.82, 0.62, 1 )
-vida_fortaleza_jogador = 1400.0
-vida_fortaleza_inimiga = 11000.0
+numero = 4
+vida_fortaleza_jogador = 3000.0
+vida_fortaleza_inimiga = 2000.0
 morte_do_heroi_derrota = true
-ouro_inicial = 160
+ouro_inicial = 150
 limite_unidades = 64
 heroi = ExtResource( 2 )
-herois = [ ExtResource( 2 ), ExtResource( 5 ), ExtResource( 6 ), ExtResource( 7 ) ]
+herois = [ ExtResource( 2 ), ExtResource( 3 ), ExtResource( 4 ), ExtResource( 5 ) ]
 maximo_herois_aliados = 3
-fator_vida_heroi_aliado = 0.5
-recrutaveis = [ ExtResource( 3 ), ExtResource( 8 ) ]
-pocoes = [ ExtResource( 10 ), ExtResource( 11 ) ]
-quantidade_pocoes = [ 3, 2 ]
+recrutaveis = [ ExtResource( 6 ), ExtResource( 7 ) ]
+pocoes = [ ExtResource( 8 ), ExtResource( 9 ) ]
 limite_projeteis = 48
-inimigos = [ ExtResource( 4 ), ExtResource( 4 ), ExtResource( 4 ), ExtResource( 4 ), ExtResource( 9 ) ]
+inimigos = [ ExtResource( 10 ), ExtResource( 10 ), ExtResource( 10 ), ExtResource( 10 ), ExtResource( 11 ) ]
 maximo_inimigos = 30
-primeira_onda = 3.0
-intervalo_ondas = 9.5
-inimigos_por_onda = 2
-ondas_para_crescer = 4

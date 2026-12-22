@@ -3,7 +3,8 @@ extends Control
 
 const Compra := preload("res://scripts/telas/compra.gd")
 const Melhoria := preload("res://scripts/modelos/dados_melhoria.gd")
-const Efeito := preload("res://scripts/modelos/dados_efeito.gd")
+const Textos := preload("res://scripts/telas/textos.gd")
+const Habilidades := preload("res://scripts/batalha/habilidades.gd")
 const ALTURA := 156
 
 var _compra := Compra.new()
@@ -26,12 +27,12 @@ func atualizar() -> void:
 	$Ficha/Figura.vframes = 18
 	$Ficha/Figura.frame = classe.linha_atlas * 8 + 12
 	$Ficha/Nome.text = classe.nome
-	$Ficha/Atributos.text = "Vida: %d\nDano: %s a cada %s s\nAlcance: %s\nVelocidade: %d" % [
-		classe.vida_maxima, _numero(classe.dano), _numero(classe.intervalo_ataque),
-		"corpo a corpo" if classe.projetil == null else "%d" % classe.alcance, classe.velocidade]
+	$Ficha/Atributos.text = Textos.atributos(classe)
+	var habilidades := Habilidades.new(classe)
 	var linhas := PoolStringArray()
 	for i in classe.habilidades.size():
-		linhas.append(_descrever(classe.habilidades[i], Campanha.classe_original().habilidades[i]))
+		linhas.append("%s (%s)\n%s" % [classe.habilidades[i].nome,
+			Textos.custo(classe.habilidades[i], habilidades.recarga_total(i)), classe.habilidades[i].descricao])
 	$Ficha/Habilidades.text = linhas.join("\n\n")
 	for i in Campanha.DADOS.melhorias.size():
 		_atualizar_melhoria($Melhorias.get_child(i), Campanha.DADOS.melhorias[i], classe)
@@ -40,15 +41,6 @@ func atualizar() -> void:
 func focar() -> void:
 	$Mensagem.text = ""
 	$Melhorias.get_child(0).get_node("Comprar").grab_focus()
-
-
-# A descrição traz o valor original; a linha de baixo, o valor com melhorias.
-func _descrever(atual: Resource, original: Resource) -> String:
-	var texto := "%s\n%s\nRecarga: %s s" % [atual.nome, atual.descricao, _numero(atual.recarga)]
-	for i in atual.efeitos.size():
-		if atual.efeitos[i].tipo == Efeito.Tipo.DANO and atual.efeitos[i].valor != original.efeitos[i].valor:
-			texto += "   Dano com melhorias: %s" % _numero(atual.efeitos[i].valor)
-	return texto
 
 
 func _atualizar_melhoria(linha: Control, melhoria: Resource, classe: Resource) -> void:
@@ -69,16 +61,9 @@ func _valor(melhoria: Resource, classe: Resource) -> String:
 	match melhoria.atributo:
 		Melhoria.Atributo.VIDA:
 			return "%d de vida" % classe.vida_maxima
-		Melhoria.Atributo.DANO:
-			return "%s de dano" % _numero(classe.dano)
-	var recargas := PoolStringArray()
-	for habilidade in classe.habilidades:
-		recargas.append(_numero(habilidade.recarga) + " s")
-	return recargas.join(" e ")
-
-
-func _numero(valor: float) -> String:
-	return ("%.1f" % valor).trim_suffix(".0").replace(".", ",")
+		Melhoria.Atributo.ATAQUE:
+			return "%s de ATK" % Textos.numero(classe.ataque)
+	return "%d%% menos recarga" % round(classe.reducao_recarga * 100.0)
 
 
 func _melhorar(indice: int) -> void:

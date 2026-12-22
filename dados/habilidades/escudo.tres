@@ -1,0 +1,28 @@
+[gd_resource type="Resource" load_steps=4 format=2]
+
+[ext_resource path="res://scripts/modelos/dados_habilidade.gd" type="Script" id=1]
+[ext_resource path="res://scripts/modelos/dados_efeito.gd" type="Script" id=2]
+
+[sub_resource type="Resource" id=1]
+script = ExtResource( 2 )
+tipo = 2
+valor = 2.0
+duracao = 6.0
+
+[resource]
+script = ExtResource( 1 )
+nome = "Escudo"
+descricao = "Escudo de 200% do ATK nos aliados próximos por 6 s."
+ultimate = false
+nivel_desbloqueio = 3
+mana = 45.0
+recarga = 12.0
+forma = 1
+alvo = 1
+alcance = 0.0
+raio = 4.0
+efeitos = [ SubResource( 1 ) ]
+efeitos_proprios = [  ]
+cor = Color( 0.7, 0.85, 1, 1 )
+som = "escudo"
+minimo_alvos_ia = 2

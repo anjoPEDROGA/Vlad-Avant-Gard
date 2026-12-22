@@ -1,0 +1,20 @@
+[gd_resource type="Resource" load_steps=2 format=2]
+
+[ext_resource path="res://scripts/modelos/dados_regras.gd" type="Script" id=1]
+
+[resource]
+script = ExtResource( 1 )
+pixels_por_alcance = 60.0
+pixels_por_movimento = 70.0
+k_base = 100.0
+k_por_nivel = 0.05
+defesa_por_nivel = 0.05
+escala_por_estagio = 0.05
+estagios_da_regiao = 36
+nivel_maximo = 30
+mana_maxima = 100.0
+carga_em_combate = 2.0
+duracao_do_combate = 3.0
+ouro_por_segundo = 4.0
+ouro_inimigo_por_segundo = 5.0
+ouro_por_abate = 0.4

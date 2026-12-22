@@ -1,10 +1,20 @@
 extends Reference
-# Ouro da batalha. Não conhece unidades nem interface. Fontes e custos novos
-# só precisam chamar ganhar() e gastar() com um motivo próprio.
+# Ouro de um lado da batalha. Não conhece unidades nem interface. Fontes e
+# custos novos só precisam chamar ganhar() e gastar() com um motivo próprio.
 
 signal ouro_alterado(ouro, variacao, motivo)
 
 var ouro := 0
+var renda := 0.0 # por segundo
+var _fracao := 0.0
+
+
+func avancar(delta: float) -> void:
+	_fracao += renda * delta
+	if _fracao >= 1.0:
+		var inteiro := int(_fracao)
+		_fracao -= inteiro
+		ganhar(inteiro, "renda")
 
 
 func ganhar(quantia: int, motivo: String) -> void:

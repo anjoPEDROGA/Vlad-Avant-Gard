@@ -5,6 +5,7 @@ extends CanvasLayer
 signal classe_escolhida(classe)
 signal cancelada
 
+const Textos := preload("res://scripts/telas/textos.gd")
 const LARGURA := 310.0
 const ESPACO := 20.0
 
@@ -51,13 +52,11 @@ func _preencher(cartao: Control, classe: Resource, indice: int) -> void:
 	figura.frame = classe.linha_atlas * 8 + 12
 	cartao.get_node("Nome").text = classe.nome
 	cartao.get_node("Descricao").text = classe.descricao
-	cartao.get_node("Atributos").text = "Vida: %d\nDano: %d a cada %.1f s\nAlcance: %s\nVelocidade: %d" % [
-		classe.vida_maxima, classe.dano, classe.intervalo_ataque,
-		"corpo a corpo" if classe.projetil == null else "%d" % classe.alcance, classe.velocidade]
+	cartao.get_node("Atributos").text = Textos.atributos(classe)
 	var linhas := PoolStringArray()
 	for habilidade in classe.habilidades:
-		linhas.append("%s (%d s)\n%s" % [habilidade.nome, habilidade.recarga, habilidade.descricao])
-	cartao.get_node("Habilidades").text = linhas.join("\n\n")
+		linhas.append("%s (%s)\n%s" % [habilidade.nome, Textos.custo(habilidade, habilidade.recarga), habilidade.descricao])
+	cartao.get_node("Habilidades").text = linhas.join("\n")
 	var botao: Button = cartao.get_node("Escolher")
 	botao.text = "[%d] Jogar" % (indice + 1)
 	botao.connect("pressed", self, "_escolher", [indice])

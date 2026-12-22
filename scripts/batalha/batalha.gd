@@ -6,13 +6,15 @@ extends Node2D
 signal encerrada(resultado)
 
 enum Estado { AGUARDANDO, EM_ANDAMENTO, VITORIA, DERROTA }
-enum RespostaHabilidade { OK, ENCERRADA, INDISPONIVEL, HEROI_MORTO, RECARGA }
+enum RespostaHabilidade { OK, ENCERRADA, INDISPONIVEL, HEROI_MORTO, RECARGA, SEM_MANA, SEM_CARGA, SEM_ALVO }
 
 const Resultado := preload("res://scripts/modelos/resultado_da_batalha.gd")
 const Registro := preload("res://scripts/batalha/registro_combatentes.gd")
 const Economia := preload("res://scripts/batalha/economia.gd")
 const Recrutamento := preload("res://scripts/batalha/recrutamento.gd")
-const Gerador := preload("res://scripts/batalha/gerador_inimigos.gd")
+const Comandante := preload("res://scripts/batalha/comandante_inimigo.gd")
+const Habilidades := preload("res://scripts/batalha/habilidades.gd")
+const REGRAS := preload("res://dados/regras.tres")
 const Combatente := preload("res://scripts/batalha/combatente.gd")
 const Pocoes := preload("res://scripts/batalha/pocoes.gd")
 const Executor := preload("res://scripts/batalha/executor.gd")
@@ -43,13 +45,14 @@ var estagio: Resource
 var registro: Reference
 var economia: Reference
 var recrutamento: Reference
-var gerador: Reference
+var comandante: Reference
 var pocoes: Reference
 var executor: Reference
 var heroi: Node2D
 var resultado: Reference
 
 var _tempo := 0.0
+var _nivel_dos_herois := 1
 var _criadas := 0
 var _abates := 0
 var _caidas := [] # unidades mortas, ainda na animação de morte
@@ -64,20 +67,22 @@ func iniciar(pedido: Reference) -> void:
 	estagio = pedido.estagio
 	registro = Registro.new()
 	economia = Economia.new()
+	economia.renda = REGRAS.ouro_por_segundo
+	_nivel_dos_herois = pedido.nivel
 	recrutamento = Recrutamento.new(estagio, economia, registro, pedido.classe)
 	recrutamento.connect("soldado_recrutado", self, "_criar_com_ia", [Combatente.JOGADOR])
 	recrutamento.connect("heroi_recrutado", self, "_criar_heroi_aliado")
-	pocoes = Pocoes.new(pedido.pocoes, pedido.quantidades)
+	pocoes = Pocoes.new(estagio.pocoes, economia)
 	_visuais.configurar(ATLAS)
 	$Ceu/Imagem.modulate = estagio.cor_ceu
 	$Fundo/Morros/Imagem.modulate = estagio.cor_morros
 	$Fundo/Chao/Imagem.modulate = estagio.cor_chao
 	projeteis.configurar(estagio.limite_projeteis, ATLAS, registro, _visuais, estagio.largura_campo)
 	executor = Executor.new(registro, projeteis, _visuais)
-	gerador = Gerador.new(estagio)
-	gerador.connect("inimigo_pedido", self, "_ao_pedir_inimigo")
-	_criar_fortaleza(Combatente.JOGADOR, MARGEM_FORTALEZA, estagio.vida_fortaleza_jogador)
-	_criar_fortaleza(Combatente.INIMIGO, estagio.largura_campo - MARGEM_FORTALEZA, estagio.vida_fortaleza_inimiga)
+	comandante = Comandante.new(estagio.inimigos, REGRAS.ouro_inimigo_por_segundo * estagio.escala())
+	comandante.connect("inimigo_pedido", self, "_criar_com_ia", [Combatente.INIMIGO])
+	_criar_fortaleza(Combatente.JOGADOR, MARGEM_FORTALEZA, estagio.vida_da_fortaleza(false))
+	_criar_fortaleza(Combatente.INIMIGO, estagio.largura_campo - MARGEM_FORTALEZA, estagio.vida_da_fortaleza(true))
 	_criar_heroi(pedido.classe)
 	economia.ganhar(estagio.ouro_inicial, "inicial")
 	_camera.largura_campo = estagio.largura_campo
@@ -96,8 +101,10 @@ func avancar(delta: float) -> void:
 		return
 	if estado == Estado.EM_ANDAMENTO:
 		_tempo += delta
-		gerador.avancar(delta)
+		economia.avancar(delta)
+		comandante.avancar(delta, _vagas_inimigas())
 		recrutamento.avancar(delta)
+		pocoes.avancar(delta)
 		for lado in registro.unidades:
 			for unidade in lado.duplicate():
 				if estado != Estado.EM_ANDAMENTO:
@@ -110,6 +117,8 @@ func avancar(delta: float) -> void:
 						unidade.desviar_desenho(_desvio(unidade.position))
 		if estado == Estado.EM_ANDAMENTO:
 			projeteis.avancar(delta)
+		if estado == Estado.EM_ANDAMENTO:
+			executor.avancar(delta)
 	for caida in _caidas.duplicate():
 		if caida.avancar_morte(delta):
 			_caidas.erase(caida)
@@ -135,10 +144,18 @@ func usar_habilidade(indice: int) -> int:
 		return RespostaHabilidade.ENCERRADA
 	if not heroi.vivo:
 		return RespostaHabilidade.HEROI_MORTO
-	if not heroi.habilidades.existe(indice):
-		return RespostaHabilidade.INDISPONIVEL
-	if not heroi.habilidades.pronta(indice):
-		return RespostaHabilidade.RECARGA
+	match heroi.habilidades.situacao(indice, heroi.mana_reservada()):
+		Habilidades.Situacao.INEXISTENTE:
+			return RespostaHabilidade.INDISPONIVEL
+		Habilidades.Situacao.RECARGA:
+			return RespostaHabilidade.RECARGA
+		Habilidades.Situacao.SEM_MANA:
+			return RespostaHabilidade.SEM_MANA
+		Habilidades.Situacao.SEM_CARGA:
+			return RespostaHabilidade.SEM_CARGA
+	var habilidade: Resource = heroi.habilidades.lista[indice]
+	if habilidade.exige_alvo and not executor.tem_alvo(heroi, habilidade):
+		return RespostaHabilidade.SEM_ALVO
 	heroi.pedir_habilidade(indice)
 	return RespostaHabilidade.OK
 
@@ -182,22 +199,23 @@ func _criar_fortaleza(lado: int, x: float, vida: float) -> void:
 
 
 func _criar_heroi(classe: Resource) -> void:
-	heroi = _criar_unidade(classe, Combatente.JOGADOR, ControleHeroi.new(), Unidade.FILEIRA_HEROI)
+	heroi = _criar_unidade(classe, Combatente.JOGADOR, ControleHeroi.new(), Unidade.FILEIRA_HEROI, _nivel_dos_herois)
+	heroi.velocidade = classe.movimento_protagonista * REGRAS.pixels_por_movimento
 	heroi.position.x += 60.0
 	heroi.destacar(COR_DO_JOGADOR)
 
 
 func _criar_heroi_aliado(classe: Resource) -> void:
-	var aliado := _criar_com_ia(classe, Combatente.JOGADOR)
-	aliado.definir_vida(classe.vida_maxima * estagio.fator_vida_heroi_aliado)
+	_criar_com_ia(classe, Combatente.JOGADOR, _nivel_dos_herois)
 
 
-func _criar_com_ia(dados: Resource, lado: int) -> Node2D:
+# Tropas dos dois lados usam o nível do estágio; a escala é só dos inimigos.
+func _criar_com_ia(dados: Resource, lado: int, nivel: int = estagio.nivel()) -> Node2D:
 	# Oito instantes diferentes de decisão, espalhados dentro do intervalo.
 	var atraso := (_criadas % 8) / 8.0 * ControleIA.INTERVALO_DECISAO
 	var x: float = _x_de_entrada(lado, dados.meia_largura)
 	var fileira: int = registro.fileira_mais_livre(lado, x)
-	var unidade := _criar_unidade(dados, lado, ControleIA.new(atraso), fileira)
+	var unidade := _criar_unidade(dados, lado, ControleIA.new(atraso), fileira, nivel)
 	unidade.position.x -= unidade.direcao * fileira * RECUO_POR_FILEIRA
 	return unidade
 
@@ -208,10 +226,10 @@ func _x_de_entrada(lado: int, meia_largura: float) -> float:
 	return fortaleza.position.x + sentido * (fortaleza.meia_largura + meia_largura)
 
 
-func _criar_unidade(dados: Resource, lado: int, controle: Reference, fileira: int) -> Node2D:
+func _criar_unidade(dados: Resource, lado: int, controle: Reference, fileira: int, nivel: int) -> Node2D:
 	var unidade := Sprite.new()
 	unidade.set_script(Unidade)
-	unidade.configurar(dados, lado, registro, controle, executor)
+	unidade.configurar(dados, lado, nivel, estagio.escala() if lado == Combatente.INIMIGO else 1.0, registro, controle, executor)
 	unidade.fileira = fileira
 	unidade.limite_esquerdo = MARGEM_FORTALEZA
 	unidade.limite_direito = estagio.largura_campo - MARGEM_FORTALEZA
@@ -224,12 +242,10 @@ func _criar_unidade(dados: Resource, lado: int, controle: Reference, fileira: in
 	return unidade
 
 
-func _ao_pedir_inimigo(dados: Resource) -> void:
-	# Sem vaga, o inimigo é descartado. O máximo próprio dos inimigos existe
-	# para que eles nunca ocupem todas as vagas do jogador.
-	if registro.unidades[Combatente.INIMIGO].size() < estagio.maximo_inimigos \
-			and registro.total() < estagio.limite_unidades:
-		_criar_com_ia(dados, Combatente.INIMIGO)
+# O máximo próprio dos inimigos existe para que eles nunca ocupem todas as
+# vagas do jogador.
+func _vagas_inimigas() -> int:
+	return int(min(estagio.maximo_inimigos - registro.unidades[Combatente.INIMIGO].size(), estagio.limite_unidades - registro.total()))
 
 
 func _ao_ferir_fortaleza(_vida: float, _vida_maxima: float, x: float) -> void:
@@ -242,7 +258,7 @@ func _ao_morrer_unidade(unidade: Node2D) -> void:
 	_caidas.append(unidade)
 	if unidade.lado == Combatente.INIMIGO:
 		_abates += 1
-		economia.ganhar(unidade.dados.recompensa, "abate")
+		economia.ganhar(int(round(unidade.dados.custo * REGRAS.ouro_por_abate)), "abate")
 	elif unidade == heroi:
 		if estagio.morte_do_heroi_derrota:
 			_encerrar(false, Resultado.HEROI_MORTO)
@@ -264,10 +280,14 @@ func _encerrar(vitoria: bool, motivo: String) -> void:
 	recrutamento.aberto = false
 	pocoes.aberto = false
 	projeteis.limpar()
+	executor.limpar()
 	resultado = Resultado.new()
 	resultado.vitoria = vitoria
 	resultado.motivo = motivo
 	resultado.duracao = _tempo
 	resultado.inimigos_eliminados = _abates
 	resultado.pocoes_usadas = pocoes.usadas.duplicate()
+	for i in heroi.habilidades.lista.size():
+		if heroi.habilidades.lista[i].ultimate:
+			resultado.ultimates_usadas += heroi.habilidades.usos[i]
 	emit_signal("encerrada", resultado)

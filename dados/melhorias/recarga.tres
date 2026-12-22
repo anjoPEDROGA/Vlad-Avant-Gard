@@ -6,7 +6,7 @@
 script = ExtResource( 1 )
 id = "recarga"
 nome = "Recarga"
-descricao = "Reduz o tempo de recarga das habilidades."
+descricao = "Reduz a recarga das habilidades. A Ultimate não usa recarga."
 atributo = 2
-por_nivel = -0.05
+por_nivel = 0.05
 custos = [ 60, 100, 150, 220, 300 ]

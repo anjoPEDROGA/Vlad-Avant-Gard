@@ -7,29 +7,33 @@
 [sub_resource type="Resource" id=1]
 script = ExtResource( 2 )
 tipo = 0
-valor = 75.0
+valor = 1.6
 duracao = 0.0
 
 [sub_resource type="Resource" id=2]
 script = ExtResource( 3 )
 velocidade = 900.0
 atravessa = true
-raio_explosao = 0.0
 regiao = Rect2( 544, 768, 48, 10 )
 cor = Color( 0.8, 1, 0.4, 1 )
 escala = 1.6
 
 [resource]
 script = ExtResource( 1 )
-nome = "Tiro Perfurante"
-descricao = "Flecha que atravessa os inimigos: 75 de dano em cada."
-recarga = 6.0
-forma = 2
+nome = "Perfurante"
+descricao = "Atravessa todos em linha: 160% do ATK em cada."
+ultimate = false
+nivel_desbloqueio = 1
+mana = 25.0
+recarga = 7.0
+forma = 3
 alvo = 0
-alcance = 600.0
+alcance = 10.0
 raio = 0.0
 efeitos = [ SubResource( 1 ) ]
+efeitos_proprios = [  ]
 cor = Color( 0.7, 1, 0.5, 1 )
+som = "perfurante"
+exige_alvo = true
 minimo_alvos_ia = 2
 projetil = SubResource( 2 )
-som = "perfurante"

@@ -1,0 +1,28 @@
+[gd_resource type="Resource" load_steps=4 format=2]
+
+[ext_resource path="res://scripts/modelos/dados_habilidade.gd" type="Script" id=1]
+[ext_resource path="res://scripts/modelos/dados_efeito.gd" type="Script" id=2]
+
+[sub_resource type="Resource" id=1]
+script = ExtResource( 2 )
+tipo = 2
+valor = 2.0
+duracao = 6.0
+
+[resource]
+script = ExtResource( 1 )
+nome = "Barreira Arcana"
+descricao = "Escudo de 200% do ATK em si por 6 s."
+ultimate = false
+nivel_desbloqueio = 7
+mana = 30.0
+recarga = 15.0
+forma = 0
+alvo = 1
+alcance = 0.0
+raio = 0.0
+efeitos = [  ]
+efeitos_proprios = [ SubResource( 1 ) ]
+cor = Color( 0.7, 0.6, 1, 1 )
+som = "barreira"
+minimo_alvos_ia = 0

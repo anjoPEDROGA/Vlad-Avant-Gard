@@ -1,26 +1,34 @@
-[gd_resource type="Resource" load_steps=5 format=2]
+[gd_resource type="Resource" load_steps=7 format=2]
 
 [ext_resource path="res://scripts/modelos/dados_classe.gd" type="Script" id=1]
 [ext_resource path="res://imagens/personagens/atlas_provisorio.png" type="Texture" id=2]
-[ext_resource path="res://dados/habilidades/golpe_giratorio.tres" type="Resource" id=3]
-[ext_resource path="res://dados/habilidades/grito_de_guerra.tres" type="Resource" id=4]
+[ext_resource path="res://dados/habilidades/investida.tres" type="Resource" id=3]
+[ext_resource path="res://dados/habilidades/muralha.tres" type="Resource" id=4]
+[ext_resource path="res://dados/habilidades/golpe_giratorio.tres" type="Resource" id=5]
+[ext_resource path="res://dados/habilidades/grito_de_guerra.tres" type="Resource" id=6]
 
 [resource]
 script = ExtResource( 1 )
+textura = ExtResource( 2 )
 id = "guerreiro"
 nome = "Guerreiro"
-descricao = "Resistente, luta corpo a corpo."
+descricao = "Resistente. Avança, provoca e segura a linha de frente."
 vida_maxima = 1200.0
-dano = 34.0
-velocidade = 210.0
-alcance = 62.0
-alcance_deteccao = 260.0
-intervalo_ataque = 0.6
-tempo_golpe = 0.15
-distancia_segura = 0.0
+ataque = 60.0
+defesa = 60.0
+regeneracao_mana = 2.0
+ataques_por_segundo = 1.0
+alcance = 1.0
+movimento = 1.2
+movimento_protagonista = 2.4
+custo = 250
+espera_recrutamento = 30.0
+carga_por = 1
+carga_extra = 0.5
 meia_largura = 26.0
-custo = 180
 linha_atlas = 0
 escala = 1.15
-textura = ExtResource( 2 )
-habilidades = [ ExtResource( 3 ), ExtResource( 4 ) ]
+deteccao = 4.5
+tempo_golpe = 0.15
+teto_reducao_recarga = 0.3
+habilidades = [ ExtResource( 3 ), ExtResource( 4 ), ExtResource( 5 ), ExtResource( 6 ) ]

@@ -1,23 +1,37 @@
 extends Reference
-# Poções da batalha: quantidade em vez de recarga. O efeito vai para o herói
-# do jogador, pelo mesmo caminho das habilidades.
+# Poções do protagonista: pagas com o ouro da batalha, com recarga e limite de
+# usos por estágio. O efeito segue o mesmo caminho das habilidades.
 
-signal quantidade_alterada(indice, quantidade)
+signal quantidade_alterada(indice, restantes)
 
-enum Resposta { OK, ENCERRADA, INDISPONIVEL, SEM_POCAO, HEROI_MORTO, SEM_EFEITO }
+enum Resposta { OK, ENCERRADA, INDISPONIVEL, HEROI_MORTO, ESGOTADA, RECARGA, SEM_EFEITO, SEM_OURO }
 
 const Efeito := preload("res://scripts/modelos/dados_efeito.gd")
 
 var aberto := true
 var lista := [] # DadosItem
-var quantidades := []
+var quantidades := [] # usos restantes
 var usadas := {} # id do item: quantidade
 
+var _economia: Reference
+var _recargas := []
 
-func _init(itens: Array, levadas: Array) -> void:
+
+func _init(itens: Array, economia: Reference) -> void:
 	lista = itens
-	for i in lista.size():
-		quantidades.append(levadas[i] if i < levadas.size() else 0)
+	_economia = economia
+	for item in lista:
+		quantidades.append(item.maximo_por_batalha)
+		_recargas.append(0.0)
+
+
+func avancar(delta: float) -> void:
+	for i in _recargas.size():
+		_recargas[i] = max(0.0, _recargas[i] - delta)
+
+
+func recarga(indice: int) -> float:
+	return _recargas[indice]
 
 
 func verificar(indice: int, heroi: Node2D) -> int:
@@ -25,23 +39,41 @@ func verificar(indice: int, heroi: Node2D) -> int:
 		return Resposta.ENCERRADA
 	if indice < 0 or indice >= lista.size():
 		return Resposta.INDISPONIVEL
-	if quantidades[indice] <= 0:
-		return Resposta.SEM_POCAO
 	if not heroi.vivo:
 		return Resposta.HEROI_MORTO
-	# Só cura e a vida está cheia: não desperdiça.
-	for efeito in lista[indice].efeitos:
-		if efeito.tipo != Efeito.Tipo.CURA or heroi.vida < heroi.vida_maxima:
-			return Resposta.OK
-	return Resposta.SEM_EFEITO
+	if quantidades[indice] <= 0:
+		return Resposta.ESGOTADA
+	if _recargas[indice] > 0.0:
+		return Resposta.RECARGA
+	if not _tem_efeito(lista[indice], heroi):
+		return Resposta.SEM_EFEITO
+	return Resposta.OK if _economia.pode_pagar(lista[indice].ouro) else Resposta.SEM_OURO
+
+
+# Com a vida ou a Mana cheia, a poção não é desperdiçada.
+func _tem_efeito(item: Resource, heroi: Node2D) -> bool:
+	for efeito in item.efeitos:
+		match efeito.tipo:
+			Efeito.Tipo.CURA, Efeito.Tipo.CURA_DO_MAXIMO:
+				if heroi.vida < heroi.vida_maxima:
+					return true
+			Efeito.Tipo.MANA:
+				if heroi.habilidades.mana < heroi.habilidades.mana_maxima:
+					return true
+			_:
+				return true
+	return false
 
 
 func usar(indice: int, heroi: Node2D) -> int:
 	var resposta := verificar(indice, heroi)
 	if resposta == Resposta.OK:
+		var item: Resource = lista[indice]
+		_economia.gastar(item.ouro, "pocao")
 		quantidades[indice] -= 1
-		usadas[lista[indice].id] = usadas.get(lista[indice].id, 0) + 1
-		for efeito in lista[indice].efeitos:
-			heroi.aplicar_efeito(efeito, heroi.lado)
+		_recargas[indice] = item.recarga
+		usadas[item.id] = usadas.get(item.id, 0) + 1
+		for efeito in item.efeitos:
+			heroi.aplicar_efeito(efeito, heroi.origem())
 		emit_signal("quantidade_alterada", indice, quantidades[indice])
 	return resposta

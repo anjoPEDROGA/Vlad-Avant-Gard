@@ -61,6 +61,15 @@ func combatentes_na_area(lado: int, x: float, raio: float, com_fortaleza := fals
 	return encontrados
 
 
+# Quantos da lista não são fortalezas.
+func so_unidades(lista: Array) -> int:
+	var total := lista.size()
+	for fortaleza in fortalezas:
+		if fortaleza in lista:
+			total -= 1
+	return total
+
+
 # Verdadeiro se um aliado que segue na mesma direção está logo à frente.
 # Aliados em sentido contrário não bloqueiam: assim não existe espera circular.
 # Quem luta de perto também passa por quem atira parado, para chegar à frente.

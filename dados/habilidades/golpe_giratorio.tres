@@ -6,19 +6,24 @@
 [sub_resource type="Resource" id=1]
 script = ExtResource( 2 )
 tipo = 0
-valor = 70.0
+valor = 1.2
 duracao = 0.0
 
 [resource]
 script = ExtResource( 1 )
-nome = "Golpe Giratório"
-descricao = "70 de dano em volta do herói."
-recarga = 8.0
-forma = 0
+nome = "Giro"
+descricao = "Causa 120% do ATK em volta."
+ultimate = false
+nivel_desbloqueio = 7
+mana = 25.0
+recarga = 10.0
+forma = 1
 alvo = 0
 alcance = 0.0
-raio = 130.0
+raio = 2.0
 efeitos = [ SubResource( 1 ) ]
+efeitos_proprios = [  ]
 cor = Color( 1, 0.85, 0.4, 1 )
-minimo_alvos_ia = 2
 som = "giro"
+exige_alvo = true
+minimo_alvos_ia = 2

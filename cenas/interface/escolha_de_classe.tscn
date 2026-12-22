@@ -78,38 +78,38 @@ margin_bottom = 560.0
 custom_styles/panel = SubResource( 2 )
 
 [node name="Figura" type="Sprite" parent="Painel/Modelo"]
-position = Vector2( 155, 82 )
+position = Vector2( 155, 66 )
 
 [node name="Nome" type="Label" parent="Painel/Modelo"]
 margin_left = 14.0
-margin_top = 156.0
+margin_top = 128.0
 margin_right = 296.0
-margin_bottom = 176.0
+margin_bottom = 148.0
 align = 1
 autowrap = true
 custom_colors/font_color = Color( 1, 0.88, 0.45, 1 )
 
 [node name="Descricao" type="Label" parent="Painel/Modelo"]
 margin_left = 14.0
-margin_top = 182.0
+margin_top = 150.0
 margin_right = 296.0
-margin_bottom = 222.0
+margin_bottom = 190.0
 align = 1
 autowrap = true
 
 [node name="Atributos" type="Label" parent="Painel/Modelo"]
 margin_left = 14.0
-margin_top = 236.0
+margin_top = 196.0
 margin_right = 296.0
-margin_bottom = 316.0
+margin_bottom = 268.0
 align = 0
 autowrap = true
 
 [node name="Habilidades" type="Label" parent="Painel/Modelo"]
 margin_left = 14.0
-margin_top = 334.0
+margin_top = 278.0
 margin_right = 296.0
-margin_bottom = 484.0
+margin_bottom = 496.0
 align = 0
 autowrap = true
 

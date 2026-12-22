@@ -29,7 +29,13 @@ func atualizar() -> void:
 	$Perfil.text = "%s   |   %d de %d estágios vencidos   |   Espaço %d" % [
 		Campanha.classe_original().nome, perfil.vencidos.size(), Campanha.DADOS.estagios.size(), Campanha.espaco]
 	$Moedas.text = "Moedas: %d" % perfil.moedas
-	$Aviso.text = "Não foi possível gravar o progresso. Verifique o espaço em disco." if Campanha.falha_ao_gravar else ""
+	$Aviso.text = ""
+	$Aviso.self_modulate = Color.white
+	if Campanha.falha_ao_gravar:
+		$Aviso.text = "Não foi possível gravar o progresso. Verifique o espaço em disco."
+	elif perfil.moedas_devolvidas > 0:
+		$Aviso.self_modulate = Color(0.75, 1.6, 1.3) # informa, não é erro
+		$Aviso.text = "As poções agora são pagas com o ouro da batalha. As que você tinha viraram %d moedas." % perfil.moedas_devolvidas
 	$Paginas.get_node(ABAS[_atual]).atualizar()
 
 

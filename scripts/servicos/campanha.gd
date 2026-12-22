@@ -3,7 +3,7 @@ extends Node
 # pedem alterações daqui e não guardam cópia. Toda alteração é gravada na hora.
 
 signal alterada
-signal comprado # item ou melhoria
+signal comprado # melhoria
 
 enum Compra { OK, SEM_MOEDAS, NO_LIMITE, INDISPONIVEL }
 enum EstadoDoEstagio { BLOQUEADO, LIBERADO, VENCIDO }
@@ -11,7 +11,6 @@ enum EstadoDoEstagio { BLOQUEADO, LIBERADO, VENCIDO }
 const DADOS := preload("res://dados/campanha.tres")
 const Perfil := preload("res://scripts/modelos/perfil.gd")
 const Pedido := preload("res://scripts/modelos/pedido_de_batalha.gd")
-const Efeito := preload("res://scripts/modelos/dados_efeito.gd")
 const Melhoria := preload("res://scripts/modelos/dados_melhoria.gd")
 
 var perfil: Reference # Perfil; nulo fora da campanha
@@ -19,7 +18,6 @@ var espaco := 0
 var estagio_escolhido := 0
 var falha_ao_gravar := false
 
-var _levar := {} # id do item: quantidade para a próxima batalha
 var _pedido_aberto: Reference # o único que ainda pode render recompensa
 var _ultima_mensagem := -1
 
@@ -62,7 +60,6 @@ func _abrir(novo_espaco: int) -> void:
 	espaco = novo_espaco
 	falha_ao_gravar = false
 	_pedido_aberto = null
-	_levar = {}
 	estagio_escolhido = 0
 	while estagio_escolhido < DADOS.estagios.size() - 1 and DADOS.estagios[estagio_escolhido].id in perfil.vencidos:
 		estagio_escolhido += 1
@@ -99,30 +96,6 @@ func estagio() -> Resource:
 	return DADOS.estagios[estagio_escolhido]
 
 
-# --- loja ---
-
-func estoque(item: Resource) -> int:
-	return perfil.pocoes.get(item.id, 0)
-
-
-func verificar_compra(item: Resource) -> int:
-	if not item in DADOS.itens:
-		return Compra.INDISPONIVEL
-	if estoque(item) >= item.maximo_no_estoque:
-		return Compra.NO_LIMITE
-	return Compra.OK if perfil.moedas >= item.preco else Compra.SEM_MOEDAS
-
-
-func comprar(item: Resource) -> int:
-	var resposta := verificar_compra(item)
-	if resposta == Compra.OK:
-		perfil.moedas -= item.preco
-		perfil.pocoes[item.id] = estoque(item) + 1
-		_alterar()
-		emit_signal("comprado")
-	return resposta
-
-
 # --- herói ---
 
 func nivel(melhoria: Resource) -> int:
@@ -155,56 +128,22 @@ func classe_original() -> Resource:
 # Com `previa`, mostra como ficaria com mais um nível daquela melhoria.
 func classe_melhorada(previa: Resource = null) -> Resource:
 	var classe: Resource = classe_original().duplicate()
-	var habilidades := []
-	for original in classe.habilidades:
-		habilidades.append(original.duplicate())
 	for melhoria in DADOS.melhorias:
-		var fator: float = melhoria.fator(nivel(melhoria) + int(melhoria == previa))
+		var bonus: float = melhoria.bonus(nivel(melhoria) + int(melhoria == previa))
 		match melhoria.atributo:
 			Melhoria.Atributo.VIDA:
-				classe.vida_maxima = round(classe.vida_maxima * fator)
-			Melhoria.Atributo.DANO:
-				classe.dano *= fator
-				for habilidade in habilidades:
-					habilidade.efeitos = _com_dano(habilidade.efeitos, fator)
+				classe.vida_maxima = round(classe.vida_maxima * (1.0 + bonus))
+			Melhoria.Atributo.ATAQUE:
+				classe.ataque *= 1.0 + bonus
 			Melhoria.Atributo.RECARGA:
-				for habilidade in habilidades:
-					habilidade.recarga *= fator
-	classe.habilidades = habilidades
+				classe.reducao_recarga = min(classe.reducao_recarga + bonus, classe.teto_reducao_recarga)
 	return classe
-
-
-func _com_dano(efeitos: Array, fator: float) -> Array:
-	var novos := []
-	for efeito in efeitos:
-		if efeito.tipo == Efeito.Tipo.DANO:
-			efeito = efeito.duplicate()
-			efeito.valor *= fator
-		novos.append(efeito)
-	return novos
 
 
 # --- batalha ---
 
-func maximo_a_levar(item: Resource) -> int:
-	return int(min(estoque(item), item.maximo_por_batalha))
-
-
-# Por padrão leva o máximo possível.
-func quantidade_a_levar(item: Resource) -> int:
-	return int(min(_levar.get(item.id, item.maximo_por_batalha), maximo_a_levar(item)))
-
-
-func levar(item: Resource, quantidade: int) -> void:
-	_levar[item.id] = int(clamp(quantidade, 0, maximo_a_levar(item)))
-	emit_signal("alterada")
-
-
 func montar_pedido() -> Reference:
-	var quantidades := []
-	for item in DADOS.itens:
-		quantidades.append(quantidade_a_levar(item))
-	_pedido_aberto = Pedido.new(estagio(), classe_melhorada(), DADOS.itens, quantidades)
+	_pedido_aberto = Pedido.new(estagio(), classe_melhorada())
 	return _pedido_aberto
 
 
@@ -215,8 +154,6 @@ func aplicar_resultado(pedido: Reference, resultado: Reference) -> Dictionary:
 	if pedido == null or pedido != _pedido_aberto:
 		return recompensa
 	_pedido_aberto = null
-	for item in DADOS.itens:
-		perfil.pocoes[item.id] = int(max(0, estoque(item) - resultado.pocoes_usadas.get(item.id, 0)))
 	if resultado.vitoria:
 		var id: String = pedido.estagio.id
 		recompensa.primeira_vitoria = not id in perfil.vencidos

@@ -1,37 +1,46 @@
-[gd_resource type="Resource" load_steps=7 format=2]
+[gd_resource type="Resource" load_steps=9 format=2]
 
 [ext_resource path="res://scripts/modelos/dados_classe.gd" type="Script" id=1]
 [ext_resource path="res://imagens/personagens/atlas_provisorio.png" type="Texture" id=2]
 [ext_resource path="res://dados/habilidades/bola_de_fogo.tres" type="Resource" id=3]
-[ext_resource path="res://dados/habilidades/nova_gelida.tres" type="Resource" id=4]
-[ext_resource path="res://scripts/modelos/dados_projetil.gd" type="Script" id=5]
+[ext_resource path="res://dados/habilidades/nevasca.tres" type="Resource" id=4]
+[ext_resource path="res://dados/habilidades/barreira_arcana.tres" type="Resource" id=5]
+[ext_resource path="res://dados/habilidades/meteoro.tres" type="Resource" id=6]
+[ext_resource path="res://scripts/modelos/dados_projetil.gd" type="Script" id=7]
 
 [sub_resource type="Resource" id=1]
-script = ExtResource( 5 )
+script = ExtResource( 7 )
 velocidade = 560.0
 atravessa = false
-raio_explosao = 0.0
 regiao = Rect2( 600, 768, 32, 32 )
 cor = Color( 0.75, 0.5, 1, 1 )
 escala = 0.6
 
 [resource]
 script = ExtResource( 1 )
+textura = ExtResource( 2 )
 id = "mago"
 nome = "Mago"
-descricao = "Frágil, com muito dano em área à distância."
-vida_maxima = 700.0
-dano = 46.0
-velocidade = 190.0
-alcance = 300.0
-alcance_deteccao = 380.0
-intervalo_ataque = 1.1
-tempo_golpe = 0.2
-distancia_segura = 140.0
+descricao = "Frágil, com muito dano em área. Ignora 40% da DEF."
+vida_maxima = 640.0
+ataque = 96.0
+defesa = 15.0
+regeneracao_mana = 4.0
+ataques_por_segundo = 0.7
+alcance = 5.0
+movimento = 1.0
+movimento_protagonista = 2.0
+custo = 250
+espera_recrutamento = 30.0
+carga_por = 2
+carga_extra = 1.0
 meia_largura = 26.0
-custo = 200
 linha_atlas = 8
 escala = 1.15
-textura = ExtResource( 2 )
-habilidades = [ ExtResource( 3 ), ExtResource( 4 ) ]
+deteccao = 6.5
+distancia_segura = 2.3
+tempo_golpe = 0.2
+penetracao = 0.4
+teto_reducao_recarga = 0.3
+habilidades = [ ExtResource( 3 ), ExtResource( 4 ), ExtResource( 5 ), ExtResource( 6 ) ]
 projetil = SubResource( 1 )

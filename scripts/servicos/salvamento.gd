@@ -4,13 +4,15 @@ extends Node
 # Gravação: escreve em um arquivo temporário, confere, guarda o anterior como
 # cópia e só então troca. Em qualquer ponto de falha sobra um arquivo inteiro.
 # Um arquivo ilegível ou de versão desconhecida nunca é apagado: ao gravar por
-# cima, ele é renomeado e fica na pasta.
+# cima, ele é renomeado e fica na pasta. O mesmo vale para o de uma versão
+# antiga: ele é convertido ao ler, e o original fica guardado.
 
 enum Estado { VAZIO, OK, RECUPERADO, ILEGIVEL, VERSAO_DESCONHECIDA }
 
 const Perfil := preload("res://scripts/modelos/perfil.gd")
+const Migracao := preload("res://scripts/modelos/migracao.gd")
 const CAMPANHA := preload("res://dados/campanha.tres")
-const VERSAO := 1
+const VERSAO := 2
 const ESPACOS := 3
 # Usado pelos testes, para nunca tocar nos salvamentos de quem joga.
 const ARGUMENTO_PASTA := "--pasta-dados="
@@ -65,8 +67,11 @@ func gravar(espaco: int, perfil: Reference) -> bool:
 		return false
 	if pasta.file_exists(principal):
 		var destino := caminho(espaco, ".bak")
-		if _ler_arquivo(principal).estado != Estado.OK:
+		var anterior := _ler_arquivo(principal)
+		if anterior.estado != Estado.OK:
 			destino = _nome_preservado(espaco, ".json")
+		elif anterior.versao < VERSAO:
+			destino = _nome_preservado(espaco, ".json", "versao%d" % anterior.versao)
 		if pasta.rename(principal, destino) != OK:
 			return false
 	return pasta.rename(caminho(espaco, ".tmp"), principal) == OK
@@ -84,8 +89,8 @@ func apagar(espaco: int) -> void:
 			pasta.rename(nome, _nome_preservado(espaco, final))
 
 
-func _nome_preservado(espaco: int, final: String) -> String:
-	return caminho(espaco, ".preservado-%d-%d%s" % [OS.get_unix_time(), OS.get_ticks_msec(), final])
+func _nome_preservado(espaco: int, final: String, motivo := "preservado") -> String:
+	return caminho(espaco, ".%s-%d-%d%s" % [motivo, OS.get_unix_time(), OS.get_ticks_msec(), final])
 
 
 func existe_algum() -> bool:
@@ -112,7 +117,10 @@ func _ler_arquivo(nome: String) -> Dictionary:
 	var versao = leitura.result.get("versao")
 	if not versao is float:
 		return {"estado": Estado.ILEGIVEL, "perfil": null}
-	if versao != VERSAO:
+	if versao < 1 or versao > VERSAO or versao != int(versao):
 		return {"estado": Estado.VERSAO_DESCONHECIDA, "perfil": null}
-	var perfil: Reference = Perfil.ler(leitura.result.get("perfil"), CAMPANHA)
-	return {"estado": Estado.OK if perfil != null else Estado.ILEGIVEL, "perfil": perfil}
+	var dados = leitura.result.get("perfil")
+	if versao < VERSAO:
+		dados = Migracao.atualizar(dados, int(versao))
+	var perfil: Reference = Perfil.ler(dados, CAMPANHA)
+	return {"estado": Estado.OK if perfil != null else Estado.ILEGIVEL, "perfil": perfil, "versao": int(versao)}

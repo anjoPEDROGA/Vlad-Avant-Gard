@@ -1,13 +1,17 @@
 extends Reference
-# Transforma ataques à distância, habilidades e poções em efeitos nos alvos.
+# Transforma ataques à distância e habilidades em efeitos nos alvos.
 # Não decide quando usar: isso é do controle de cada unidade.
 
 const Habilidade := preload("res://scripts/modelos/dados_habilidade.gd")
+const Efeito := preload("res://scripts/modelos/dados_efeito.gd")
+const REGRAS := preload("res://dados/regras.tres")
 const FOLGA_DO_TIRO := 130.0 # o projétil comum vai um pouco além do alcance
+const Y_DA_AREA := 40.0
 
 var _registro: Reference
 var _projeteis: Node2D
 var _visuais: Node2D
+var _ondas := [] # repetições que ainda vão acontecer
 
 
 func _init(registro: Reference, projeteis: Node2D, visuais: Node2D) -> void:
@@ -16,23 +20,68 @@ func _init(registro: Reference, projeteis: Node2D, visuais: Node2D) -> void:
 	_visuais = visuais
 
 
+func avancar(delta: float) -> void:
+	for onda in _ondas.duplicate():
+		onda.restante -= delta
+		if onda.restante <= 0.0:
+			_ondas.erase(onda)
+			_atingir_area(onda.origem, onda.habilidade, onda.centro)
+
+
+func limpar() -> void:
+	_ondas.clear()
+
+
 # Falso quando não há projétil livre; quem chamou tenta de novo em seguida.
 func atirar(unidade: Node2D, alvo: Node2D) -> bool:
 	return _avisar(_projeteis.disparar(unidade, alvo, unidade.dados.projetil,
-		unidade.dados.alcance + unidade.meia_largura + FOLGA_DO_TIRO,
-		unidade.dano_atual(), [], unidade.efeitos.multiplicador_dano), "disparo", unidade)
+		unidade.alcance + unidade.meia_largura + FOLGA_DO_TIRO, unidade.origem(), 1.0, [], 0.0), "disparo", unidade)
 
 
 func usar(unidade: Node2D, habilidade: Resource) -> bool:
-	if habilidade.forma == Habilidade.Forma.PROJETIL:
-		return _avisar(_projeteis.disparar(unidade, null, habilidade.projetil, habilidade.alcance,
-			0.0, habilidade.efeitos, unidade.efeitos.multiplicador_dano), habilidade.som, unidade)
-	var poder: float = unidade.efeitos.multiplicador_dano
-	_visuais.area(Vector2(_centro(unidade, habilidade), unidade.position.y + 40.0), habilidade.raio, habilidade.cor)
-	for alvo in alvos(unidade, habilidade, true):
+	var origem: Reference = unidade.origem(habilidade.ultimate)
+	if habilidade.forma == Habilidade.Forma.PROJETIL and not _projeteis.disparar(unidade, null, habilidade.projetil,
+			_px(habilidade.alcance), origem, 0.0, habilidade.efeitos, _px(habilidade.raio)):
+		return false
+	_avisar(true, habilidade.som, unidade)
+	for efeito in habilidade.efeitos_proprios:
+		unidade.aplicar_efeito(efeito, origem)
+	match habilidade.forma:
+		Habilidade.Forma.EM_VOLTA, Habilidade.Forma.A_DISTANCIA:
+			_usar_area(unidade, habilidade, origem)
+		Habilidade.Forma.PROPRIO:
+			_visuais.area(Vector2(unidade.position.x, unidade.position.y + Y_DA_AREA), 60.0, habilidade.cor)
+		Habilidade.Forma.INVESTIDA, Habilidade.Forma.MAIS_FERIDO:
+			var atingidos := alvos(unidade, habilidade, true)
+			for alvo in atingidos:
+				_visuais.area(Vector2(alvo.position.x, alvo.position.y + Y_DA_AREA), 50.0, habilidade.cor)
+			_aplicar(atingidos, habilidade, origem)
+	if _cura(habilidade):
+		origem.usou_cura()
+	if habilidade.deslocamento != 0.0:
+		unidade.deslizar(unidade.direcao * _px(habilidade.deslocamento))
+	return true
+
+
+func _usar_area(unidade: Node2D, habilidade: Resource, origem: Reference) -> void:
+	var centro := Vector2(_centro(unidade, habilidade), unidade.position.y + Y_DA_AREA)
+	_atingir_area(origem, habilidade, centro)
+	for i in range(1, habilidade.ondas):
+		_ondas.append({"restante": i * habilidade.intervalo_ondas, "origem": origem, "habilidade": habilidade, "centro": centro})
+
+
+func _atingir_area(origem: Reference, habilidade: Resource, centro: Vector2) -> void:
+	var raio := _px(habilidade.raio)
+	_visuais.area(centro, raio, habilidade.cor)
+	_aplicar(_registro.combatentes_na_area(_lado_dos_alvos(origem.lado, habilidade), centro.x, raio, true), habilidade, origem)
+
+
+func _aplicar(atingidos: Array, habilidade: Resource, origem: Reference) -> void:
+	if habilidade.alvo == Habilidade.Alvo.INIMIGOS:
+		origem.atingiu_em_area(_registro.so_unidades(atingidos))
+	for alvo in atingidos:
 		for efeito in habilidade.efeitos:
-			alvo.aplicar_efeito(efeito, unidade.lado, poder)
-	return _avisar(true, habilidade.som, unidade)
+			alvo.aplicar_efeito(efeito, origem)
 
 
 func _avisar(aconteceu: bool, tipo: String, unidade: Node2D) -> bool:
@@ -41,16 +90,88 @@ func _avisar(aconteceu: bool, tipo: String, unidade: Node2D) -> bool:
 	return aconteceu
 
 
+# --- alvos ---
+
 # Quem seria atingido agora. A IA usa a mesma conta para decidir.
 func alvos(unidade: Node2D, habilidade: Resource, com_fortaleza := false) -> Array:
-	var lado: int = unidade.lado if habilidade.alvo == Habilidade.Alvo.ALIADOS else 1 - unidade.lado
-	if habilidade.forma == Habilidade.Forma.PROJETIL:
-		var meio: float = habilidade.alcance / 2.0
-		return _registro.combatentes_na_area(lado, unidade.position.x + unidade.direcao * meio, meio, com_fortaleza)
-	return _registro.combatentes_na_area(lado, _centro(unidade, habilidade), habilidade.raio, com_fortaleza)
+	var lado := _lado_dos_alvos(unidade.lado, habilidade)
+	var x: float = unidade.position.x
+	match habilidade.forma:
+		Habilidade.Forma.PROPRIO:
+			return []
+		Habilidade.Forma.MAIS_FERIDO:
+			return _mais_ferido(lado, x, _px(habilidade.alcance))
+		Habilidade.Forma.INVESTIDA:
+			return _a_frente(lado, x, unidade.direcao, _px(habilidade.alcance), com_fortaleza)
+		Habilidade.Forma.PROJETIL:
+			var no_caminho := _a_frente(lado, x, unidade.direcao, _px(habilidade.alcance), com_fortaleza)
+			if habilidade.projetil.atravessa or no_caminho.empty():
+				return no_caminho
+			var primeiro := _mais_proximo(no_caminho, x)
+			if habilidade.raio <= 0.0:
+				return [primeiro]
+			return _registro.combatentes_na_area(lado, primeiro.position.x - unidade.direcao * primeiro.meia_largura, _px(habilidade.raio), com_fortaleza)
+	if habilidade.forma == Habilidade.Forma.A_DISTANCIA and _alvo_da_mira(unidade, habilidade, com_fortaleza) == null:
+		return []
+	return _registro.combatentes_na_area(lado, _centro(unidade, habilidade), _px(habilidade.raio), com_fortaleza)
 
 
+# Verdadeiro se usar agora faria efeito em alguém.
+func tem_alvo(unidade: Node2D, habilidade: Resource) -> bool:
+	for alvo in alvos(unidade, habilidade, true):
+		if not _cura(habilidade) or alvo.vida < alvo.vida_maxima:
+			return true
+	return false
+
+
+func _px(alcances: float) -> float:
+	return alcances * REGRAS.pixels_por_alcance
+
+
+func _lado_dos_alvos(lado: int, habilidade: Resource) -> int:
+	return lado if habilidade.alvo == Habilidade.Alvo.ALIADOS else 1 - lado
+
+
+func _cura(habilidade: Resource) -> bool:
+	for efeito in habilidade.efeitos:
+		if efeito.tipo == Efeito.Tipo.CURA:
+			return true
+	return false
+
+
+# A área cai no inimigo mais próximo à frente, sem passar do alcance.
 func _centro(unidade: Node2D, habilidade: Resource) -> float:
-	if habilidade.forma == Habilidade.Forma.AREA_A_FRENTE:
-		return unidade.position.x + unidade.direcao * habilidade.alcance
-	return unidade.position.x
+	if habilidade.forma != Habilidade.Forma.A_DISTANCIA:
+		return unidade.position.x
+	var distancia := _px(habilidade.alcance)
+	var alvo := _alvo_da_mira(unidade, habilidade, true)
+	if alvo != null:
+		distancia = min(distancia, abs(alvo.position.x - unidade.position.x))
+	return unidade.position.x + unidade.direcao * distancia
+
+
+func _alvo_da_mira(unidade: Node2D, habilidade: Resource, com_fortaleza: bool) -> Node2D:
+	var a_frente := _a_frente(1 - unidade.lado, unidade.position.x, unidade.direcao, _px(habilidade.alcance), com_fortaleza)
+	return _mais_proximo(a_frente, unidade.position.x)
+
+
+func _a_frente(lado: int, x: float, direcao: float, distancia: float, com_fortaleza: bool) -> Array:
+	return _registro.combatentes_na_area(lado, x + direcao * distancia / 2.0, distancia / 2.0, com_fortaleza)
+
+
+# Unidades vêm antes da fortaleza, que só é mirada quando está sozinha.
+func _mais_proximo(lista: Array, x: float) -> Node2D:
+	var melhor: Node2D = null
+	for combatente in lista:
+		if melhor == null or (combatente != _registro.fortalezas[combatente.lado] \
+				and abs(combatente.position.x - x) < abs(melhor.position.x - x)):
+			melhor = combatente
+	return melhor
+
+
+func _mais_ferido(lado: int, x: float, distancia: float) -> Array:
+	var melhor: Node2D = null
+	for aliado in _registro.combatentes_na_area(lado, x, distancia):
+		if melhor == null or aliado.vida / aliado.vida_maxima < melhor.vida / melhor.vida_maxima:
+			melhor = aliado
+	return [melhor] if melhor != null else []
