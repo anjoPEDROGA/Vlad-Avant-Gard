@@ -1,6 +1,6 @@
 # Alterações
 
-## Fase 2 (em andamento)
+## Fase 2 (executada em 21/12/2026)
 
 ### Adicionado
 - Primeira batalha jogável: herói controlado pelo teclado, soldado e inimigo com IA própria, duas fortalezas, ouro, recrutamento, vitória, derrota e reinício.
@@ -8,7 +8,14 @@
 - HUD provisório e botão "Iniciar batalha de teste" na tela técnica.
 - Arte provisória original, gerada por `ferramentas/gerar_arte_provisoria.gd`.
 - Testes funcionais em `testes/funcionais/`: os 18 exigidos e 3 extras (multidão, partida completa e derrota por inatividade).
-- Benchmark com IA e combate em `testes/benchmark_ia/`. Só validado em execuções curtas; a medição ainda não foi feita.
+- Benchmark com IA e combate em `testes/benchmark_ia/`.
+
+### Medido
+- 32, 48 e 64 unidades com IA e combate: 59,69 FPS com vsync, igual à Fase 1, com mais uso de processador. Detalhes em `docs/desempenho.md`.
+- Ph jogou a batalha e relatou que tudo funciona bem e que está fácil.
+
+### Decidido
+- A morte do herói encerra a batalha com derrota.
 
 ### Alterado
 - O F11 passou da tela técnica para o serviço `scripts/servicos/janela.gd`, porque agora duas telas precisam dele.

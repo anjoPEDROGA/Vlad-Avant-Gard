@@ -32,7 +32,7 @@ A fonte descreve o jogo original. Isso não significa que Vlad Avant-Gard adotar
 - Ataques básicos, habilidades com recarga e poções.
 - Arquitetura para quatro ou mais habilidades por classe, mesmo que as primeiras sejam só duas.
 - Limite de unidades configurável.
-- Morte do herói como condição de derrota configurável por estágio.
+- A morte do herói encerra a batalha com derrota (decisão de 21/12/2026). A regra continua configurável por estágio e vem ligada por padrão.
 - Heróis aliados e soldados com inteligência artificial independente do jogador.
 - Ouro de batalha separado das moedas permanentes da campanha.
 - O combate não deve virar uma defesa de torre genérica.
@@ -60,11 +60,10 @@ Todos os valores são provisórios e ficam em `dados/`.
 - **Ondas:** a primeira aos 3 s e as seguintes a cada 10 s, com 2 inimigos. A cada 4 ondas, vem mais um por onda.
 - **Limite:** 64 unidades somando herói, soldados e inimigos, com no máximo 30 inimigos. Inimigo sem vaga é descartado.
 - **Alvos:** cada unidade ataca o oponente vivo mais próximo que detectar. A fortaleza só é atacada quando não há oponente detectado.
-- **Fim:** vitória ao destruir a fortaleza inimiga. Derrota se a do jogador cair ou, quando o estágio pedir, se o herói morrer.
+- **Fim:** vitória ao destruir a fortaleza inimiga. Derrota se a do jogador cair ou se o herói morrer. Se um estágio desligar a segunda regra, a batalha segue sem o herói e ele não volta.
 
 **Dificuldade medida com um jogador simulado, não com pessoas:** jogando com herói e soldados, ele venceu 5 de 6 partidas, em 182 a 223 s, variando só o tempo de reação. Perdeu uma, aos 372 s. Só recrutando, só lutando ou parado, perdeu sempre, em 60 a 123 s.
 
 ## 5. Em aberto, para Ph decidir
 
-- **Morte do herói sem derrota:** quando o estágio desliga essa condição, a batalha continua sem o herói e ele não volta. Falta decidir se ele deve renascer.
-- **Dificuldade e duração** do estágio de teste, depois de jogar.
+- **Dificuldade do estágio de teste:** Ph jogou e achou fácil, mas pediu para não priorizar isso agora.

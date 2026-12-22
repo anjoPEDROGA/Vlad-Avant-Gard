@@ -2,7 +2,7 @@
 
 Jogo 2D de ação e estratégia em rolagem lateral, com temática de fantasia, para Windows. É inspirado no Brave Heroes original, da Com2uS (2013).
 
-**Situação atual:** Fase 2 em andamento. A primeira batalha já é jogável do começo ao fim; falta medir o desempenho com IA. Veja o [ROADMAP.md](ROADMAP.md).
+**Situação atual:** Fase 2 executada. A primeira batalha é jogável do começo ao fim e o desempenho com IA foi medido. Veja o [ROADMAP.md](ROADMAP.md).
 
 ## Requisitos
 
@@ -52,7 +52,7 @@ Fica em `testes/benchmark/` e não faz parte do jogo. No PowerShell:
 C:\Vlad-Avant-Gard\testes\benchmark\executar.ps1 -Serie curta
 ```
 
-`-Serie longa` executa a sequência completa, de cerca de 17 minutos. Feche navegadores e o Godot antes. O benchmark com IA e combate fica em `testes/benchmark_ia/` e usa os mesmos parâmetros. Metodologia e resultados: [docs/desempenho.md](docs/desempenho.md).
+`-Serie longa` executa a sequência completa, de cerca de 17 minutos. Feche navegadores e o Godot antes. O benchmark com IA e combate fica em `testes/benchmark_ia/` e aceita as mesmas séries e também `-Serie media`, de menos de 5 minutos. Metodologia e resultados: [docs/desempenho.md](docs/desempenho.md).
 
 ## Documentação
 

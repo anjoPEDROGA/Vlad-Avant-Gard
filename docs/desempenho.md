@@ -1,6 +1,6 @@
 # Desempenho
 
-**Resultado:** no cenário testado, 32, 48 e 64 unidades rodaram a 59,69 FPS em média, no limite da tela. Sem vsync, 64 unidades chegaram a 211,64 FPS. O cenário é mais leve que uma batalha real.
+**Resultado:** com IA e combate (Fase 2), 32, 48 e 64 unidades rodaram a 59,69 FPS em média, no limite da tela, igual à Fase 1. O custo aparece no processador: com 64 unidades, o uso passou de 9,4% para 24,3% de um núcleo.
 
 ## Metas
 
@@ -18,7 +18,7 @@
 - **Memória física** é a RAM em uso (WorkingSet64). **Memória reservada** é o que o processo pediu ao Windows (PrivateMemorySize64) e não equivale à RAM em uso.
 - A CPU é dada em porcentagem de um núcleo lógico.
 
-## Teste curto, 21/12/2026
+## Fase 1: teste curto, 21/12/2026
 
 20 s medidos por configuração, em janela, vsync ligado, na tomada, plano "Alto desempenho". Condições não controladas: o editor do Godot, o Steam e o Claude estavam abertos. Serve para validar o benchmark, não para decidir o limite.
 
@@ -30,7 +30,7 @@
 
 Nenhum quadro passou de 33,3 ms. Foram 5 draw calls nas três configurações. A área real foi 1366x749, porque a barra de título ocupa parte da tela.
 
-## Testes principais, 21/12/2026, das 22h22 às 22h38
+## Fase 1: testes principais, 21/12/2026, das 22h22 às 22h38
 
 **Condições:** computador de referência, na tomada, plano "Alto desempenho", navegadores e editor do Godot fechados. O Steam e o Claude ficaram abertos. Havia de 2.701 a 2.832 MB livres antes de cada teste. Um processo por vez, com 15 s de aquecimento descartados e 30 s de pausa entre os testes.
 
@@ -62,19 +62,76 @@ A duração foi reduzida de 5 para 2,5 minutos por configuração a pedido de Ph
 
 Foram 5 draw calls em todas as execuções, e todas terminaram com código 0. Os dados brutos estão em `testes/benchmark/resultados/20261221-2222-longa/`. A pasta `20261221-2219-longa-interrompida` é de uma série cancelada para reduzir a duração e não tem medições.
 
-## Leitura dos resultados
+## Fase 1: leitura dos resultados
 
 - Com vsync, o FPS ficou preso em 59,69 nas três quantidades. Isso indica o limite da tela, não da placa. A meta de 60 FPS foi atingida na prática, embora o número medido fique 0,31 abaixo.
 - Sem vsync, o quadro médio foi de 4,39 ms com 32 unidades e 4,72 ms com 64. Dobrar as unidades acrescentou cerca de 0,34 ms. A 60 FPS há 16,67 ms por quadro.
 
-## Recomendação
+## Fase 1: recomendação
 
 Começar com **64 unidades simultâneas, somando os dois lados**, como valor de configuração, e não como limite permanente. Não foram testadas quantidades acima de 64. O valor deve ser medido de novo quando houver IA, efeitos e arte mais próxima da final.
 
-## Limitações
+## Fase 1: limitações
 
 - Com vsync ligado, o teto é a taxa da tela: 60 FPS. A folga só aparece nos testes sem vsync.
 - O executável do editor é uma versão de depuração, em geral mais lenta que a exportada.
 - Não há IA, física, efeitos nem áudio. Uma batalha real será mais pesada.
 - Uma só rodada de 2,5 minutos por configuração não permite concluir como o aquecimento do computador afeta o desempenho em sessões longas. Temperatura não foi medida.
 - Piscadas e falhas visuais: Ph não notou nenhuma durante os testes (relato de 21/12/2026). É uma observação a olho, não uma medição. Uma captura com 64 unidades também foi conferida e estava correta.
+
+## Fase 2: benchmark com IA e combate, 21/12/2026, das 23h21 às 23h26
+
+**Cenário:** a batalha real, com IA, ataques, dano, mortes, HUD e herói lutando sozinho. O total de unidades fica constante: quem morre é reposto no quadro seguinte. Código em `testes/benchmark_ia/`.
+
+**Condições:** computador de referência, na tomada, plano "Alto desempenho", tela cheia em 1366x768, um processo por vez. Havia de 2.736 a 2.840 MB livres antes de cada teste. O Steam, o Claude e processos do Microsoft Edge em segundo plano, sem janela, ficaram abertos.
+
+**Diferenças de método em relação à Fase 1:**
+- Duração menor, a pedido de Ph: 40 s com vsync e 25 s sem, contra 150 s e 60 s. Aquecimento de 8 s, contra 15 s, e pausa de 5 s, contra 30 s. A série inteira levou 280 s.
+- Soldados e inimigos com 40 de vida, só no benchmark, para haver mais mortes e reposições em pouco tempo. Os dados do jogo não mudaram.
+- Arte, fundo e tamanho das figuras são outros. Por isso o custo de desenho das duas fases não é o mesmo.
+- Não foi repetido o teste em janela.
+
+### Fase 1 x Fase 2
+
+| Unidades | Vsync | Fase | FPS médio | Menor | Maior | p99 (ms) | Pior (ms) | Física máx. (MB) | Reservada máx. (MB) | CPU de um núcleo |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 32 | Sim | 1 | 59,69 | 59,51 | 59,83 | 17,50 | 17,74 | 209,8 | 498,5 | 10,6% |
+| 32 | Sim | 2 | 59,69 | 59,67 | 59,70 | 16,90 | 17,14 | 227,2 | 516,4 | 19,5% |
+| 48 | Sim | 1 | 59,69 | 59,68 | 59,69 | 16,91 | 17,21 | 206,6 | 498,6 | 8,2% |
+| 48 | Sim | 2 | 59,69 | 59,68 | 59,69 | 16,91 | 17,18 | 225,6 | 516,3 | 21,8% |
+| 64 | Sim | 1 | 59,69 | 59,68 | 59,70 | 16,90 | 17,13 | 207,1 | 499,3 | 9,4% |
+| 64 | Sim | 2 | 59,69 | 59,68 | 59,69 | 16,90 | 17,25 | 225,6 | 516,3 | 24,3% |
+| 32 | Não | 1 | 227,97 | 225,86 | 228,81 | 4,94 | 14,88 | 211,5 | 503,1 | 32,1% |
+| 32 | Não | 2 | 238,27 | 236,75 | 239,51 | 5,12 | 13,18 | 230,9 | 521,7 | 84,4% |
+| 48 | Não | 1 | 220,01 | 217,19 | 221,56 | 5,19 | 14,62 | 211,6 | 503,0 | 34,3% |
+| 48 | Não | 2 | 228,96 | 227,77 | 229,79 | 5,75 | 13,24 | 231,0 | 521,6 | 88,7% |
+| 64 | Não | 1 | 211,64 | 210,35 | 212,94 | 5,37 | 15,52 | 207,8 | 499,1 | 35,9% |
+| 64 | Não | 2 | 221,73 | 219,79 | 223,30 | 6,64 | 13,21 | 231,1 | 521,7 | 94,1% |
+
+### Combate e custo da simulação na Fase 2
+
+| Unidades | Vsync | Menor total em cena | Mortes repostas | Mortes por segundo | Simulação média / pior (ms) |
+|---|---|---|---|---|---|
+| 32 | Sim | 32 | 96 | 2,4 | 0,879 / 2,56 |
+| 48 | Sim | 48 | 96 | 2,4 | 1,362 / 3,98 |
+| 64 | Sim | 64 | 102 | 2,5 | 1,830 / 4,66 |
+| 32 | Não | 32 | 62 | 2,5 | 1,053 / 2,76 |
+| 48 | Não | 48 | 61 | 2,4 | 1,425 / 3,46 |
+| 64 | Não | 64 | 62 | 2,5 | 1,780 / 5,36 |
+
+Nenhum quadro passou de 33,3 ms, não houve travamentos nem erros, e foram 22 draw calls em todas as execuções, contra 5 na Fase 1. Dados brutos em `testes/benchmark_ia/resultados/20261221-2321-media/`.
+
+### Leitura
+
+- **Não houve queda de FPS.** Com vsync, o resultado foi igual nas três quantidades. A 60 FPS há 16,67 ms por quadro; a simulação com 64 unidades usou 1,83 ms em média e 4,66 ms no pior caso.
+- **O FPS sem vsync um pouco maior que o da Fase 1 não significa que a IA seja gratuita.** O desenho mudou entre as fases. A causa exata da diferença não foi isolada.
+- **O processador trabalha mais.** Com vsync, o uso mais que dobrou com 48 e 64 unidades. A simulação explica cerca de 11 pontos percentuais com 64 unidades; o restante não foi isolado. Sem vsync, chegou a 94% de um núcleo, então o processador fica perto de ser o próximo limite.
+- **O p99 sem vsync piorou** de 5,37 para 6,64 ms com 64 unidades, ainda longe de 16,67 ms.
+- **O custo da simulação cresce com as unidades:** dobrar de 32 para 64 levou de 0,88 para 1,83 ms.
+- **Memória:** cerca de 18 a 23 MB a mais, física e reservada.
+- O limite de 64 unidades continua adequado. Habilidades, efeitos e áudio ainda vão somar custo.
+
+### Limitações
+
+- Uma rodada curta por configuração não mostra o efeito de aquecimento em sessões longas.
+- Quem luta é a linha de frente: em média, só cerca de 5 unidades estavam no meio de um golpe em cada instante amostrado. As demais andavam ou esperavam na fila, com a IA ativa.
