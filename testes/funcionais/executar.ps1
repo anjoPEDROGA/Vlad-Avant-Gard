@@ -9,13 +9,13 @@ $hora = Get-Date -Format 'yyyyMMdd-HHmmss'
 $dados = "$env:TEMP\vlad-testes-$hora"
 $suites = @(
     @('testes_jornada', '1'), @('testes_jornada', '2'), @('testes_jornada', '3'), @('testes_jornada', '4'),
-    @('testes_batalha', ''), @('testes_fase3', ''), @('testes_partidas', ''), @('testes_campanha', '')
+    @('testes_batalha', ''), @('testes_fase3', ''), @('testes_partidas', ''), @('testes_campanha', ''), @('testes_audio', '')
 )
 $execucoes = foreach ($s in $suites) {
     while (@($ativos | Where-Object { -not $_.HasExited }).Count -ge $Simultaneos) { Start-Sleep -Milliseconds 300 }
     $nome = $s[0] + $s[1]
     $base = "$pasta\$hora-$nome"
-    $argumentos = "--no-window --path `"$projeto`" --script res://testes/funcionais/$($s[0]).gd --pasta-dados=`"$dados\$nome`""
+    $argumentos = "--no-window --audio-driver Dummy --path `"$projeto`" --script res://testes/funcionais/$($s[0]).gd --pasta-dados=`"$dados\$nome`""
     if ($s[1]) { $argumentos += " --classe=$($s[1])" }
     $p = Start-Process $Godot -ArgumentList $argumentos -RedirectStandardOutput "$base.log" -RedirectStandardError "$base.err.log" -PassThru
     $null = $p.Handle
@@ -25,7 +25,7 @@ $execucoes = foreach ($s in $suites) {
 # Sozinha e por ultimo: abre uma janela de verdade por alguns segundos.
 foreach ($e in $execucoes) { $null = $e.Processo.WaitForExit(600000) }
 $base = "$pasta\$hora-testes_janela"
-$p = Start-Process $Godot -ArgumentList "--path `"$projeto`" --script res://testes/funcionais/testes_janela.gd --pasta-dados=`"$dados\janela`"" -RedirectStandardOutput "$base.log" -RedirectStandardError "$base.err.log" -PassThru
+$p = Start-Process $Godot -ArgumentList "--audio-driver Dummy --path `"$projeto`" --script res://testes/funcionais/testes_janela.gd --pasta-dados=`"$dados\janela`"" -RedirectStandardOutput "$base.log" -RedirectStandardError "$base.err.log" -PassThru
 $null = $p.Handle
 $execucoes = @($execucoes) + [pscustomobject]@{ Suite = 'testes_janela'; Processo = $p; Base = $base }
 $reprovados = 0

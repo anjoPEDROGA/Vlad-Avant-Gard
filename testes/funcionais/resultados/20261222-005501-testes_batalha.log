@@ -1,0 +1,26 @@
+
+Godot Engine v3.6.3.stable.official.a3378686f - https://godotengine.org
+OpenGL ES 2.0 Renderer: Intel(R) HD Graphics 3000
+ 
+TESTE 01 APROVADO | Movimentação do herói | 1 s = 210.0 px; limites 150 a 2250
+TESTE 02 APROVADO | Ataque básico do herói | 1 golpe: 100 para 66; 10 golpes em 6 s com intervalo de 0.6 s
+TESTE 03 APROVADO | Dano recebido pelo herói | perdeu 36 em 3 s; HUD mostra 1164 / 1200
+TESTE 04 APROVADO | IA do soldado aliado | avançou 150 px em 2 s; parou em 866 para lutar; depois seguiu até 1544
+TESTE 05 APROVADO | IA do inimigo | avançou 120 px em 2 s; tirou 36 do soldado; tirou 48 do herói
+TESTE 06 APROVADO | Combate entre unidades | após 2,5 s: soldado 74, inimigo 58; dano do mesmo lado recusado
+TESTE 07 APROVADO | Morte e remoção de unidades | registro 1, 2, 1; nó liberado após a animação
+TESTE 08 APROVADO | Dano às fortalezas | inimiga 11916 / 12000; jogador 1428 / 1500
+TESTE 09 APROVADO | Ouro inicial | 150; HUD mostra 'Ouro: 150'
+TESTE 10 APROVADO | Recompensa por abate | 150 para 170, uma só vez
+TESTE 11 APROVADO | Recrutamento | botão e tecla 1: 2 soldados, ouro 150 para 50; 'Unidades: 3 / 64'
+TESTE 12 APROVADO | Bloqueio sem ouro | bloqueado com 49, liberado com 50
+TESTE 13 APROVADO | Bloqueio no limite de unidades | com limite 5: Unidades: 5 / 5; limite real: 30 inimigos no máximo, total 64
+TESTE 14 APROVADO | Vitória | 'VITÓRIA', fortaleza_inimiga_destruida; 4 unidades congeladas; recrutamento bloqueado
+TESTE 15 APROVADO | Derrota | 'DERROTA', fortaleza_jogador_destruida; 4 unidades congeladas; recrutamento bloqueado
+TESTE 16 APROVADO | Morte do herói com condição habilitada | 'DERROTA', heroi_morto; 2 unidades congeladas; recrutamento bloqueado
+TESTE 17 APROVADO | Morte do herói com condição desabilitada | batalha seguiu sem o herói: inimigo avançou, recrutamento e vitória possíveis
+TESTE 18 APROVADO | Reinício da batalha | 5 reinícios (botão e tecla R): 127 nós antes e depois; ouro sempre 200
+TESTE A APROVADO | Multidão: ninguém preso nem sobreposto | 30 x 30 terminou em 10 x 0, fortaleza destruída aos 96 s; ninguém preso (máx. 0.3 s); maior espera atrás de quem luta 35.5 s; 0 sobreposições em 82 amostras
+TESTE B APROVADO | Partida completa vencida pelo jogador simulado | venceu em 125 s; 41 abates; 10 soldados e 3 heróis recrutados; 25 habilidades; 0 poções; herói com 904 de vida; fortaleza com 1500
+TESTE C APROVADO | Derrota por inatividade | derrota em 61 s: heroi_morto
+TOTAL: 21 aprovados, 0 reprovados

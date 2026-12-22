@@ -60,6 +60,9 @@ func _executar() -> void:
 		var andamento = call(teste[2])
 		if andamento is GDScriptFunctionState:
 			yield(andamento, "completed")
+		# Um erro de script interrompe o teste em silêncio, antes da anotação final.
+		if _valores.empty():
+			_falhas.append("o teste parou antes do fim")
 		_soltar_tudo()
 		yield(_fechar(), "completed")
 		var ok = _falhas.empty()
@@ -493,10 +496,20 @@ func _reinicio() -> void:
 		_conferir(batalha.economia.ouro == 200 and _texto("Base/Ouro") == "Ouro: 200", "ouro: %d" % batalha.economia.ouro)
 		_conferir(batalha.registro.total() == 1 and batalha.resultado == null and not _hud("Fim").visible, "estado antigo")
 		_conferir(batalha.heroi.vida == batalha.heroi.vida_maxima, "vida do herói")
-		_conferir(batalha.get_signal_connection_list("encerrada").size() == 1 and batalha.economia.get_signal_connection_list("ouro_alterado").size() == 1, "sinais duplicados")
+		# O HUD e o serviço de áudio, uma vez cada.
+		var ouvintes := _ouvintes(batalha, "encerrada")
+		_conferir(ouvintes.size() == 2 and tela.get_node("Hud") in ouvintes and root.get_node("Audio") in ouvintes, "ouvintes do fim da batalha: %s" % [ouvintes])
+		_conferir(_ouvintes(batalha.economia, "ouro_alterado").size() == 1, "sinais duplicados")
 	_conferir(_contar(tela) == nos_iniciais, "nós: %d para %d" % [nos_iniciais, _contar(tela)])
 	_conferir(Performance.get_monitor(Performance.OBJECT_NODE_COUNT) == globais, "nós globais: %d para %d" % [globais, Performance.get_monitor(Performance.OBJECT_NODE_COUNT)])
 	_anotar("5 reinícios (botão e tecla R): %d nós antes e depois; ouro sempre 200" % nos_iniciais)
+
+
+func _ouvintes(objeto: Object, sinal: String) -> Array:
+	var lista := []
+	for conexao in objeto.get_signal_connection_list(sinal):
+		lista.append(conexao.target)
+	return lista
 
 
 func _contar(no: Node) -> int:
