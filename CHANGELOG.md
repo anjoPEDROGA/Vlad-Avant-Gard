@@ -1,6 +1,9 @@
 # Alterações
 
-## Fase 5 (pronta em 22/12/2026, à espera da avaliação de Ph)
+## Fase 5 (concluída em 22/12/2026)
+
+### Avaliação
+- Ph abriu o `.exe`, confirmou que o progresso foi mantido e relatou que por enquanto está tudo tranquilo.
 
 ### Adicionado
 - **Jogo em um único `.exe`**, de 64 bits, que não precisa do Godot nem do projeto. `ferramentas/exportar.ps1` gera de novo.
