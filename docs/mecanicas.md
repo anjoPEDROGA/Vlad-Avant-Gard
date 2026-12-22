@@ -157,7 +157,7 @@ Ph pediu a campanha completa, com menu, salvamento, lore, mapa com cinco estági
 
 ## 7. Em aberto, para Ph decidir
 
-- **Valores e regras da Fase 4:** toda a seção 6.
+- **Valores e regras da Fase 4:** em 22/12/2026, Ph decidiu manter a seção 6 como está por enquanto. Regras, atributos e dados serão revistos depois; até lá, continuam provisórios.
 
 - **Valores da Fase 3:** as classes agradaram em termos gerais, mas os valores ainda não foram aprovados um a um.
 

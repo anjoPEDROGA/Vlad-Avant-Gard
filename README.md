@@ -2,7 +2,7 @@
 
 Jogo 2D de ação e estratégia em rolagem lateral, com temática de fantasia, para Windows. É inspirado no Brave Heroes original, da Com2uS (2013).
 
-**Situação atual:** Fase 4 pronta para Ph avaliar. O jogo tem menu, três espaços de salvamento, campanha com cinco estágios, melhorias do herói, loja e batalha com quatro classes. Arte, nomes e valores são provisórios e ainda não há áudio. Veja o [ROADMAP.md](ROADMAP.md).
+**Situação atual:** Fase 4 concluída. O jogo tem menu, três espaços de salvamento, campanha com cinco estágios, melhorias do herói, loja e batalha com quatro classes. Arte, nomes e valores são provisórios e ainda não há áudio. Veja o [ROADMAP.md](ROADMAP.md).
 
 ## Requisitos
 

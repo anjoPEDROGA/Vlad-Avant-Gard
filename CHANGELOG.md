@@ -1,6 +1,9 @@
 # Alterações
 
-## Fase 4 (implementada em 22/12/2026, aguardando avaliação de Ph)
+## Fase 4 (concluída em 22/12/2026)
+
+### Avaliação
+- Ph considerou o resultado ótimo por enquanto e manteve as regras e os valores atuais. O ajuste de regras, atributos e dados fica para depois.
 
 ### Adicionado
 - Menu principal, configurações de tela cheia e vsync, e três espaços de salvamento.
