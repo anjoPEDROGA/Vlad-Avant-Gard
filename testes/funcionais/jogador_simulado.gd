@@ -5,12 +5,15 @@ extends Reference
 var reacao := 0.25
 var recua := true # ferido, fica atrás da tropa
 var vida_para_pocao := 0.4
+var afasta_do_chefe := true # quem atira não luta colado nele
+var esquiva := true # sai da frente quando o chefe anuncia a investida
 var completo := true # usa também habilidades, poções e heróis aliados
 var recrutados := 0
 var herois := 0
 var habilidades := 0
 var pocoes := 0
 var _espera := 0.0
+const COMPRAS := [0, 0, 2, 0, 1, 0, 3] # as quatro tropas, a leve mais vezes
 
 
 func jogar(batalha: Node2D, delta: float) -> void:
@@ -26,6 +29,8 @@ func jogar(batalha: Node2D, delta: float) -> void:
 		if aliado != heroi:
 			frente = max(frente, aliado.position.x)
 	# Ferido e com tropa em campo, fica atrás dela. Sem tropa, luta.
+	if (esquiva and _fugir_da_investida(batalha)) or (afasta_do_chefe and _manter_distancia(batalha)):
+		return
 	var ferido: bool = recua and heroi.vida < heroi.vida_maxima * 0.5 and batalha.registro.unidades[0].size() > 2
 	var destino := frente - 260.0 if ferido else frente + 10.0
 	var alvo: Node2D = batalha.registro.oponente_mais_proximo(heroi, max(260.0, heroi.alcance))
@@ -34,7 +39,11 @@ func jogar(batalha: Node2D, delta: float) -> void:
 	var fortaleza: Node2D = batalha.registro.fortalezas[1]
 	if alvo != null and not ferido and alvo.position.x < frente + 120.0:
 		destino = alvo.position.x - max(60.0, heroi.alcance * 0.8)
-	var perto: bool = (alvo != null and heroi.distancia_ate(alvo) <= heroi.alcance) or heroi.alcanca(fortaleza)
+	# Protegida, ela não perde vida: vai atrás do chefe, onde ele estiver.
+	if fortaleza.protegida and is_instance_valid(batalha.chefe) and alvo == null:
+		var lado := 1.0 if heroi.position.x > batalha.chefe.position.x else -1.0
+		destino = batalha.chefe.position.x + lado * max(60.0, heroi.alcance * 0.8)
+	var perto: bool = (alvo != null and heroi.distancia_ate(alvo) <= heroi.alcance) or (heroi.alcanca(fortaleza) and not fortaleza.protegida)
 	var diferenca: float = destino - heroi.position.x
 	# Vira para o alvo antes de bater: o golpe só acerta quem está à frente.
 	if alvo != null and heroi.distancia_ate(alvo) <= heroi.alcance \
@@ -48,7 +57,36 @@ func jogar(batalha: Node2D, delta: float) -> void:
 	_pressionar("heroi_esquerda", diferenca < -25.0 and (ferido or not perto))
 
 
-# Mantém alguns soldados, chama os heróis aliados quando pode e gasta a sobra.
+# Recua, ou passa para trás dele quando já está mais perto disso.
+func _fugir_da_investida(batalha: Node2D) -> bool:
+	var chefe = batalha.chefe
+	if not is_instance_valid(chefe) or not chefe.vivo or chefe.controle.fase == chefe.controle.Fase.NORMAL:
+		return false
+	var heroi: Node2D = batalha.heroi
+	var a_frente: float = (heroi.position.x - chefe.position.x) * chefe.controle.sentido
+	if a_frente < 0.0 or a_frente > 420.0:
+		return false
+	var para_tras: bool = a_frente < 60.0
+	_pressionar("heroi_atacar", false)
+	_pressionar("heroi_direita", (chefe.controle.sentido > 0.0) != para_tras)
+	_pressionar("heroi_esquerda", (chefe.controle.sentido < 0.0) != para_tras)
+	return true
+
+
+# Só enquanto o chefe estiver perto demais; depois volta a atirar.
+func _manter_distancia(batalha: Node2D) -> bool:
+	var chefe = batalha.chefe
+	var heroi: Node2D = batalha.heroi
+	if heroi.alcance <= 60.0 or not is_instance_valid(chefe) or not chefe.vivo or heroi.distancia_ate(chefe) > heroi.alcance * 0.5 \
+			or heroi.position.x < heroi.limite_esquerdo + 60.0:
+		return false
+	_pressionar("heroi_atacar", false)
+	_pressionar("heroi_direita", heroi.position.x > chefe.position.x)
+	_pressionar("heroi_esquerda", heroi.position.x <= chefe.position.x)
+	return true
+
+
+# Mantém alguma tropa, chama os heróis aliados quando pode e gasta a sobra.
 func _recrutar(batalha: Node2D) -> void:
 	var tropa: int = batalha.registro.unidades[0].size()
 	if tropa >= 4 and completo:
@@ -61,7 +99,7 @@ func _recrutar(batalha: Node2D) -> void:
 				falta_heroi = true
 		if falta_heroi and tropa >= 6:
 			return # guarda ouro
-	var indice := 1 if completo and recrutados % 3 == 2 else 0
+	var indice: int = COMPRAS[recrutados % COMPRAS.size()] if completo else 0
 	if batalha.recrutar(indice) == 0:
 		recrutados += 1
 

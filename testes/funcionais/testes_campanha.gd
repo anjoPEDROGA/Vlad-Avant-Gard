@@ -147,7 +147,16 @@ func _abrir_batalha() -> void:
 
 
 func _vencer() -> void:
+	_derrubar_chefe()
 	batalha.registro.fortalezas[INIMIGO].receber_dano(1e9, JOGADOR)
+
+
+# Só com chefe no estágio: meia fortaleza, ele entra e cai.
+func _derrubar_chefe() -> void:
+	if batalha.estagio.chefe != null:
+		batalha.registro.fortalezas[INIMIGO].receber_dano(1e9, JOGADOR)
+		batalha.avancar(DT)
+		batalha.chefe.receber_dano(1e9, JOGADOR)
 
 
 func _auxiliar(acao: String, esperar := true) -> Dictionary:
@@ -674,10 +683,10 @@ func _teclado() -> void:
 	yield(_quadros(4), "completed")
 	_conferir(current_scene.name == "TelaCampanha" and campanha.espaco == 2 and campanha.perfil.protagonista == "mago_de_fogo", "teclado não criou o jogo no espaço 2")
 	campanha.perfil.moedas = 450
-	yield(_teclar(KEY_3), "completed") # Loja
+	yield(_teclar(KEY_4), "completed") # Loja
 	yield(_teclar(KEY_ENTER), "completed")
 	_conferir(campanha.perfil.moedas == 50, "Enter não comprou o aprimoramento")
-	yield(_teclar(KEY_4), "completed") # Pronto
+	yield(_teclar(KEY_5), "completed") # Pronto
 	yield(_teclar(KEY_ENTER), "completed")
 	yield(_quadros(4), "completed")
 	_conferir(current_scene.name == "Carregamento", "Enter não iniciou")

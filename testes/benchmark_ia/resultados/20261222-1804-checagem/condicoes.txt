@@ -1,0 +1,6 @@
+﻿programa: exe release EB01AFD885D9E77196AE7551057A9088D19AA80E360A244E646A10E723680E4E
+plano: GUID do Esquema de Energia: 4c3e6013-6eb8-48ff-8aff-da26197eb577  (Alto desempenho)
+bateria:  (2 = na tomada)
+janelas: claude, explorer, TextInputHost
+em segundo plano: claude x7
+livre: 3477 MB

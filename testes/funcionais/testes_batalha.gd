@@ -338,7 +338,7 @@ func _recompensa() -> void:
 func _recrutamento() -> void:
 	_abrir(_sem_ondas())
 	var custo: int = ESTAGIO.recrutaveis[0].custo
-	var botao: Button = _hud("Tropas/Soldado1")
+	var botao: Button = _hud("Tropas/Tropa1")
 	_conferir(botao.focus_mode == Control.FOCUS_NONE, "o botão captura a barra de espaço")
 	_conferir(str(custo) in botao.text, "custo ausente do botão")
 	botao.emit_signal("pressed")
@@ -356,9 +356,9 @@ func _sem_ouro() -> void:
 	_abrir({"inimigos": [], "ouro_inicial": custo - 1})
 	_conferir(batalha.recrutar(0) == Resposta.SEM_OURO, "resposta errada")
 	_conferir(batalha.registro.total() == 1 and batalha.economia.ouro == custo - 1, "recrutou ou cobrou sem saldo")
-	_conferir(_hud("Tropas/Soldado1").disabled, "botão habilitado sem saldo")
+	_conferir(_hud("Tropas/Tropa1").disabled, "botão habilitado sem saldo")
 	batalha.economia.ganhar(1, "teste")
-	_conferir(not _hud("Tropas/Soldado1").disabled and batalha.recrutar(0) == Resposta.OK, "não liberou com o saldo exato")
+	_conferir(not _hud("Tropas/Tropa1").disabled and batalha.recrutar(0) == Resposta.OK, "não liberou com o saldo exato")
 	_anotar("bloqueado com %d, liberado com %d" % [custo - 1, custo])
 
 
@@ -368,7 +368,7 @@ func _no_limite() -> void:
 		_conferir(batalha.recrutar(0) == Resposta.OK, "recusou antes do limite")
 	var ouro: int = batalha.economia.ouro
 	_conferir(batalha.recrutar(0) == Resposta.LIMITE and batalha.economia.ouro == ouro, "passou do limite ou cobrou")
-	_conferir(_hud("Tropas/Soldado1").disabled, "botão habilitado no limite")
+	_conferir(_hud("Tropas/Tropa1").disabled, "botão habilitado no limite")
 	_anotar("com limite 5: %s" % _texto("Topo/Unidades"))
 	batalha.registro.unidades[JOGADOR].back().receber_dano(9999.0, INIMIGO)
 	_conferir(batalha.recrutar(0) == Resposta.OK, "não liberou a vaga após uma morte")
@@ -529,7 +529,7 @@ func _multidao(mista := false) -> void:
 		for i in 3:
 			batalha.recrutar_heroi(i)
 	for i in 27 if mista else 30:
-		batalha.recrutar(i % 2 if mista else 0)
+		batalha.recrutar(i % 4 if mista else 0)
 	for i in 30:
 		batalha._criar_com_ia(ESTAGIO.inimigos[i % ESTAGIO.inimigos.size() if mista else 0], INIMIGO)
 	var espera = {} # segundos seguidos parada, sem alvo no alcance
@@ -568,14 +568,26 @@ func _multidao(mista := false) -> void:
 		if passo % 300 == 0:
 			yield(self, "idle_frame")
 	var vivos: Array = batalha.registro.unidades
-	_conferir(vivos[0].empty() or vivos[1].empty(), "60 unidades não resolveram a luta: %d x %d" % [vivos[0].size(), vivos[1].size()])
+	# Um curandeiro sozinho recua até a própria fortaleza, que cai antes dele.
+	_conferir(_que_lutam(vivos[0]) == 0 or _que_lutam(vivos[1]) == 0, "60 unidades não resolveram a luta: %d x %d" % [vivos[0].size(), vivos[1].size()])
 	_conferir(batalha.resultado != null, "a batalha não terminou em 180 s")
 	_conferir(maior_presa < 2.0, "uma unidade ficou presa por %.1f s" % maior_presa)
 	_conferir(pares <= amostras, "sobreposições frequentes: %d em %d amostras" % [pares, amostras])
 	_anotar("30 x 30 terminou em %d x %d, fortaleza destruída aos %.0f s; ninguém preso (máx. %.1f s); maior espera atrás de quem luta %.1f s; %d sobreposições em %d amostras" % [vivos[0].size(), vivos[1].size(), tempo, maior_presa, maior_espera, pares, amostras])
 
 
+func _que_lutam(lado: Array) -> int:
+	var quantos := 0
+	for u in lado:
+		if not u.dados.curandeiro:
+			quantos += 1
+	return quantos
+
+
 func _luta(u: Node2D) -> bool:
+	# Curandeiro no lugar dele, sem ninguém para curar, não está à espera.
+	if u.dados.curandeiro and abs(u.controle._posto - u.position.x) <= 24.0:
+		return true
 	return u.controle.alvo != null and is_instance_valid(u.controle.alvo) and u.alcanca(u.controle.alvo)
 
 

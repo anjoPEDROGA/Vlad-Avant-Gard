@@ -161,7 +161,7 @@ func _multidao_sonora() -> void:
 	for i in 3:
 		batalha.recrutar_heroi(i)
 	for i in 28:
-		batalha.recrutar(i % 2)
+		batalha.recrutar(i % 4)
 	for i in 32:
 		batalha._criar_com_ia(ESTAGIO.inimigos[i % ESTAGIO.inimigos.size()], INIMIGO)
 	_conferir(batalha.registro.total() == 64, "unidades: %d" % batalha.registro.total())

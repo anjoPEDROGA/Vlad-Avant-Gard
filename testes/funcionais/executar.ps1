@@ -9,7 +9,7 @@ $hora = Get-Date -Format 'yyyyMMdd-HHmmss'
 $dados = "$env:TEMP\vlad-testes-$hora"
 $suites = @(
     @('testes_jornada', '1'), @('testes_jornada', '2'), @('testes_jornada', '3'), @('testes_jornada', '4'),
-    @('testes_batalha', ''), @('testes_fase3', ''), @('testes_fase6', ''), @('testes_fase7', ''), @('testes_partidas', ''), @('testes_campanha', ''), @('testes_audio', '')
+    @('testes_batalha', ''), @('testes_fase3', ''), @('testes_fase6', ''), @('testes_fase7', ''), @('testes_fase8', ''), @('testes_partidas', ''), @('testes_campanha', ''), @('testes_audio', '')
 )
 $execucoes = foreach ($s in $suites) {
     while (@($ativos | Where-Object { -not $_.HasExited }).Count -ge $Simultaneos) { Start-Sleep -Milliseconds 300 }

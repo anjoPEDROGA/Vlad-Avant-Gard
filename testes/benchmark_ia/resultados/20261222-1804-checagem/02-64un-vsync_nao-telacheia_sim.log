@@ -1,0 +1,44 @@
+
+Godot Engine v3.6.3.stable.official.a3378686f - https://godotengine.org
+OpenGL ES 2.0 Renderer: Intel(R) HD Graphics 3000
+ 
+PIOR total=11.62 avancar=6.82 repor=4.67 criados=25 habilidades=0
+PIOR total=11.52 avancar=6.04 repor=5.34 criados=27 habilidades=0
+PIOR total=11.46 avancar=6.56 repor=4.77 criados=26 habilidades=0
+PIOR total=11.26 avancar=6.37 repor=4.76 criados=26 habilidades=0
+PIOR total=11.21 avancar=6.03 repor=5.04 criados=26 habilidades=0
+PIOR total=11.17 avancar=6.37 repor=4.67 criados=25 habilidades=0
+PIOR total=11.05 avancar=6.00 repor=4.92 criados=26 habilidades=0
+PIOR total=9.66 avancar=5.24 repor=4.29 criados=21 habilidades=0
+PIOR total=7.90 avancar=7.77 repor=0.01 criados=0 habilidades=0
+PIOR total=7.68 avancar=4.98 repor=2.57 criados=10 habilidades=0
+PIOR total=7.09 avancar=6.88 repor=0.01 criados=0 habilidades=0
+PIOR total=7.08 avancar=4.93 repor=0.01 criados=0 habilidades=0
+BENCH menor_total=64
+BENCH mortes_repostas=385
+BENCH atacando_media=14.2
+BENCH completo=sim
+BENCH som=sim
+BENCH vozes_max=11
+BENCH habilidades_do_heroi=4
+BENCH projeteis_max=15
+BENCH simulacao_media_ms=3.017
+BENCH simulacao_pior_ms=11.62
+BENCH unidades=64
+BENCH vsync=nao
+BENCH modo=tela cheia
+BENCH resolucao_real=1366x768
+BENCH renderizador=GLES2
+BENCH placa=Intel(R) HD Graphics 3000
+BENCH segundos_medidos=25.00
+BENCH quadros=3081
+BENCH fps_medio=123.23
+BENCH fps_menor_1s=101.71
+BENCH fps_maior_1s=128.37
+BENCH quadro_p95_ms=9.62
+BENCH quadro_p99_ms=11.15
+BENCH quadro_pior_ms=16.97
+BENCH quadros_acima_33ms=0
+BENCH draw_calls_medio=53.3
+BENCH draw_calls_max=59
+BENCH build_depuracao=nao

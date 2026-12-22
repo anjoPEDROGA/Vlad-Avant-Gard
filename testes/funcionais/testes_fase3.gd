@@ -7,7 +7,7 @@ const MAGO := preload("res://dados/classes/mago.tres")
 const ARQUEIRO := preload("res://dados/classes/arqueiro.tres")
 const CLERIGO := preload("res://dados/classes/clerigo.tres")
 const CLASSES := [GUERREIRO, MAGO, ARQUEIRO, CLERIGO]
-const RESISTENTE := preload("res://dados/unidades/inimigo_resistente.tres")
+const RESISTENTE := preload("res://dados/unidades/inimigo_pesada.tres")
 const Pocao := preload("res://scripts/batalha/pocoes.gd").Resposta
 const Batalha := preload("res://scripts/batalha/batalha.gd")
 const Habilidade := Batalha.RespostaHabilidade
@@ -33,7 +33,7 @@ func _testes() -> Array:
 		["33", "Morte do aliado e morte do jogador", "_mortes"],
 		["34", "Escolha e troca de classe", "_escolha"],
 		["35", "Cinco reinícios com tudo em uso", "_reinicios"],
-		["36", "Atirador, infantaria pesada e compras do inimigo", "_unidades_novas"],
+		["36", "Projéteis, infantaria pesada e compras do inimigo", "_unidades_novas"],
 		["37", "Teclas", "_teclas"],
 		["38", "Multidão mista: ninguém preso", "_multidao_mista"],
 	]
@@ -486,8 +486,8 @@ func _herois_aliados() -> void:
 	var aliado: Node2D = batalha.registro.unidades[JOGADOR].back()
 	_conferir(aliado.dados == GUERREIRO and aliado.vida == 1200.0 and _perto(aliado.velocidade, 84.0), "aliado com %.0f de vida, %.0f px/s" % [aliado.vida, aliado.velocidade])
 	_conferir(batalha.recrutar_heroi(0) == Resposta.EM_CAMPO, "dois iguais em campo")
-	tela._unhandled_input(_tecla(KEY_4))
-	_conferir(batalha.registro.total() == 3 and batalha.economia.ouro == 500, "a tecla 4 não recrutou")
+	tela._unhandled_input(_tecla(KEY_6))
+	_conferir(batalha.registro.total() == 3 and batalha.economia.ouro == 500, "a tecla 6 não recrutou")
 	_conferir(batalha.recrutar_heroi(2) == Resposta.LIMITE_HEROIS and batalha.economia.ouro == 500, "passou do limite de heróis")
 	aliado.receber_dano(1e9, INIMIGO)
 	_conferir(batalha.recrutar_heroi(0) == Resposta.ESPERA, "voltou sem espera")
@@ -628,9 +628,9 @@ func _unidades_novas() -> void:
 	var _heroi := _arena(GUERREIRO, 200.0)
 	batalha.economia.renda = 0.0
 	batalha.economia.ganhar(1000, "teste")
-	tela._unhandled_input(_tecla(KEY_2))
+	tela._unhandled_input(_tecla(KEY_3))
 	var atirador: Node2D = batalha.registro.unidades[JOGADOR].back()
-	_conferir(atirador.dados.nome == "Atirador" and batalha.economia.ouro == 1100, "a tecla 2 não recrutou o atirador")
+	_conferir(atirador.dados.nome == "Projéteis" and batalha.economia.ouro == 1100, "a tecla 3 não recrutou projéteis")
 	atirador.position.x = 1000.0
 	var alvo := _boneco(1400.0)
 	_avancar(6.0)
@@ -647,17 +647,21 @@ func _unidades_novas() -> void:
 	_anotar("infantaria pesada: 380 de vida, %.0f px/s, rende 32 (40%% de 80)" % (x - bruto.position.x))
 	yield(_fechar(), "completed")
 	_abrir({"vida_fortaleza_jogador": 1e9, "morte_do_heroi_derrota": false}, GUERREIRO)
-	_avancar(40.0)
 	var tipos := {}
-	for inimigo in batalha.registro.unidades[INIMIGO]:
-		tipos[inimigo.dados.nome] = tipos.get(inimigo.dados.nome, 0) + 1
-	_conferir(tipos.size() == 2, "compras sem mistura: %s" % tipos)
-	_anotar("em 40 s com 5 de ouro por segundo: %s" % tipos)
+	var compradas := 0
+	while compradas < 7:
+		var seguinte: String = batalha.comandante.proxima().nome
+		_avancar(0.5)
+		if batalha.comandante.compradas > compradas:
+			compradas += 1
+			tipos[seguinte] = tipos.get(seguinte, 0) + 1
+	_conferir(tipos.size() == 4, "compras sem mistura: %s" % tipos)
+	_anotar("sete compras com 5 de ouro por segundo: %s" % tipos)
 
 
 func _teclas() -> void:
-	var esperadas := {"recrutar_soldado": KEY_1, "recrutar_soldado_2": KEY_2, "recrutar_heroi_1": KEY_3,
-		"recrutar_heroi_2": KEY_4, "recrutar_heroi_3": KEY_5, "habilidade_1": KEY_Q, "habilidade_2": KEY_E,
+	var esperadas := {"recrutar_tropa_1": KEY_1, "recrutar_tropa_2": KEY_2, "recrutar_tropa_3": KEY_3, "recrutar_tropa_4": KEY_4,
+		"recrutar_heroi_1": KEY_5, "recrutar_heroi_2": KEY_6, "recrutar_heroi_3": KEY_7, "recrutar_heroi_4": KEY_8, "habilidade_1": KEY_Q, "habilidade_2": KEY_E,
 		"habilidade_3": KEY_X, "habilidade_4": KEY_C, "pocao_1": KEY_F, "pocao_2": KEY_G, "trocar_classe": KEY_T,
 		"reiniciar_batalha": KEY_R, "heroi_atacar": KEY_SPACE, "tela_cheia": KEY_F11}
 	for acao in esperadas:

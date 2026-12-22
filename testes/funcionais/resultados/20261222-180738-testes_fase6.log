@@ -1,0 +1,17 @@
+
+Godot Engine v3.6.3.stable.official.a3378686f - https://godotengine.org
+OpenGL ES 2.0 Renderer: Intel(R) HD Graphics 3000
+ 
+TESTE 67 APROVADO | Dano = ATK x multiplicador x K / (K + DEF) | Pesada nível 1 reduz 33,3%: 60 viram 40; Mago tira 73,8 dela, e não 64; K 100, 115 e 245 nos níveis 1, 4 e 30
+TESTE 68 APROVADO | Mana: gasto, regeneração, falta e reserva | Giro: 100 para 75; +2 por segundo; com 29 a Muralha (30) é recusada e o botão diz 'Falta Mana'
+TESTE 69 APROVADO | Ultimate: carga em combate e zerar ao usar | começa em 0; +2% por segundo até 3 s depois do último golpe; sai com 0 de Mana e zera a barra
+TESTE 70 APROVADO | Carga extra de cada classe | 10 golpes = 5%; 4 na Nevasca = 3%; 2 abates = 6%; 1 cura = 5%; a Ultimate não carrega a si mesma
+TESTE 71 APROVADO | Provocação e empurrão, com resistência de chefe | provocado trocou o soldado pelo Guerreiro por 5 s; no chefe: sem empurrão, lentidão de 20% e provocação de 2,5 s
+TESTE 72 APROVADO | Sem alvo, a habilidade não é gasta | 11 habilidades recusadas sem gastar nada; as de proteção e movimento saem sempre
+TESTE 73 APROVADO | Ouro dos dois lados | jogador: 150 + 4/s + 40% do abate; inimigo: 0 + 5/s x escala, compra a Leve aos 6 s; sem vaga, guarda
+TESTE 74 APROVADO | Escala e nível dos cinco estágios | escalas 1,00 a 1,20; níveis 1, 2, 3, 3, 4; fortalezas 3000/2000 a 3600/2400; tropas aliadas só sobem DEF e K; estágio 36 = nível 30
+TESTE 75 APROVADO | Redução de recarga respeita o teto | 90% pedidos viram 30%; no Clérigo, 25%
+TESTE 76 APROVADO | Ondas da Chuva param com o fim da batalha | 2 ondas pendentes canceladas
+TESTE 77 APROVADO | Tabelas de Ph conferidas nos dados | 4 heróis, 16 habilidades e 4 tropas dos dois lados iguais às tabelas
+TESTE 91 APROVADO | Investida para no primeiro inimigo | 8 distâncias e sentidos: só o primeiro perde 90 e recua 60 px; para no contato; imune ou morto também seguram; sem alvo, recusada; aliado com IA igual
+TOTAL: 12 aprovados, 0 reprovados

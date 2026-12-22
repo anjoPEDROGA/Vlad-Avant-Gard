@@ -1,0 +1,24 @@
+
+Godot Engine v3.6.3.stable.official.a3378686f - https://godotengine.org
+OpenGL ES 2.0 Renderer: Intel(R) HD Graphics 3000
+ 
+TESTE 92 APROVADO | Quatro tropas: botões, teclas, preços e compras do inimigo | teclas 1 a 4 e botões cobram 30, 80, 50 e 70; heróis em 5, 6 e 7; o inimigo tem 2, 3, 4, 4 e 4 categorias nos estágios
+TESTE 93 APROVADO | Curandeiro: quanto, quando e quem cura primeiro | 22 por vez, 6 vezes em 10 s; primeiro o de menor fração de vida, também o herói; nunca a fortaleza, a si mesmo ou além do alcance 4; inimigo no estágio 3 cura 24,2
+TESTE 94 APROVADO | Curandeiro fica atrás da linha e não ataca | fica a 179 px da linha, recua de quem chega perto, não fere e não bloqueia a passagem
+TESTE 95 APROVADO | Tabela de estrelas e Tiers, na batalha | Tier 1 com 4: +48/+8/0; Tier 2 com 0: +78/+13/+20; Tier 2 com 4: +126/+21/+20; por categoria, sobre a base
+TESTE 96 APROVADO | A 5ª estrela promove; as dos inimigos ficam em zero | 1-1 a 1-4, depois 2-0 a 2-4, e para em 9; com 9, a leve aliada tem 316 de vida e a inimiga segue com 140
+TESTE 97 APROVADO | Uma estrela por chefe, uma única vez por salvamento | 4 vitórias, 2 classes e reabertura: 1 estrela em cada categoria; estágio comum, derrota e outro espaço: 0
+TESTE 98 APROVADO | Descontos de tropa por categoria | 600 e depois 1200, só naquela categoria; pesada de 80 para 76 e 72; recusa no limite, sem moedas e em clique duplo
+TESTE 99 APROVADO | Elites: vida, ataque, preço, ouro e frequência | vida x2,5, ATK x1,5, preço x2,5, ouro x3 (36, 96, 60 e 84); elites em 80 compras, por estágio: 0, 0, 0, 5, 5
+TESTE 100 APROVADO | Elites: as quatro características | DEF 50 para 100; 98 para 147 px/s; explosão tira 38 a até 1,5 e poupa a fortaleza; +20% de ATK até 3, sem acumular nem valer para si
+TESTE 101 APROVADO | Chefe: atributos, resistências e ouro | estágio 3: 3300 de vida, 66 de ATK, 44 de DEF, 200 de ouro; no 36, 8250, 165 e 98; sem empurrão, lentidão de 20% e provocação de 2,5 s
+TESTE 102 APROVADO | Fortaleza protegida e entrada do chefe | 4400 de vida; para em 2200, protegida, e só reabre quando ele cai; sem compras do inimigo durante a luta; com o campo cheio, a primeira vaga é dele
+TESTE 103 APROVADO | Investida: aviso, trajeto, dano e intervalo | aviso de 1,5 s, 300 px, 109 de dano uma vez em cada um; avisos em 10.0, 20.0 e 30.0 s; poupa quem está fora, às costas e a fortaleza
+TESTE 104 APROVADO | Os quatro heróis escapam recuando; proteções reduzem | os 4 heróis escapam com reação de 0,3 e de 0,5 s; parado, o Guerreiro perde 75; com Muralha 45; com escudo de 30, 45
+TESTE 105 APROVADO | Herói e chefe morrem juntos | nas duas ordens é derrota, sem estrela nem moedas: a vitória exige a fortaleza
+TESTE 106 APROVADO | Moedas do estágio com chefe | 360 na primeira vitória, 30 ao repetir; XP de 130 e 33, como nos outros
+TESTE 107 APROVADO | Salvamentos da versão 3 convertidos | 580 moedas e estágio 4 mantidos; original guardado; a primeira vitória sobre o chefe dá 240 e 1 estrela, a segunda 30; reabrir 4 vezes não repete
+TESTE 108 APROVADO | Desafio crescente nos cinco estágios | fortalezas 3000 a 6000 e 7,5 a 15 de ouro por segundo; ATK x1; o lado do jogador igual
+TESTE 109 APROVADO | Telas: Tropas, Loja, Mapa e Pronto | estrelas, bônus e promoção em Tropas; descontos na Loja; chefe e elites no Mapa e no Pronto
+TESTE 110 APROVADO | HUD: chefe, elites e avisos | barra própria, anúncio, faixa no chão, exclamação e som; tudo some com ele; elite novo é explicado
+TOTAL: 19 aprovados, 0 reprovados

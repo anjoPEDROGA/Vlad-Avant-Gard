@@ -64,6 +64,9 @@ func _jornada() -> void:
 		niveis.append(campanha.perfil.nivel(id))
 	_conferir(campanha.perfil.herois[HEROIS_IDS[_numero - 1]].xp == 650 and niveis[_numero - 1] == 5, "XP do protagonista: %d" % campanha.perfil.herois[HEROIS_IDS[_numero - 1]].xp)
 	_conferir(gravado.herois[HEROIS_IDS[_numero - 1]].xp == 650, "XP não gravada")
+	_conferir(gravado.chefes == ["hargo_vult"], "chefes: %s" % [gravado.chefes])
+	for categoria in gravado.tropas:
+		_conferir(gravado.tropas[categoria].estrelas == 1, "%s com %d estrelas" % [categoria, gravado.tropas[categoria].estrelas])
 	_anotar("%d aprimoramentos comprados, níveis no fim %s, %d moedas" % [compras, niveis, campanha.perfil.moedas])
 	_apertar("Abas/Menu")
 	yield(_quadros(4), "completed")

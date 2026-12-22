@@ -3,7 +3,7 @@ extends "res://testes/funcionais/testes_fase3.gd"
 # dois lados, escala e nível. Os valores esperados foram calculados à mão a
 # partir das tabelas de docs/estrutura-do-jogo.md.
 
-const LEVE := preload("res://dados/unidades/inimigo_basico.tres")
+const LEVE := preload("res://dados/unidades/inimigo_leve.tres")
 
 
 func _testes() -> Array:
@@ -221,7 +221,7 @@ func _escala() -> void:
 		_adotar()
 		var estagio: Resource = batalha.estagio
 		_conferir(_perto(estagio.escala(), escala, 0.0001) and estagio.nivel() == niveis[i], "estágio %d: %.2f, nível %d" % [i + 1, estagio.escala(), estagio.nivel()])
-		_conferir(_perto(batalha.registro.fortalezas[0].vida, 3000.0 * escala) and _perto(batalha.registro.fortalezas[1].vida, 2000.0 * escala), "fortalezas")
+		_conferir(_perto(batalha.registro.fortalezas[0].vida, 3000.0 * escala) and _perto(batalha.registro.fortalezas[1].vida, 2000.0 * escala * [1.5, 1.75, 2.0, 2.25, 2.5][i]), "fortalezas")
 		_conferir(estagio.ouro_inicial == 150, "ouro inicial")
 		var inimigo: Node2D = batalha._criar_com_ia(RESISTENTE, INIMIGO)
 		var soldado: Node2D = batalha._criar_com_ia(estagio.recrutaveis[0], JOGADOR)
@@ -262,8 +262,8 @@ func _ondas() -> void:
 const HEROIS := {"Guerreiro": [1200, 60, 60, 2, 1.0, 1, 1.2, 2.4], "Mago": [640, 96, 15, 4, 0.7, 5, 1.0, 2.0],
 	"Arqueiro": [760, 64, 20, 3.5, 1.2, 7, 1.3, 2.6], "Clérigo": [920, 48, 35, 5, 0.9, 4, 1.0, 2.0]}
 # arquivo: custo, vida, ATK, DEF, ataques/s, alcance, movimento
-const TROPAS := {"soldado": [30, 140, 14, 10, 1.1, 1, 1.4], "inimigo_basico": [30, 140, 14, 10, 1.1, 1, 1.4],
-	"inimigo_resistente": [80, 380, 20, 50, 0.7, 1, 0.8], "atirador": [50, 110, 18, 5, 0.9, 5, 1.0]}
+const TROPAS := {"leve": [30, 140, 14, 10, 1.1, 1, 1.4], "pesada": [80, 380, 20, 50, 0.7, 1, 0.8],
+	"projeteis": [50, 110, 18, 5, 0.9, 5, 1.0], "curandeiro": [70, 130, 22, 10, 0.6, 4, 1.0]}
 # nome: Mana, recarga, nível que libera
 const HABILIDADES := {"Investida": [20, 8, 1], "Muralha": [30, 15, 3], "Giro": [25, 10, 7], "Grito de Guerra": [0, 0, 10],
 	"Bola de Fogo": [40, 6, 1], "Nevasca": [60, 14, 3], "Barreira Arcana": [30, 15, 7], "Meteoro": [0, 0, 10],
@@ -280,10 +280,12 @@ func _tabelas() -> void:
 			vistas += 1
 			_iguais_a(h.nome, HABILIDADES[h.nome], [h.mana, h.recarga, h.nivel_desbloqueio])
 	for nome in TROPAS:
-		var t: Resource = load("res://dados/unidades/%s.tres" % nome)
-		_iguais_a(nome, TROPAS[nome], [t.custo, t.vida_maxima, t.ataque, t.defesa, t.ataques_por_segundo, t.alcance, t.movimento])
+		for lado in ["aliado_", "inimigo_"]:
+			var t: Resource = load("res://dados/unidades/%s%s.tres" % [lado, nome])
+			_iguais_a(lado + nome, TROPAS[nome], [t.custo, t.vida_maxima, t.ataque, t.defesa, t.ataques_por_segundo, t.alcance, t.movimento])
+			_conferir(t.categoria == nome and t.curandeiro == (nome == "curandeiro"), lado + nome + ": categoria")
 	_conferir(vistas == 16, "habilidades: %d" % vistas)
-	_anotar("4 heróis, 16 habilidades e 4 tropas iguais às tabelas")
+	_anotar("4 heróis, 16 habilidades e 4 tropas dos dois lados iguais às tabelas")
 	yield(self, "idle_frame")
 
 

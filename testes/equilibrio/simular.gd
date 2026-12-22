@@ -2,8 +2,8 @@ extends SceneTree
 # Mede o equilíbrio, sem aprovar nem reprovar. Uma classe por processo.
 #   --parte=campanha      os cinco estágios com a progressão real: XP, moedas e
 #                         aprimoramentos ganhos no caminho; e a batalha parado
-#   --parte=alternativas  fortaleza, ouro e ATK do inimigo multiplicados só aqui,
-#                         sem mudar os dados do jogo; --so=C,D limita quais
+#   --parte=alternativas  outros multiplicadores de fortaleza, ouro e ATK do inimigo
+#                         no lugar dos que estão nos estágios (a "E"); --so=C,D limita quais
 # Uso: --script ... --parte=campanha --classe=1 a 4 --pasta-dados=<pasta própria>
 
 const BATALHA := preload("res://cenas/batalha/batalha.tscn")
@@ -15,7 +15,7 @@ const TEMPO_MAXIMO := 600.0
 const TENTATIVAS := 3
 # Multiplicadores do inimigo nos estágios 1 a 5; o último vale também para o "12".
 const ALTERNATIVAS := {
-	"atual": {"fortaleza": [1, 1, 1, 1, 1], "ouro": [1, 1, 1, 1, 1], "ataque": [1, 1, 1, 1, 1]},
+	"base": {"fortaleza": [1, 1, 1, 1, 1], "ouro": [1, 1, 1, 1, 1], "ataque": [1, 1, 1, 1, 1]},
 	"C": {"fortaleza": [2, 2, 2, 2, 2], "ouro": [1.5, 1.5, 1.5, 1.5, 1.5], "ataque": [1, 1, 1, 1, 1]},
 	"D": {"fortaleza": [2.5, 2.5, 2.5, 2.5, 2.5], "ouro": [2, 2, 2, 2, 2], "ataque": [1, 1, 1, 1, 1]},
 	"E": {"fortaleza": [1.5, 1.75, 2, 2.25, 2.5], "ouro": [1.5, 1.75, 2, 2.25, 2.5], "ataque": [1, 1, 1, 1, 1]},
@@ -25,10 +25,13 @@ const ALTERNATIVAS := {
 # Quem joga: reação em segundos, se recua ferido e com quanta vida bebe a poção.
 # Os testes usam o primeiro, que quase não erra.
 const JOGADORES := {"cuidadoso": [0.25, true, 0.6], "comum": [0.4, false, 0.5], "iniciante": [0.9, false, 0.4]}
+const TROPAS := {"L": "leve", "H": "pesada", "J": "projeteis", "K": "curandeiro"}
 const NIVEL_POR_ESTAGIO := [1, 1, 2, 3, 4] # do protagonista, só com primeiras vitórias
 
 var _campanha: Node
 var _so := "" # só estas alternativas
+var _so_estagio := 0 # --estagio=3 mede só ele
+var _inimigos := "" # --inimigos=LLHJK troca a composição, só aqui
 var _ritmo := 1.0 # multiplica a reação, para repetir com outras partidas
 
 
@@ -46,6 +49,10 @@ func _executar() -> void:
 			parte = argumento.trim_prefix("--parte=")
 		elif argumento.begins_with("--ritmo="):
 			_ritmo = float(argumento.trim_prefix("--ritmo="))
+		elif argumento.begins_with("--estagio="):
+			_so_estagio = int(argumento.trim_prefix("--estagio="))
+		elif argumento.begins_with("--inimigos="):
+			_inimigos = argumento.trim_prefix("--inimigos=")
 		elif argumento.begins_with("--so="):
 			_so = argumento.trim_prefix("--so=")
 	if root.get_node("Salvamento").pasta_dados == "user://":
@@ -53,7 +60,7 @@ func _executar() -> void:
 		quit(99)
 		return
 	_campanha = root.get_node("Campanha")
-	print("LINHA;caso;heroi;nivel;estagio;modo;reacao;venceu;motivo;segundos;vida_minima;ultimates;carga_final;habilidades;pocoes;herois;tropas;abates")
+	print("LINHA;caso;heroi;nivel;estagio;modo;reacao;venceu;motivo;segundos;vida_minima;ultimates;carga_final;habilidades;pocoes;herois;tropas;abates;chefe_entrou;chefe_caiu")
 	yield(call("_medir_" + parte, _campanha.DADOS.herois[numero - 1]), "completed")
 	quit()
 
@@ -64,7 +71,7 @@ func _campanha_inteira(heroi: Resource, reacao: float) -> void:
 		for _i in TENTATIVAS:
 			_campanha.escolher_estagio(estagio.numero - 1)
 			var pedido: Reference = _campanha.montar_pedido()
-			var r: Reference = yield(_partida("atual", pedido, "completo", reacao, 1.0), "completed")
+			var r: Reference = yield(_partida("jogo", pedido, "completo", reacao), "completed")
 			if r != null:
 				_campanha.aplicar_resultado(pedido, r)
 				for i in 4:
@@ -81,7 +88,7 @@ func _medir_campanha(heroi: Resource) -> void:
 	for reacao in REACOES:
 		yield(_campanha_inteira(heroi, reacao), "completed")
 	for i in 5:
-		yield(_partida("atual", _pedido(heroi, _campanha.DADOS.estagios[i], NIVEL_POR_ESTAGIO[i], 1.0), "parado", 0.0, 1.0), "completed")
+		yield(_partida("jogo", _pedido(heroi, _campanha.DADOS.estagios[i], NIVEL_POR_ESTAGIO[i]), "parado", 0.0), "completed")
 
 
 func _medir_alternativas(heroi: Resource) -> void:
@@ -98,51 +105,65 @@ func _medir_alternativas(heroi: Resource) -> void:
 				var nivel: int = 10 if i == 5 else NIVEL_POR_ESTAGIO[i]
 				var a: Dictionary = ALTERNATIVAS[nome]
 				var qual := int(min(i, 4))
-				yield(_partida(nome, _pedido(heroi, estagio, nivel, a.fortaleza[qual]), jogador, JOGADORES[jogador][0] * _ritmo, a.ouro[qual], a.ataque[qual]), "completed")
+				if _so_estagio > 0 and _so_estagio != estagio.numero:
+					continue
+				estagio = estagio.duplicate()
+				if _inimigos != "":
+					estagio.inimigos = []
+					for letra in _inimigos:
+						estagio.inimigos.append(load("res://dados/unidades/inimigo_%s.tres" % TROPAS[letra]))
+				estagio.dificuldade_fortaleza = a.fortaleza[qual]
+				estagio.dificuldade_ouro = a.ouro[qual]
+				estagio.dificuldade_ataque = a.ataque[qual]
+				yield(_partida(nome, _pedido(heroi, estagio, nivel), jogador, JOGADORES[jogador][0] * _ritmo), "completed")
 
 
-# Aliados três níveis atrás, porque participam menos.
-func _pedido(heroi: Resource, original: Resource, nivel: int, fortaleza: float) -> Reference:
-	var estagio: Resource = original.duplicate()
-	estagio.vida_fortaleza_inimiga *= fortaleza
+# Aliados três níveis atrás, porque participam menos. A estrela do chefe já vale
+# do estágio 4 em diante; sem descontos.
+func _pedido(heroi: Resource, estagio: Resource, nivel: int) -> Reference:
 	var aliados := []
 	for outro in _campanha.DADOS.herois:
 		if outro != heroi:
 			aliados.append(outro.em_batalha(int(max(1, nivel - 3))))
-	return Pedido.new(estagio, heroi.em_batalha(nivel), aliados)
+	var pedido: Reference = Pedido.new(estagio, heroi.em_batalha(nivel), aliados)
+	pedido.tropas = []
+	for tropa in estagio.recrutaveis:
+		pedido.tropas.append(tropa.evoluida(1 if estagio.numero > 3 else 0, 0))
+	return pedido
 
 
-func _partida(caso: String, pedido: Reference, modo: String, reacao: float, ouro: float, ataque := 1.0) -> Reference:
+func _partida(caso: String, pedido: Reference, modo: String, reacao: float) -> Reference:
 	var batalha: Node2D = BATALHA.instance()
 	root.add_child(batalha)
 	batalha.set_process(false)
 	batalha.iniciar(pedido)
-	batalha.comandante.economia.renda *= ouro
 	var jogador := Jogador.new()
 	jogador.reacao = reacao
 	if JOGADORES.has(modo):
 		jogador.recua = JOGADORES[modo][1]
 		jogador.vida_para_pocao = JOGADORES[modo][2]
+		jogador.afasta_do_chefe = modo != "iniciante"
 	var menor := 1.0
 	var tempo := 0.0
+	var entrou := -1.0 # o chefe
+	var caiu := -1.0
 	while batalha.resultado == null and tempo < TEMPO_MAXIMO:
 		if modo != "parado":
 			jogador.jogar(batalha, DT)
 		batalha.avancar(DT)
-		if ataque != 1.0:
-			for inimigo in batalha.registro.unidades[1]:
-				if not inimigo.has_meta("ajustado"):
-					inimigo.set_meta("ajustado", true)
-					inimigo.ataque *= ataque
+		if batalha.chefe != null and entrou < 0.0:
+			entrou = tempo
+		if entrou >= 0.0 and caiu < 0.0 and not batalha.registro.fortalezas[1].protegida:
+			caiu = tempo
 		tempo += DT
 		menor = min(menor, batalha.heroi.vida / batalha.heroi.vida_maxima)
 	for acao in ["heroi_esquerda", "heroi_direita", "heroi_atacar"]:
 		Input.action_release(acao)
 	var r: Reference = batalha.resultado
 	var usos: Array = batalha.heroi.habilidades.usos
-	print("LINHA;%s;%s;%d;%d;%s;%.2f;%s;%s;%.0f;%d;%d;%d;%d;%d;%d;%d;%d" % [caso, pedido.protagonista.id, pedido.protagonista.nivel, pedido.estagio.numero, modo, reacao,
+	print("LINHA;%s;%s;%d;%d;%s;%.2f;%s;%s;%.0f;%d;%d;%d;%d;%d;%d;%d;%d;%.0f;%.0f" % [caso, pedido.protagonista.id, pedido.protagonista.nivel, pedido.estagio.numero, modo, reacao,
 		r != null and r.vitoria, r.motivo if r != null else "tempo esgotado", tempo, menor * 100.0, usos[3], batalha.heroi.habilidades.carga, usos[0] + usos[1] + usos[2],
-		jogador.pocoes, jogador.herois, jogador.recrutados, batalha.comandante.compradas - batalha.registro.unidades[1].size()])
+		jogador.pocoes, jogador.herois, jogador.recrutados, batalha.comandante.compradas - batalha.registro.unidades[1].size(), entrou, caiu])
 	batalha.free()
 	yield(self, "idle_frame")
 	return r

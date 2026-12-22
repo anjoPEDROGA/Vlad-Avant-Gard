@@ -7,12 +7,15 @@ extends "res://testes/benchmark/benchmark.gd"
 #
 #   --bench-vida=40        vida de soldados e inimigos; 0 mantém a dos dados
 #   --bench-completo=sim   Fase 3: herói e três aliados usando habilidades,
-#                          atiradores com projéteis e inimigos resistentes
+#                          as quatro tropas dos dois lados e, desde a
+#                          Fase 8, elites das quatro características e o chefe
 #   --bench-som=sim        Fase 5: toca os sons da batalha, em volume baixo
 
 const CENA_BATALHA := preload("res://cenas/batalha/batalha.tscn")
 const CENA_HUD := preload("res://cenas/interface/hud_batalha.tscn")
 const ESTAGIO := preload("res://dados/estagios/estagio_teste.tres")
+const HARGO := preload("res://dados/unidades/chefe_hargo.tres")
+const ControleChefe := preload("res://scripts/batalha/controle_chefe.gd")
 const Pedido := preload("res://scripts/modelos/pedido_de_batalha.gd")
 
 const VIDA_SEM_FIM := 100000000.0
@@ -60,6 +63,9 @@ func _criar_unidades() -> void:
 	if float(_opcoes["vida"]) > 0.0:
 		estagio.recrutaveis = _todos_com_vida(estagio.recrutaveis)
 		estagio.inimigos = _todos_com_vida(estagio.inimigos)
+	if _completo:
+		for i in 4:
+			estagio.inimigos.append(estagio.inimigos[i + 3].de_elite(i + 1)) # mais do que em qualquer estágio
 	_batalha = CENA_BATALHA.instance()
 	$Unidades.add_child(_batalha)
 	_batalha.set_process(false) # avançada aqui, para medir quanto custa
@@ -73,6 +79,7 @@ func _criar_unidades() -> void:
 		for i in 3:
 			_batalha.recrutar_heroi(i)
 			_batalha.registro.unidades[0].back().definir_vida(VIDA_SEM_FIM)
+		_batalha._por_em_campo(HARGO, 1, 1, ControleChefe).definir_vida(VIDA_SEM_FIM)
 	if _opcoes["som"] == "sim":
 		var audio := get_node("/root/Audio")
 		audio.acompanhar(_batalha)

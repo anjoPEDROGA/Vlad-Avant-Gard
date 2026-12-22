@@ -77,7 +77,7 @@ try {
     Conferir (Test-Path "$dadosReais\Godot\app_userdata\Vlad Avant-Gard\saves\espaco_2.json") 'usa a pasta padrao, a mesma do projeto'
 
     # 3. Campanha completa com cada classe e a suite da campanha, dentro do .exe.
-    $suites = if ($SoFecharEReabrir) { @() } else { @('testes_jornada --classe=1', 'testes_jornada --classe=2', 'testes_jornada --classe=3', 'testes_jornada --classe=4', 'testes_campanha', 'testes_audio', 'testes_fase6', 'testes_fase7') }
+    $suites = if ($SoFecharEReabrir) { @() } else { @('testes_jornada --classe=1', 'testes_jornada --classe=2', 'testes_jornada --classe=3', 'testes_jornada --classe=4', 'testes_campanha', 'testes_audio', 'testes_fase6', 'testes_fase7', 'testes_fase8') }
     $ativos = @()
     $lista = foreach ($s in $suites) {
         while (@($ativos | Where-Object { -not $_.HasExited }).Count -ge 4) { Start-Sleep -Milliseconds 300 }
