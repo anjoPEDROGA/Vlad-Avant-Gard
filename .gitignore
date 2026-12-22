@@ -4,3 +4,5 @@
 /exportacao/
 *.tmp
 *.translation
+# Executável gerado por ferramentas/exportar.ps1
+/build/
