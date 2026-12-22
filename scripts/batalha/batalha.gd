@@ -1,0 +1,181 @@
+extends Node2D
+# Diretor da batalha: monta o campo, avança a simulação e decide o fim.
+# Recebe um PedidoDeBatalha e devolve um ResultadoDaBatalha por sinal.
+# Não conhece telas nem HUD. Para reiniciar, crie outra instância da cena.
+
+signal encerrada(resultado)
+
+enum Estado { AGUARDANDO, EM_ANDAMENTO, VITORIA, DERROTA }
+
+const Resultado := preload("res://scripts/modelos/resultado_da_batalha.gd")
+const Registro := preload("res://scripts/batalha/registro_combatentes.gd")
+const Economia := preload("res://scripts/batalha/economia.gd")
+const Recrutamento := preload("res://scripts/batalha/recrutamento.gd")
+const Gerador := preload("res://scripts/batalha/gerador_inimigos.gd")
+const Combatente := preload("res://scripts/batalha/combatente.gd")
+const Fortaleza := preload("res://scripts/batalha/fortaleza.gd")
+const Unidade := preload("res://scripts/batalha/unidade.gd")
+const ControleIA := preload("res://scripts/batalha/controle_ia.gd")
+const ControleHeroi := preload("res://scripts/batalha/controle_heroi.gd")
+const ATLAS := preload("res://imagens/personagens/atlas_provisorio.png")
+
+const DELTA_MAXIMO := 0.1 # evita saltos se o computador engasgar
+const MARGEM_FORTALEZA := 150.0
+const Y_FORTALEZA := 470.0
+const Y_PRIMEIRA_FILEIRA := 466.0
+const ESPACO_FILEIRAS := 25.0
+const Y_HEROI := 626.0
+const RECUO_POR_FILEIRA := 9.0 # as colunas entram em diagonal, não empilhadas
+
+var estado: int = Estado.AGUARDANDO
+var estagio: Resource
+var registro: Reference
+var economia: Reference
+var recrutamento: Reference
+var gerador: Reference
+var heroi: Node2D
+var resultado: Reference
+
+var _tempo := 0.0
+var _criadas := 0
+var _abates := 0
+var _caidas := [] # unidades mortas, ainda na animação de morte
+
+onready var _unidades := $Unidades
+onready var _camera := $Camera
+
+
+func iniciar(pedido: Reference) -> void:
+	estagio = pedido.estagio
+	registro = Registro.new()
+	economia = Economia.new()
+	recrutamento = Recrutamento.new(estagio, economia, registro)
+	recrutamento.connect("soldado_recrutado", self, "_criar_com_ia", [Combatente.JOGADOR])
+	gerador = Gerador.new(estagio)
+	gerador.connect("inimigo_pedido", self, "_ao_pedir_inimigo")
+	_criar_fortaleza(Combatente.JOGADOR, MARGEM_FORTALEZA, estagio.vida_fortaleza_jogador)
+	_criar_fortaleza(Combatente.INIMIGO, estagio.largura_campo - MARGEM_FORTALEZA, estagio.vida_fortaleza_inimiga)
+	_criar_heroi()
+	economia.ganhar(estagio.ouro_inicial, "inicial")
+	_camera.largura_campo = estagio.largura_campo
+	_camera.heroi = heroi
+	_camera.avancar(0.0)
+	estado = Estado.EM_ANDAMENTO
+
+
+func _process(delta: float) -> void:
+	avancar(min(delta, DELTA_MAXIMO))
+
+
+# Um passo da simulação. Os testes chamam direto, com delta fixo.
+func avancar(delta: float) -> void:
+	if estado == Estado.AGUARDANDO:
+		return
+	if estado == Estado.EM_ANDAMENTO:
+		_tempo += delta
+		gerador.avancar(delta)
+		for lado in registro.unidades:
+			for unidade in lado.duplicate():
+				if estado != Estado.EM_ANDAMENTO:
+					break
+				if unidade.vivo:
+					unidade.y_destino = _y_da_fileira(unidade.fileira)
+					unidade.z_index = unidade.fileira if unidade != heroi else registro.FILEIRAS
+					unidade.avancar(delta)
+	for caida in _caidas.duplicate():
+		if caida.avancar_morte(delta):
+			_caidas.erase(caida)
+			caida.queue_free()
+	_camera.avancar(delta)
+
+
+func recrutar(indice := 0) -> int:
+	return recrutamento.recrutar(indice)
+
+
+func _y_da_fileira(fileira: int) -> float:
+	return Y_HEROI if fileira == Unidade.FILEIRA_HEROI else Y_PRIMEIRA_FILEIRA + fileira * ESPACO_FILEIRAS
+
+
+func _criar_fortaleza(lado: int, x: float, vida: float) -> void:
+	var fortaleza := Sprite.new()
+	fortaleza.set_script(Fortaleza)
+	fortaleza.configurar(lado, vida, ATLAS)
+	fortaleza.position = Vector2(x, Y_FORTALEZA)
+	fortaleza.connect("morreu", self, "_ao_destruir_fortaleza")
+	$Fortalezas.add_child(fortaleza)
+	registro.fortalezas[lado] = fortaleza
+
+
+func _criar_heroi() -> void:
+	heroi = _criar_unidade(estagio.heroi, Combatente.JOGADOR, ControleHeroi.new(), Unidade.FILEIRA_HEROI)
+	heroi.position.x += 60.0
+
+
+func _criar_com_ia(dados: Resource, lado: int) -> void:
+	# Oito instantes diferentes de decisão, espalhados dentro do intervalo.
+	var atraso := (_criadas % 8) / 8.0 * ControleIA.INTERVALO_DECISAO
+	var x: float = _x_de_entrada(lado, dados.meia_largura)
+	var fileira: int = registro.fileira_mais_livre(lado, x)
+	var unidade := _criar_unidade(dados, lado, ControleIA.new(atraso), fileira)
+	unidade.position.x -= unidade.direcao * fileira * RECUO_POR_FILEIRA
+
+
+func _x_de_entrada(lado: int, meia_largura: float) -> float:
+	var fortaleza: Node2D = registro.fortalezas[lado]
+	var sentido := 1.0 if lado == Combatente.JOGADOR else -1.0
+	return fortaleza.position.x + sentido * (fortaleza.meia_largura + meia_largura)
+
+
+func _criar_unidade(dados: Resource, lado: int, controle: Reference, fileira: int) -> Node2D:
+	var unidade := Sprite.new()
+	unidade.set_script(Unidade)
+	unidade.configurar(dados, lado, registro, controle)
+	unidade.fileira = fileira
+	unidade.limite_esquerdo = MARGEM_FORTALEZA
+	unidade.limite_direito = estagio.largura_campo - MARGEM_FORTALEZA
+	unidade.position = Vector2(_x_de_entrada(lado, dados.meia_largura), _y_da_fileira(fileira))
+	unidade.virar(unidade.direcao)
+	unidade.connect("morreu", self, "_ao_morrer_unidade")
+	_unidades.add_child(unidade)
+	registro.adicionar(unidade)
+	_criadas += 1
+	return unidade
+
+
+func _ao_pedir_inimigo(dados: Resource) -> void:
+	# Sem vaga, o inimigo é descartado. O máximo próprio dos inimigos existe
+	# para que eles nunca ocupem todas as vagas do jogador.
+	if registro.unidades[Combatente.INIMIGO].size() < estagio.maximo_inimigos \
+			and registro.total() < estagio.limite_unidades:
+		_criar_com_ia(dados, Combatente.INIMIGO)
+
+
+func _ao_morrer_unidade(unidade: Node2D) -> void:
+	registro.remover(unidade)
+	_caidas.append(unidade)
+	if unidade.lado == Combatente.INIMIGO:
+		_abates += 1
+		economia.ganhar(unidade.dados.recompensa, "abate")
+	elif unidade == heroi and estagio.morte_do_heroi_derrota:
+		_encerrar(false, Resultado.HEROI_MORTO)
+
+
+func _ao_destruir_fortaleza(fortaleza: Node2D) -> void:
+	if fortaleza.lado == Combatente.INIMIGO:
+		_encerrar(true, Resultado.FORTALEZA_INIMIGA_DESTRUIDA)
+	else:
+		_encerrar(false, Resultado.FORTALEZA_JOGADOR_DESTRUIDA)
+
+
+func _encerrar(vitoria: bool, motivo: String) -> void:
+	if estado != Estado.EM_ANDAMENTO:
+		return
+	estado = Estado.VITORIA if vitoria else Estado.DERROTA
+	recrutamento.aberto = false
+	resultado = Resultado.new()
+	resultado.vitoria = vitoria
+	resultado.motivo = motivo
+	resultado.duracao = _tempo
+	resultado.inimigos_eliminados = _abates
+	emit_signal("encerrada", resultado)
