@@ -72,9 +72,28 @@ text = "Poções, pagas com o ouro da batalha"
 
 [node name="Lista" type="Label" parent="Pocoes"]
 margin_left = 24.0
-margin_top = 64.0
+margin_top = 52.0
 margin_right = 602.0
-margin_bottom = 388.0
+margin_bottom = 200.0
+align = 0
+valign = 0
+autowrap = true
+
+[node name="TituloInimigo" type="Label" parent="Pocoes"]
+margin_left = 24.0
+margin_top = 206.0
+margin_right = 602.0
+margin_bottom = 232.0
+align = 0
+valign = 1
+custom_colors/font_color = Color( 1, 0.88, 0.45, 1 )
+text = "O que vem pela frente"
+
+[node name="Inimigo" type="Label" parent="Pocoes"]
+margin_left = 24.0
+margin_top = 236.0
+margin_right = 602.0
+margin_bottom = 390.0
 align = 0
 valign = 0
 autowrap = true

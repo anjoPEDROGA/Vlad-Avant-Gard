@@ -4,6 +4,7 @@ extends Reference
 const REGRAS := preload("res://dados/regras.tres")
 const Habilidades := preload("res://scripts/batalha/habilidades.gd")
 const QUADRO_PARADO := 12
+const LINHAS_DO_ATLAS := preload("res://scripts/batalha/unidade.gd").LINHAS_DO_ATLAS
 
 
 static func numero(valor: float) -> String:
@@ -14,6 +15,22 @@ static func atributos(dados: Resource) -> String:
 	return "Vida: %d      ATK: %s      DEF: %s\nMana: %s por segundo\nAtaques: %s por segundo\nAlcance: %s      Movimento: %s" % [
 		dados.vida_no_nivel(dados.nivel), numero(dados.ataque_no_nivel(dados.nivel)), numero(REGRAS.defesa(dados.defesa, dados.nivel)),
 		numero(dados.regeneracao_no_nivel(dados.nivel)), numero(dados.ataques_por_segundo), numero(dados.alcance), numero(dados.movimento_protagonista)]
+
+
+# Uma linha por atributo, com o bônus das estrelas quando há.
+static func tropa(base: Resource, dados: Resource, bonus: Dictionary) -> String:
+	var linhas := PoolStringArray()
+	linhas.append("Vida: %s%s" % [numero(dados.vida_maxima), _bonus(bonus.vida_e_ataque)])
+	linhas.append("%s: %s%s" % ["Cura" if base.curandeiro else "ATK", numero(dados.ataque), _bonus(bonus.vida_e_ataque)])
+	linhas.append("DEF: %s%s" % [numero(dados.defesa), _bonus(bonus.defesa)])
+	linhas.append("%s por segundo: %s%s" % ["Curas" if base.curandeiro else "Ataques", ("%.2f" % dados.ataques_por_segundo).replace(".", ","), _bonus(bonus.velocidade)])
+	linhas.append("Alcance: %s     Movimento: %s" % [numero(dados.alcance), numero(dados.movimento)])
+	linhas.append("Custo: %d de ouro%s" % [dados.custo, " (antes %d)" % base.custo if dados.custo != base.custo else ""])
+	return linhas.join("\n")
+
+
+static func _bonus(fracao: float) -> String:
+	return "" if fracao <= 0.0 else "  (+%d%%)" % round(fracao * 100.0)
 
 
 # Um atributo por linha, com o valor do próximo nível.
@@ -51,7 +68,7 @@ static func nome_e_estado(habilidade: Resource, nivel_do_heroi: int, nivel: int)
 static func mostrar_figura(figura: Sprite, dados: Resource) -> void:
 	figura.texture = dados.textura
 	figura.hframes = 8
-	figura.vframes = 18
+	figura.vframes = LINHAS_DO_ATLAS
 	figura.frame = dados.linha_atlas * 8 + QUADRO_PARADO
 
 

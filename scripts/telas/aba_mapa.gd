@@ -39,11 +39,16 @@ func atualizar() -> void:
 	$Detalhes/Ceu.color = CEU * estagio.cor_ceu
 	$Detalhes/Morros.color = MORROS * estagio.cor_morros
 	$Detalhes/Chao.color = CHAO * estagio.cor_chao
-	$Detalhes/Nome.text = "%s (%s)" % [estagio.nome, SITUACAO[Campanha.estado_do_estagio(Campanha.estagio_escolhido)].to_lower()]
+	var pendente: bool = Campanha.chefe_pendente(Campanha.estagio_escolhido)
+	$Detalhes/Nome.text = "%s, área %s (%s%s)" % [estagio.nome, estagio.area, SITUACAO[Campanha.estado_do_estagio(Campanha.estagio_escolhido)].to_lower(),
+		", mas o chefe não" if pendente else ""]
 	$Detalhes/Descricao.text = estagio.descricao
-	$Detalhes/Dados.text = "Fortaleza inimiga: %d de vida\nSua fortaleza: %d de vida\nOuro no início da batalha: %d\nTropas de nível %d\nRecompensa: %d moedas e %d de XP%s" % [
+	$Detalhes/Dados.text = "Fortaleza inimiga: %d de vida\nSua fortaleza: %d de vida\nOuro no início da batalha: %d\nTropas de nível %d\nRecompensa: %d moedas%s e %d de XP%s%s" % [
 		estagio.vida_da_fortaleza(true), estagio.vida_da_fortaleza(false), estagio.ouro_inicial, estagio.nivel(),
-		estagio.moedas(not vencido), estagio.xp(not vencido), " (já vencido)" if vencido else " na primeira vitória"]
+		Campanha.moedas_a_ganhar(Campanha.estagio_escolhido),
+		", 1 estrela para as tropas" if estagio.chefe != null and not estagio.chefe.id in Campanha.perfil.chefes else "", estagio.xp(not vencido),
+		" ao vencer o chefe" if pendente else " (já vencido)" if vencido else " na primeira vitória",
+		"\nChefe: %s" % estagio.chefe.nome_completo() if estagio.chefe != null else ""]
 
 
 func focar() -> void:

@@ -20,9 +20,12 @@ func mostrar(resultado: Reference, recompensa: Dictionary) -> void:
 	var linhas := PoolStringArray(["%s   Tempo: %d:%02d   Inimigos eliminados: %d" % [MOTIVOS[resultado.motivo],
 		int(resultado.duracao) / 60, int(resultado.duracao) % 60, resultado.inimigos_eliminados]])
 	if resultado.vitoria:
-		linhas.append("%s: +%d moedas. Você tem %d." % ["Primeira vitória" if recompensa.primeira_vitoria else "Vitória repetida", recompensa.moedas, Campanha.perfil.moedas])
+		linhas.append("%s: +%d moedas. Você tem %d." % ["Primeira vitória" if recompensa.primeira_vitoria else "Primeira vitória sobre o chefe" if recompensa.chefe != "" else "Vitória repetida", recompensa.moedas, Campanha.perfil.moedas])
 	else:
 		linhas.append("Derrota: nenhuma moeda e nenhuma XP. Você tem %d moedas." % Campanha.perfil.moedas)
+	if recompensa.chefe != "":
+		var total: int = Campanha.perfil.tropas.leve.estrelas
+		linhas.append("%s caiu: +1 estrela para todas as tropas (Tier %d, %d de %d)." % [recompensa.chefe, REGRAS.tier(total), REGRAS.estrelas_no_tier(total), REGRAS.estrelas_por_tier - 1])
 	if recompensa.liberado != "":
 		linhas.append("Estágio liberado: " + recompensa.liberado)
 	elif recompensa.primeira_vitoria:

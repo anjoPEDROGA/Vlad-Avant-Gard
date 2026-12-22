@@ -1,6 +1,6 @@
 extends CanvasLayer
 # HUD provisório. Só lê a batalha e emite pedidos: não altera nada.
-# Os botões são criados conforme os dados: soldados, heróis aliados,
+# Os botões são criados conforme os dados: tropas, heróis aliados,
 # habilidades e poções podem ter qualquer quantidade.
 
 signal recrutamento_pedido(indice)
@@ -18,8 +18,10 @@ const Habilidades := preload("res://scripts/batalha/habilidades.gd")
 const INTERVALO_RECARGAS := 0.1 # segundos entre atualizações dos números
 const TECLAS_HABILIDADES := ["Q", "E", "X", "C"]
 const TECLAS_POCOES := ["F", "G"]
-const PRIMEIRA_TECLA_HEROIS := 3
-const LARGURA_DAS_TROPAS := 890.0
+const PRIMEIRA_TECLA_HEROIS := 5
+const LARGURA_DAS_TROPAS := 1332.0
+const DURACAO_DO_ANUNCIO := 4.0
+const Tropa := preload("res://scripts/modelos/dados_tropa.gd")
 const MOTIVOS := {
 	Resultado.FORTALEZA_INIMIGA_DESTRUIDA: "A fortaleza inimiga foi destruída.",
 	Resultado.FORTALEZA_JOGADOR_DESTRUIDA: "A sua fortaleza foi destruída.",
@@ -59,7 +61,8 @@ const POCAO := {
 }
 
 var _batalha: Node2D
-var _soldados := []
+var _tropas := []
+var _anuncio := 0.0 # segundos que faltam
 var _herois := []
 var _habilidades := []
 var _pocoes := []
@@ -90,14 +93,22 @@ func acompanhar(batalha: Node2D) -> void:
 	_acompanhar_vida(batalha.registro.fortalezas[1], $Topo/FortalezaInimiga)
 	_acompanhar_vida(batalha.heroi, $Topo/Heroi)
 	$Topo/Heroi/Rotulo.text = batalha.heroi.dados.nome
-	var tropas: int = batalha.estagio.recrutaveis.size() + batalha.recrutamento.herois.size()
+	var tropas: int = batalha.recrutamento.tropas.size() + batalha.recrutamento.herois.size()
 	var largura := min(170.0, LARGURA_DAS_TROPAS / tropas - 6.0)
 	batalha.economia.connect("ouro_alterado", self, "_ao_alterar_ouro")
 	batalha.registro.connect("quantidade_alterada", self, "_ao_alterar_quantidade")
 	batalha.pocoes.connect("quantidade_alterada", self, "_ao_alterar_pocoes")
 	batalha.connect("encerrada", self, "_ao_encerrar")
 	$Topo/Estado.text = "Batalha em andamento"
-	_soldados = _criar_botoes($Tropas, "Soldado", batalha.estagio.recrutaveis.size(), "recrutamento_pedido", largura)
+	$Chefe.visible = false
+	$Anuncio.visible = false
+	_anuncio = 0.0
+	batalha.connect("chefe_entrou", self, "_ao_entrar_chefe")
+	batalha.connect("elite_visto", self, "_ao_ver_elite")
+	batalha.registro.connect("acontecimento", self, "_ao_acontecer")
+	batalha.registro.fortalezas[1].connect("protecao_alterada", self, "_ao_proteger_fortaleza")
+	_ao_proteger_fortaleza(false)
+	_tropas = _criar_botoes($Tropas, "Tropa", batalha.recrutamento.tropas.size(), "recrutamento_pedido", largura)
 	_herois = _criar_botoes($Tropas, "Heroi", batalha.recrutamento.herois.size(), "heroi_pedido", largura)
 	_habilidades = _criar_botoes($Base/Acoes, "Habilidade", batalha.heroi.habilidades.lista.size(), "habilidade_pedida", 156)
 	_pocoes = _criar_botoes($Base/Acoes, "Pocao", batalha.pocoes.lista.size(), "pocao_pedida", 156)
@@ -118,6 +129,9 @@ func mostrar_pocao(resposta: int) -> void:
 
 func _process(delta: float) -> void:
 	_tempo += delta
+	if _anuncio > 0.0:
+		_anuncio -= delta
+		$Anuncio.visible = _anuncio > 0.0
 	atualizar_pendentes()
 	if _tempo >= INTERVALO_RECARGAS and is_instance_valid(_batalha):
 		_tempo = 0.0
@@ -155,7 +169,7 @@ func _acompanhar_vida(combatente: Node2D, barra: ProgressBar) -> void:
 func _ao_alterar_vida(vida: float, vida_maxima: float, barra: ProgressBar) -> void:
 	barra.max_value = vida_maxima
 	barra.value = vida
-	barra.get_node("Valor").text = "%d / %d" % [ceil(vida), vida_maxima]
+	barra.get_node("Valor").text = "%d / %d" % [ceil(vida - 0.001), ceil(vida_maxima - 0.001)] # sem a sobra das contas
 
 
 func _ao_alterar_ouro(_ouro: int, _variacao: int, _motivo: String) -> void:
@@ -174,10 +188,10 @@ func _atualizar() -> void:
 	_desatualizado = false
 	$Base/Ouro.text = "Ouro: %d" % _batalha.economia.ouro
 	$Topo/Unidades.text = "Unidades: %d / %d" % [_batalha.registro.total(), _batalha.estagio.limite_unidades]
-	for i in _soldados.size():
-		var dados: Resource = _batalha.estagio.recrutaveis[i]
+	for i in _tropas.size():
+		var dados: Resource = _batalha.recrutamento.tropas[i]
 		var resposta: int = _batalha.recrutamento.verificar(i)
-		_definir(_soldados[i], "[%d] %s" % [i + 1, dados.nome], _situacao(resposta, dados.custo, 0.0), resposta == Recrutamento.Resposta.OK)
+		_definir(_tropas[i], "[%d] %s" % [i + 1, dados.nome], _situacao(resposta, dados.custo, 0.0), resposta == Recrutamento.Resposta.OK)
 	_atualizar_recargas()
 
 
@@ -275,8 +289,46 @@ func _definir(botao: Button, titulo: String, detalhe: String, habilitado: bool) 
 		botao.disabled = not habilitado
 
 
+# --- chefe e elites ---
+
+func _anunciar(titulo: String, detalhe: String, duracao := DURACAO_DO_ANUNCIO) -> void:
+	$Anuncio/Titulo.text = titulo
+	$Anuncio/Detalhe.text = detalhe
+	$Anuncio.visible = true
+	_anuncio = duracao
+
+
+func _ao_entrar_chefe(chefe: Node2D) -> void:
+	$Chefe.visible = true
+	$Chefe/Rotulo.text = chefe.dados.nome_completo()
+	_acompanhar_vida(chefe, $Chefe/Vida)
+	chefe.connect("morreu", self, "_ao_cair_chefe")
+	_anunciar(chefe.dados.nome_completo(), "A fortaleza inimiga fica protegida enquanto ele viver.")
+
+
+func _ao_cair_chefe(chefe: Node2D) -> void:
+	$Chefe.visible = false
+	_anunciar("%s caiu" % chefe.dados.nome, "A fortaleza inimiga está aberta. Destrua-a!")
+
+
+func _ao_ver_elite(dados: Resource) -> void:
+	_anunciar(dados.nome, Tropa.EXPLICACAO[dados.caracteristica])
+
+
+func _ao_acontecer(tipo: String, _x: float) -> void:
+	if tipo == "aviso":
+		_anunciar("INVESTIDA!", "Saia da faixa vermelha ou defenda-se.", _batalha.chefe.dados.investida_aviso)
+
+
+func _ao_proteger_fortaleza(protegida: bool) -> void:
+	$Topo/FortalezaInimiga/Rotulo.text = "Fortaleza inimiga: PROTEGIDA pelo chefe" if protegida else "Fortaleza inimiga"
+	$Topo/FortalezaInimiga.self_modulate = Color(0.55, 0.75, 1.6) if protegida else Color.white
+
+
 func _ao_encerrar(resultado: Reference) -> void:
 	_atualizar()
+	$Anuncio.visible = false
+	_anuncio = 0.0
 	$Topo/Estado.text = "Vitória" if resultado.vitoria else "Derrota"
 	$Fim/Titulo.text = "VITÓRIA" if resultado.vitoria else "DERROTA"
 	$Fim/Titulo.modulate = Color(1.0, 0.85, 0.35) if resultado.vitoria else Color(1.0, 0.45, 0.4)

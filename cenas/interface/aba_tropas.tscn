@@ -1,0 +1,251 @@
+[gd_scene load_steps=4 format=2]
+
+[ext_resource path="res://cenas/interface/tema.tres" type="Theme" id=1]
+[ext_resource path="res://scripts/telas/aba_tropas.gd" type="Script" id=2]
+[ext_resource path="res://scripts/telas/estrelas.gd" type="Script" id=3]
+
+[node name="Tropas" type="Control"]
+margin_right = 1366.0
+margin_bottom = 768.0
+theme = ExtResource( 1 )
+script = ExtResource( 2 )
+
+[node name="Titulo" type="Label" parent="."]
+margin_left = 60.0
+margin_top = 122.0
+margin_right = 1306.0
+margin_bottom = 148.0
+align = 0
+valign = 1
+text = "As estrelas valem para todas as unidades da categoria, em todas as batalhas."
+
+[node name="Cartoes" type="Control" parent="."]
+margin_left = 60.0
+margin_top = 156.0
+margin_right = 1306.0
+margin_bottom = 600.0
+mouse_filter = 2
+
+[node name="Tropa1" type="Panel" parent="Cartoes"]
+margin_left = 0.0
+margin_top = 0.0
+margin_right = 301.0
+margin_bottom = 444.0
+
+[node name="Figura" type="Sprite" parent="Cartoes/Tropa1"]
+position = Vector2( 150, 76 )
+
+[node name="Nome" type="Label" parent="Cartoes/Tropa1"]
+margin_left = 10.0
+margin_top = 146.0
+margin_right = 291.0
+margin_bottom = 170.0
+align = 1
+valign = 1
+custom_colors/font_color = Color( 1, 0.88, 0.45, 1 )
+
+[node name="Tier" type="Label" parent="Cartoes/Tropa1"]
+margin_left = 10.0
+margin_top = 174.0
+margin_right = 291.0
+margin_bottom = 196.0
+align = 1
+valign = 1
+autowrap = true
+
+[node name="Estrelas" type="Control" parent="Cartoes/Tropa1"]
+margin_left = 10.0
+margin_top = 200.0
+margin_right = 291.0
+margin_bottom = 236.0
+mouse_filter = 2
+script = ExtResource( 3 )
+
+[node name="Atributos" type="Label" parent="Cartoes/Tropa1"]
+margin_left = 24.0
+margin_top = 246.0
+margin_right = 291.0
+margin_bottom = 372.0
+align = 0
+valign = 0
+
+[node name="Proxima" type="Label" parent="Cartoes/Tropa1"]
+margin_left = 16.0
+margin_top = 380.0
+margin_right = 285.0
+margin_bottom = 436.0
+align = 1
+valign = 1
+autowrap = true
+
+[node name="Tropa2" type="Panel" parent="Cartoes"]
+margin_left = 315.0
+margin_top = 0.0
+margin_right = 616.0
+margin_bottom = 444.0
+
+[node name="Figura" type="Sprite" parent="Cartoes/Tropa2"]
+position = Vector2( 150, 76 )
+
+[node name="Nome" type="Label" parent="Cartoes/Tropa2"]
+margin_left = 10.0
+margin_top = 146.0
+margin_right = 291.0
+margin_bottom = 170.0
+align = 1
+valign = 1
+custom_colors/font_color = Color( 1, 0.88, 0.45, 1 )
+
+[node name="Tier" type="Label" parent="Cartoes/Tropa2"]
+margin_left = 10.0
+margin_top = 174.0
+margin_right = 291.0
+margin_bottom = 196.0
+align = 1
+valign = 1
+autowrap = true
+
+[node name="Estrelas" type="Control" parent="Cartoes/Tropa2"]
+margin_left = 10.0
+margin_top = 200.0
+margin_right = 291.0
+margin_bottom = 236.0
+mouse_filter = 2
+script = ExtResource( 3 )
+
+[node name="Atributos" type="Label" parent="Cartoes/Tropa2"]
+margin_left = 24.0
+margin_top = 246.0
+margin_right = 291.0
+margin_bottom = 372.0
+align = 0
+valign = 0
+
+[node name="Proxima" type="Label" parent="Cartoes/Tropa2"]
+margin_left = 16.0
+margin_top = 380.0
+margin_right = 285.0
+margin_bottom = 436.0
+align = 1
+valign = 1
+autowrap = true
+
+[node name="Tropa3" type="Panel" parent="Cartoes"]
+margin_left = 630.0
+margin_top = 0.0
+margin_right = 931.0
+margin_bottom = 444.0
+
+[node name="Figura" type="Sprite" parent="Cartoes/Tropa3"]
+position = Vector2( 150, 76 )
+
+[node name="Nome" type="Label" parent="Cartoes/Tropa3"]
+margin_left = 10.0
+margin_top = 146.0
+margin_right = 291.0
+margin_bottom = 170.0
+align = 1
+valign = 1
+custom_colors/font_color = Color( 1, 0.88, 0.45, 1 )
+
+[node name="Tier" type="Label" parent="Cartoes/Tropa3"]
+margin_left = 10.0
+margin_top = 174.0
+margin_right = 291.0
+margin_bottom = 196.0
+align = 1
+valign = 1
+autowrap = true
+
+[node name="Estrelas" type="Control" parent="Cartoes/Tropa3"]
+margin_left = 10.0
+margin_top = 200.0
+margin_right = 291.0
+margin_bottom = 236.0
+mouse_filter = 2
+script = ExtResource( 3 )
+
+[node name="Atributos" type="Label" parent="Cartoes/Tropa3"]
+margin_left = 24.0
+margin_top = 246.0
+margin_right = 291.0
+margin_bottom = 372.0
+align = 0
+valign = 0
+
+[node name="Proxima" type="Label" parent="Cartoes/Tropa3"]
+margin_left = 16.0
+margin_top = 380.0
+margin_right = 285.0
+margin_bottom = 436.0
+align = 1
+valign = 1
+autowrap = true
+
+[node name="Tropa4" type="Panel" parent="Cartoes"]
+margin_left = 945.0
+margin_top = 0.0
+margin_right = 1246.0
+margin_bottom = 444.0
+
+[node name="Figura" type="Sprite" parent="Cartoes/Tropa4"]
+position = Vector2( 150, 76 )
+
+[node name="Nome" type="Label" parent="Cartoes/Tropa4"]
+margin_left = 10.0
+margin_top = 146.0
+margin_right = 291.0
+margin_bottom = 170.0
+align = 1
+valign = 1
+custom_colors/font_color = Color( 1, 0.88, 0.45, 1 )
+
+[node name="Tier" type="Label" parent="Cartoes/Tropa4"]
+margin_left = 10.0
+margin_top = 174.0
+margin_right = 291.0
+margin_bottom = 196.0
+align = 1
+valign = 1
+autowrap = true
+
+[node name="Estrelas" type="Control" parent="Cartoes/Tropa4"]
+margin_left = 10.0
+margin_top = 200.0
+margin_right = 291.0
+margin_bottom = 236.0
+mouse_filter = 2
+script = ExtResource( 3 )
+
+[node name="Atributos" type="Label" parent="Cartoes/Tropa4"]
+margin_left = 24.0
+margin_top = 246.0
+margin_right = 291.0
+margin_bottom = 372.0
+align = 0
+valign = 0
+
+[node name="Proxima" type="Label" parent="Cartoes/Tropa4"]
+margin_left = 16.0
+margin_top = 380.0
+margin_right = 285.0
+margin_bottom = 436.0
+align = 1
+valign = 1
+autowrap = true
+
+[node name="Chefes" type="Label" parent="."]
+margin_left = 60.0
+margin_top = 616.0
+margin_right = 960.0
+margin_bottom = 660.0
+align = 0
+valign = 1
+autowrap = true
+
+[node name="Loja" type="Button" parent="."]
+margin_left = 1005.0
+margin_top = 614.0
+margin_right = 1306.0
+margin_bottom = 664.0
+text = "Comprar descontos na Loja"

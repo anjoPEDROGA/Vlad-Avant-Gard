@@ -248,19 +248,82 @@ valign = 1
 [node name="Tropas" type="HBoxContainer" parent="."]
 margin_left = 20.0
 margin_top = 92.0
-margin_right = 960.0
+margin_right = 1346.0
 margin_bottom = 136.0
 mouse_filter = 2
 custom_constants/separation = 6
 
 [node name="Ajuda" type="Label" parent="."]
-margin_left = 906.0
-margin_top = 92.0
+margin_left = 1000.0
+margin_top = 144.0
 margin_right = 1346.0
-margin_bottom = 136.0
+margin_bottom = 188.0
 align = 2
 text = "A/D ou setas: mover   Espaço ou J: atacar
 F11: tela cheia"
+
+[node name="Chefe" type="Panel" parent="."]
+margin_left = 383.0
+margin_top = 144.0
+margin_right = 983.0
+margin_bottom = 198.0
+visible = false
+mouse_filter = 2
+custom_styles/panel = SubResource( 1 )
+
+[node name="Rotulo" type="Label" parent="Chefe"]
+margin_left = 0.0
+margin_top = 3.0
+margin_right = 600.0
+margin_bottom = 23.0
+align = 1
+valign = 1
+custom_colors/font_color = Color( 1, 0.88, 0.45, 1 )
+
+[node name="Vida" type="ProgressBar" parent="Chefe"]
+margin_left = 12.0
+margin_top = 26.0
+margin_right = 588.0
+margin_bottom = 48.0
+mouse_filter = 2
+custom_styles/fg = SubResource( 4 )
+custom_styles/bg = SubResource( 2 )
+step = 0.01
+percent_visible = false
+
+[node name="Valor" type="Label" parent="Chefe/Vida"]
+margin_left = 0.0
+margin_top = 0.0
+margin_right = 576.0
+margin_bottom = 22.0
+align = 1
+valign = 1
+
+[node name="Anuncio" type="Panel" parent="."]
+margin_left = 383.0
+margin_top = 206.0
+margin_right = 983.0
+margin_bottom = 272.0
+visible = false
+mouse_filter = 2
+custom_styles/panel = SubResource( 1 )
+
+[node name="Titulo" type="Label" parent="Anuncio"]
+margin_left = 0.0
+margin_top = 8.0
+margin_right = 600.0
+margin_bottom = 32.0
+align = 1
+valign = 1
+custom_colors/font_color = Color( 1, 0.6, 0.4, 1 )
+
+[node name="Detalhe" type="Label" parent="Anuncio"]
+margin_left = 0.0
+margin_top = 34.0
+margin_right = 600.0
+margin_bottom = 58.0
+align = 1
+valign = 1
 
 [node name="Modelo" type="Button" parent="."]
 visible = false

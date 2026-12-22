@@ -3,7 +3,7 @@ extends Node
 # pedem alterações daqui e não guardam cópia. Toda alteração é gravada na hora.
 
 signal alterada
-signal comprado # aprimoramento
+signal comprado # aprimoramento ou desconto
 
 enum Compra { OK, SEM_MOEDAS, NO_LIMITE, BLOQUEADA, INDISPONIVEL }
 enum EstadoDoEstagio { BLOQUEADO, LIBERADO, VENCIDO }
@@ -88,6 +88,19 @@ func estado_do_estagio(indice: int) -> int:
 	return EstadoDoEstagio.BLOQUEADO
 
 
+# Vencido em uma versão anterior, quando ainda não havia chefe ali.
+func chefe_pendente(indice: int) -> bool:
+	var chefe: Resource = DADOS.estagios[indice].chefe
+	return chefe != null and DADOS.estagios[indice].id in perfil.vencidos and not chefe.id in perfil.chefes
+
+
+# Moedas que a próxima vitória rende.
+func moedas_a_ganhar(indice: int) -> int:
+	if chefe_pendente(indice):
+		return DADOS.estagios[indice].diferenca_do_chefe()
+	return DADOS.estagios[indice].moedas(not DADOS.estagios[indice].id in perfil.vencidos)
+
+
 func escolher_estagio(indice: int) -> bool:
 	if indice < 0 or indice >= DADOS.estagios.size() or estado_do_estagio(indice) == EstadoDoEstagio.BLOQUEADO:
 		return false
@@ -156,6 +169,44 @@ func aprimorar(id: String, indice: int) -> int:
 	return resposta
 
 
+# --- tropas ---
+
+# Como a tropa entra em batalha hoje, com estrelas e desconto.
+func tropa(base: Resource) -> Resource:
+	return base.evoluida(perfil.tropas[base.categoria].estrelas, desconto(base.categoria))
+
+
+# Em porcentagem.
+func desconto(categoria: String) -> int:
+	var comprados: int = perfil.tropas[categoria].descontos
+	return REGRAS.descontos_de_tropa[comprados - 1] if comprados > 0 else 0
+
+
+# 0 no máximo.
+func preco_do_desconto(categoria: String) -> int:
+	var comprados: int = perfil.tropas[categoria].descontos
+	return REGRAS.custos_dos_descontos[comprados] if comprados < REGRAS.custos_dos_descontos.size() else 0
+
+
+func verificar_desconto(categoria: String) -> int:
+	if not perfil.tropas.has(categoria):
+		return Compra.INDISPONIVEL
+	var preco := preco_do_desconto(categoria)
+	if preco == 0:
+		return Compra.NO_LIMITE
+	return Compra.OK if perfil.moedas >= preco else Compra.SEM_MOEDAS
+
+
+func comprar_desconto(categoria: String) -> int:
+	var resposta := verificar_desconto(categoria)
+	if resposta == Compra.OK:
+		perfil.moedas -= preco_do_desconto(categoria)
+		perfil.tropas[categoria].descontos += 1
+		_alterar()
+		emit_signal("comprado")
+	return resposta
+
+
 # --- batalha ---
 
 func montar_pedido() -> Reference:
@@ -164,20 +215,24 @@ func montar_pedido() -> Reference:
 		if heroi.id != perfil.protagonista:
 			aliados.append(ficha(heroi.id))
 	_pedido_aberto = Pedido.new(estagio(), ficha(perfil.protagonista), aliados)
+	_pedido_aberto.tropas = []
+	for base in estagio().recrutaveis:
+		_pedido_aberto.tropas.append(tropa(base))
 	return _pedido_aberto
 
 
 # Aplica e grava o resultado antes de qualquer tela mostrá-lo. Só vale uma vez
 # por pedido: repetir a chamada não rende nada.
 func aplicar_resultado(pedido: Reference, resultado: Reference) -> Dictionary:
-	var recompensa := {"moedas": 0, "primeira_vitoria": false, "liberado": "", "herois": []}
+	var recompensa := {"moedas": 0, "primeira_vitoria": false, "liberado": "", "herois": [], "chefe": ""}
 	if pedido == null or pedido != _pedido_aberto:
 		return recompensa
 	_pedido_aberto = null
 	if resultado.vitoria:
 		var id: String = pedido.estagio.id
 		recompensa.primeira_vitoria = not id in perfil.vencidos
-		recompensa.moedas = pedido.estagio.moedas(recompensa.primeira_vitoria)
+		recompensa.moedas = moedas_a_ganhar(DADOS.estagios.find(pedido.estagio))
+		_receber_do_chefe(pedido.estagio.chefe, resultado, recompensa)
 		perfil.moedas = int(min(perfil.moedas + recompensa.moedas, Perfil.MAXIMO_DE_MOEDAS))
 		recompensa.herois = _dar_xp(pedido, resultado, pedido.estagio.xp(recompensa.primeira_vitoria))
 		perfil.registrar_vitoria(id, pedido.protagonista.id)
@@ -189,6 +244,14 @@ func aplicar_resultado(pedido: Reference, resultado: Reference) -> Dictionary:
 				estagio_escolhido = seguinte
 	_alterar()
 	return recompensa
+
+
+# A estrela vem uma única vez por chefe, em qualquer salvamento.
+func _receber_do_chefe(chefe: Resource, resultado: Reference, recompensa: Dictionary) -> void:
+	if chefe != null and resultado.chefe_vencido and not chefe.id in perfil.chefes:
+		perfil.chefes.append(chefe.id)
+		perfil.dar_estrela()
+		recompensa.chefe = chefe.nome
 
 
 # Todos os participantes recebem a XP inteira. Quem começou a batalha abaixo do

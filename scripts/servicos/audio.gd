@@ -140,7 +140,7 @@ func acompanhar(batalha: Node2D) -> void:
 	_batalha = batalha
 	batalha.registro.connect("acontecimento", self, "_ao_acontecer")
 	batalha.pocoes.connect("quantidade_alterada", self, "_ao_usar_pocao")
-	batalha.recrutamento.connect("soldado_recrutado", self, "_ao_recrutar")
+	batalha.recrutamento.connect("tropa_recrutada", self, "_ao_recrutar")
 	batalha.recrutamento.connect("heroi_recrutado", self, "_ao_recrutar")
 	batalha.connect("encerrada", self, "_ao_encerrar")
 

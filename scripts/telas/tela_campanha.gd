@@ -1,7 +1,7 @@
 extends Control
-# Campanha: abas Mapa, Herói, Loja e Pronto. Só exibe o perfil e repassa pedidos.
+# Campanha: abas Mapa, Herói, Tropas, Loja e Pronto. Só exibe o perfil e repassa pedidos.
 
-const ABAS := ["Mapa", "Heroi", "Loja", "Pronto"]
+const ABAS := ["Mapa", "Heroi", "Tropas", "Loja", "Pronto"]
 
 var _atual := 0
 
@@ -24,6 +24,11 @@ func mostrar(aba: int) -> void:
 	$Paginas.get_node(ABAS[aba]).focar()
 
 
+func mostrar_loja_de_tropas() -> void:
+	$Paginas/Loja.ver_tropas(true)
+	mostrar(ABAS.find("Loja"))
+
+
 func atualizar() -> void:
 	var perfil: Reference = Campanha.perfil
 	var heroi: Resource = Campanha.protagonista()
@@ -42,10 +47,14 @@ func atualizar() -> void:
 
 # Só no dia em que um salvamento antigo é aberto.
 func _aviso_da_conversao(perfil: Reference) -> String:
-	var heroi: Resource = Campanha.DADOS.buscar(Campanha.DADOS.herois, perfil.conversao.heroi)
-	var texto := "Agora os heróis sobem de nível. %s, seu %s, começa no nível %d." % [heroi.nome, heroi.classe.nome, perfil.nivel(heroi.id)]
-	if perfil.conversao.moedas > 0:
-		texto += " O que você tinha comprado nas versões antigas virou %d moedas." % perfil.conversao.moedas
+	var texto := ""
+	if perfil.conversao.has("heroi"):
+		var heroi: Resource = Campanha.DADOS.buscar(Campanha.DADOS.herois, perfil.conversao.heroi)
+		texto = "Agora os heróis sobem de nível. %s, seu %s, começa no nível %d. " % [heroi.nome, heroi.classe.nome, perfil.nivel(heroi.id)]
+		if perfil.conversao.moedas > 0:
+			texto += "O que você tinha comprado nas versões antigas virou %d moedas. " % perfil.conversao.moedas
+	if perfil.conversao.has("chefe") and perfil.chefes.empty():
+		texto += "Um chefe tomou o estágio 3: vencê-lo rende 240 moedas e 1 estrela para as tropas."
 	return texto
 
 

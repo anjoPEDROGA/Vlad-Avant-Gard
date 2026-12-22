@@ -2,6 +2,7 @@ extends Control
 # Menu principal: novo jogo, carregar, configurações e sair.
 
 const QUADRO_PARADO := 12
+const Textos := preload("res://scripts/telas/textos.gd")
 
 var _espaco := 0
 
@@ -25,7 +26,7 @@ func _ready() -> void:
 		var figura := Sprite.new()
 		figura.texture = classe.textura
 		figura.hframes = 8
-		figura.vframes = 18
+		figura.vframes = Textos.LINHAS_DO_ATLAS
 		figura.frame = classe.linha_atlas * 8 + QUADRO_PARADO
 		figura.flip_h = i >= 2
 		figura.position = Vector2([190, 350, 1016, 1176][i], 640)
