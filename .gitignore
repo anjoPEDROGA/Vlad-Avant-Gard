@@ -1,0 +1,6 @@
+# Cache de importação do Godot 3
+.import/
+# Exportações e saídas temporárias
+/exportacao/
+*.tmp
+*.translation
