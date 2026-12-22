@@ -4,6 +4,8 @@ extends Node2D
 # Não conhece telas nem HUD. Para reiniciar, crie outra instância da cena.
 
 signal encerrada(resultado)
+signal chefe_entrou(unidade)
+signal elite_visto(dados) # só o primeiro de cada característica
 
 enum Estado { AGUARDANDO, EM_ANDAMENTO, VITORIA, DERROTA }
 enum RespostaHabilidade { OK, ENCERRADA, INDISPONIVEL, HEROI_MORTO, RECARGA, SEM_MANA, SEM_CARGA, SEM_ALVO, BLOQUEADA }
@@ -21,6 +23,9 @@ const Executor := preload("res://scripts/batalha/executor.gd")
 const Fortaleza := preload("res://scripts/batalha/fortaleza.gd")
 const Unidade := preload("res://scripts/batalha/unidade.gd")
 const ControleIA := preload("res://scripts/batalha/controle_ia.gd")
+const ControleCurandeiro := preload("res://scripts/batalha/controle_curandeiro.gd")
+const ControleChefe := preload("res://scripts/batalha/controle_chefe.gd")
+const EntradaDoChefe := preload("res://scripts/batalha/entrada_do_chefe.gd")
 const ControleHeroi := preload("res://scripts/batalha/controle_heroi.gd")
 const ATLAS := preload("res://imagens/personagens/atlas_provisorio.png")
 
@@ -49,12 +54,15 @@ var comandante: Reference
 var pocoes: Reference
 var executor: Reference
 var heroi: Node2D
+var entrada_do_chefe: Reference
+var chefe: Node2D # nulo até entrar em campo
 var resultado: Reference
 
 var _tempo := 0.0
 var _tudo_liberado := false
 var _criadas := 0
 var _abates := 0
+var _elites_vistos := []
 var _caidas := [] # unidades mortas, ainda na animação de morte
 
 onready var _unidades := $Unidades
@@ -69,8 +77,8 @@ func iniciar(pedido: Reference) -> void:
 	economia = Economia.new()
 	economia.renda = REGRAS.ouro_por_segundo
 	_tudo_liberado = pedido.tudo_liberado
-	recrutamento = Recrutamento.new(estagio, economia, registro, pedido.aliados)
-	recrutamento.connect("soldado_recrutado", self, "_criar_com_ia", [Combatente.JOGADOR])
+	recrutamento = Recrutamento.new(estagio, economia, registro, pedido.tropas, pedido.aliados)
+	recrutamento.connect("tropa_recrutada", self, "_criar_com_ia", [Combatente.JOGADOR])
 	recrutamento.connect("heroi_recrutado", self, "_criar_heroi_aliado")
 	pocoes = Pocoes.new(estagio.pocoes, economia)
 	_visuais.configurar(ATLAS)
@@ -79,10 +87,11 @@ func iniciar(pedido: Reference) -> void:
 	$Fundo/Chao/Imagem.modulate = estagio.cor_chao
 	projeteis.configurar(estagio.limite_projeteis, ATLAS, registro, _visuais, estagio.largura_campo)
 	executor = Executor.new(registro, projeteis, _visuais)
-	comandante = Comandante.new(estagio.inimigos, REGRAS.ouro_inimigo_por_segundo * estagio.escala())
+	comandante = Comandante.new(estagio.inimigos, estagio.renda_inimiga(), estagio.elites_prontos(), estagio.elite_a_cada)
 	comandante.connect("inimigo_pedido", self, "_criar_com_ia", [Combatente.INIMIGO])
 	_criar_fortaleza(Combatente.JOGADOR, MARGEM_FORTALEZA, estagio.vida_da_fortaleza(false))
 	_criar_fortaleza(Combatente.INIMIGO, estagio.largura_campo - MARGEM_FORTALEZA, estagio.vida_da_fortaleza(true))
+	entrada_do_chefe = EntradaDoChefe.new(estagio.chefe, registro.fortalezas[Combatente.INIMIGO], REGRAS.chefe_entra_com)
 	_criar_heroi(pedido.protagonista)
 	economia.ganhar(estagio.ouro_inicial, "inicial")
 	_camera.largura_campo = estagio.largura_campo
@@ -102,7 +111,7 @@ func avancar(delta: float) -> void:
 	if estado == Estado.EM_ANDAMENTO:
 		_tempo += delta
 		economia.avancar(delta)
-		comandante.avancar(delta, _vagas_inimigas())
+		comandante.avancar(delta, _vagas_inimigas(), REGRAS.renda_com_chefe if entrada_do_chefe.em_luta() else 1.0)
 		recrutamento.avancar(delta)
 		pocoes.avancar(delta)
 		for lado in registro.unidades:
@@ -119,6 +128,8 @@ func avancar(delta: float) -> void:
 			projeteis.avancar(delta)
 		if estado == Estado.EM_ANDAMENTO:
 			executor.avancar(delta)
+		if estado == Estado.EM_ANDAMENTO and entrada_do_chefe.entrar(estagio.limite_unidades - registro.total()):
+			_criar_chefe()
 	for caida in _caidas.duplicate():
 		if caida.avancar_morte(delta):
 			_caidas.erase(caida)
@@ -214,11 +225,24 @@ func _criar_heroi_aliado(classe: Resource) -> void:
 
 # Heróis usam o próprio nível. Tropas dos dois lados usam o nível do estágio; a escala é só dos inimigos.
 func _criar_com_ia(dados: Resource, lado: int, nivel: int = estagio.nivel()) -> Node2D:
+	if dados.caracteristica != dados.Caracteristica.NENHUMA and not dados.caracteristica in _elites_vistos:
+		_elites_vistos.append(dados.caracteristica)
+		emit_signal("elite_visto", dados)
+	return _por_em_campo(dados, lado, nivel, ControleCurandeiro if dados.curandeiro else ControleIA)
+
+
+func _criar_chefe() -> void:
+	chefe = _por_em_campo(estagio.chefe, Combatente.INIMIGO, estagio.nivel(), ControleChefe)
+	registro.emit_signal("acontecimento", "chefe", heroi.position.x) # soa inteiro onde quer que a câmera esteja
+	emit_signal("chefe_entrou", chefe)
+
+
+func _por_em_campo(dados: Resource, lado: int, nivel: int, controle: Script) -> Node2D:
 	# Oito instantes diferentes de decisão, espalhados dentro do intervalo.
 	var atraso := (_criadas % 8) / 8.0 * ControleIA.INTERVALO_DECISAO
 	var x: float = _x_de_entrada(lado, dados.meia_largura)
 	var fileira: int = registro.fileira_mais_livre(lado, x)
-	var unidade := _criar_unidade(dados, lado, ControleIA.new(atraso), fileira, nivel)
+	var unidade := _criar_unidade(dados, lado, controle.new(atraso), fileira, nivel)
 	unidade.position.x -= unidade.direcao * fileira * RECUO_POR_FILEIRA
 	return unidade
 
@@ -233,6 +257,8 @@ func _criar_unidade(dados: Resource, lado: int, controle: Reference, fileira: in
 	var unidade := Sprite.new()
 	unidade.set_script(Unidade)
 	unidade.configurar(dados, lado, nivel, estagio.escala() if lado == Combatente.INIMIGO else 1.0, registro, controle, executor)
+	if lado == Combatente.INIMIGO:
+		unidade.ataque *= estagio.dificuldade_ataque
 	unidade.fileira = fileira
 	unidade.limite_esquerdo = MARGEM_FORTALEZA
 	unidade.limite_direito = estagio.largura_campo - MARGEM_FORTALEZA
@@ -248,6 +274,8 @@ func _criar_unidade(dados: Resource, lado: int, controle: Reference, fileira: in
 # O máximo próprio dos inimigos existe para que eles nunca ocupem todas as
 # vagas do jogador.
 func _vagas_inimigas() -> int:
+	if entrada_do_chefe.etapa == EntradaDoChefe.Etapa.CHAMADO:
+		return 0 # a próxima vaga é do chefe
 	return int(min(estagio.maximo_inimigos - registro.unidades[Combatente.INIMIGO].size(), estagio.limite_unidades - registro.total()))
 
 
@@ -261,12 +289,16 @@ func _ao_morrer_unidade(unidade: Node2D) -> void:
 	_caidas.append(unidade)
 	if unidade.lado == Combatente.INIMIGO:
 		_abates += 1
-		economia.ganhar(int(round(unidade.dados.custo * REGRAS.ouro_por_abate)), "abate")
+		economia.ganhar(REGRAS.ouro_do_abate(unidade.dados), "abate")
+		if unidade == chefe:
+			entrada_do_chefe.morreu()
 	elif unidade == heroi:
 		if estagio.morte_do_heroi_derrota:
 			_encerrar(false, Resultado.HEROI_MORTO)
 	else:
 		recrutamento.heroi_morreu(unidade.dados)
+	if unidade.dados.explosao > 0.0 and estado == Estado.EM_ANDAMENTO:
+		executor.explodir(unidade)
 
 
 func _ao_destruir_fortaleza(fortaleza: Node2D) -> void:
@@ -289,6 +321,7 @@ func _encerrar(vitoria: bool, motivo: String) -> void:
 	resultado.motivo = motivo
 	resultado.duracao = _tempo
 	resultado.inimigos_eliminados = _abates
+	resultado.chefe_vencido = entrada_do_chefe.etapa == EntradaDoChefe.Etapa.VENCIDO
 	resultado.pocoes_usadas = pocoes.usadas.duplicate()
 	for classe in recrutamento.comprados:
 		if classe.heroi != null:

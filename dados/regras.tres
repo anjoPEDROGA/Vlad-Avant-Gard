@@ -1,6 +1,13 @@
-[gd_resource type="Resource" load_steps=2 format=2]
+[gd_resource type="Resource" load_steps=4 format=2]
 
 [ext_resource path="res://scripts/modelos/dados_regras.gd" type="Script" id=1]
+[ext_resource path="res://scripts/modelos/dados_efeito.gd" type="Script" id=2]
+
+[sub_resource type="Resource" id=1]
+script = ExtResource( 2 )
+tipo = 10
+valor = 0.2
+duracao = 0.8
 
 [resource]
 script = ExtResource( 1 )
@@ -32,3 +39,26 @@ bonus_para_alcancar = 0.5
 efeito_por_aprimoramento = 0.1
 custos_do_aprimoramento = [ 400, 800 ]
 reducao_por_mapa = 0.03
+estrelas_por_tier = 5
+maximo_de_estrelas = 9
+estrela_vida_e_ataque = 0.12
+estrela_velocidade = 0.02
+promocao_vida_e_ataque = 0.3
+promocao_velocidade = 0.05
+promocao_defesa = 0.2
+descontos_de_tropa = [ 5, 10 ]
+custos_dos_descontos = [ 600, 1200 ]
+elite_vida = 2.5
+elite_ataque = 1.5
+elite_custo = 2.5
+elite_ouro = 3
+elite_tamanho = 1.2
+elite_defesa_blindado = 2.0
+elite_movimento_veloz = 1.5
+elite_explosao = 2.0
+elite_explosao_raio = 1.5
+elite_aura = SubResource( 1 )
+elite_aura_raio = 3.0
+chefe_entra_com = 0.5
+renda_com_chefe = 0.0
+moedas_do_chefe = 3

@@ -2,6 +2,8 @@ extends Resource
 # Atributos de um tipo de unidade, nas unidades das regras: alcance 1 e
 # movimento 1 viram pixels em dados/regras.tres. Somente leitura na batalha.
 
+# O que torna um elite diferente do comum. Cada uma tem um símbolo sobre a barra.
+enum Caracteristica { NENHUMA, BLINDADO, VELOZ, EXPLOSIVO, FORTALECEDOR }
 enum Carga { NENHUMA, GOLPE_RECEBIDO, INIMIGO_EXTRA, ABATE, CURA_USADA }
 
 export(String) var nome := "Unidade"
@@ -16,6 +18,15 @@ export(float) var distancia_segura := 0.0 # a IA recua se o oponente chegar mais
 export(float) var tempo_golpe := 0.2 # segundos entre o início do ataque e o dano
 export(Resource) var projetil # DadosProjetil; vazio luta corpo a corpo
 export(int) var custo := 0 # ouro para recrutar
+export(int) var ouro_ao_morrer := -1 # negativo: a fração comum do custo
+export(bool) var curandeiro := false # o ataque cura o aliado mais ferido e não fere ninguém
+
+# Só elites.
+export(Caracteristica) var caracteristica := Caracteristica.NENHUMA
+export(float) var explosao := 0.0 # ao morrer, multiplicador do ATK
+export(float) var explosao_raio := 0.0
+export(Resource) var aura # DadosEfeito que os aliados próximos recebem
+export(float) var aura_raio := 0.0
 
 # Resistências, pensadas para chefes.
 export(bool) var imune_a_empurrao := false

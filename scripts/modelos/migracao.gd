@@ -17,6 +17,7 @@ const XP_DOS_ESTAGIOS_V2 := {
 	"vau_do_moinho": 78, "bosque_dos_sussurros": 104, "minas_de_sal_negro": 130,
 	"ponte_partida": 156, "cidadela_do_eclipse": 182,
 }
+const ESTAGIO_QUE_GANHOU_CHEFE := "minas_de_sal_negro"
 
 
 static func atualizar(dados, versao: int) -> Dictionary:
@@ -26,6 +27,8 @@ static func atualizar(dados, versao: int) -> Dictionary:
 		dados = _da_1_para_a_2(dados)
 	if versao < 3:
 		dados = _da_2_para_a_3(dados)
+	if versao < 4:
+		dados = _da_3_para_a_4(dados)
 	return dados
 
 
@@ -75,6 +78,20 @@ static func _da_2_para_a_3(antigos: Dictionary) -> Dictionary:
 	novos["conversao"] = {"moedas": conversao.get("moedas", 0) + devolvidas, "heroi": heroi}
 	novos.erase("classe")
 	novos.erase("melhorias")
+	return novos
+
+
+# As tropas começam sem estrelas. Os estágios vencidos continuam vencidos; o
+# chefe que passou a guardar o terceiro ainda não foi enfrentado por ninguém.
+static func _da_3_para_a_4(antigos: Dictionary) -> Dictionary:
+	var novos := antigos.duplicate(true)
+	novos["tropas"] = {}
+	novos["chefes"] = []
+	var vencidos = novos.get("vencidos")
+	if vencidos is Array and ESTAGIO_QUE_GANHOU_CHEFE in vencidos:
+		if not novos.get("conversao") is Dictionary:
+			novos["conversao"] = {}
+		novos["conversao"]["chefe"] = true
 	return novos
 
 

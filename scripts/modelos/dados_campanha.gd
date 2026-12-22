@@ -4,6 +4,7 @@ extends Resource
 export(Array, Resource) var classes := [] # DadosClasse
 export(Array, Resource) var estagios := [] # DadosEstagio, na ordem de liberação
 export(Array, Resource) var herois := [] # DadosHeroi, também os que ainda não foram desbloqueados
+export(Array, Resource) var tropas := [] # DadosTropa do jogador, uma por categoria
 export(Resource) var lore # DadosLore
 export(int) var moedas_iniciais := 0
 

@@ -9,6 +9,7 @@ const Efeito := preload("res://scripts/modelos/dados_efeito.gd")
 
 var escudo := 0.0 # pontos
 var bonus_defesa := 0.0 # fração
+var bonus_ataque := 0.0 # fração
 var protecao := 0.0 # fração do dano recebido que é evitada
 var lentidao := 0.0 # fração
 var provocador: Node2D # quem esta unidade é obrigada a atacar
@@ -76,6 +77,7 @@ func limpar() -> void:
 
 func _recalcular() -> void:
 	bonus_defesa = _mais_forte(Efeito.Tipo.DEFESA)
+	bonus_ataque = _mais_forte(Efeito.Tipo.ATAQUE)
 	protecao = _mais_forte(Efeito.Tipo.PROTECAO)
 	lentidao = _mais_forte(Efeito.Tipo.LENTIDAO)
 	if escudo <= 0.0:

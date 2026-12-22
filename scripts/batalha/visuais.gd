@@ -7,13 +7,20 @@ const DURACAO := 0.45
 const QUANTIDADE := 12
 const ACHATAMENTO := 0.35 # vista em perspectiva, no chão
 
+const Trajeto := preload("res://scripts/batalha/aviso_de_trajeto.gd")
+
 var _sprites := []
+var _trajeto: Node2D
 var _tempos := []
 var _raios := []
 var _proximo := 0
 
 
 func configurar(atlas: Texture) -> void:
+	_trajeto = Node2D.new()
+	_trajeto.set_script(Trajeto)
+	_trajeto.configurar(atlas)
+	add_child(_trajeto)
 	for _i in QUANTIDADE:
 		var sprite := Sprite.new()
 		sprite.texture = atlas
@@ -37,7 +44,12 @@ func area(centro: Vector2, raio: float, cor: Color) -> void:
 	_proximo = (_proximo + 1) % QUANTIDADE
 
 
+func trajeto(autor: Node2D, de: float, ate: float, duracao: float) -> void:
+	_trajeto.mostrar(autor, de, ate, duracao)
+
+
 func avancar(delta: float) -> void:
+	_trajeto.avancar(delta)
 	for i in QUANTIDADE:
 		if _sprites[i].visible:
 			_tempos[i] += delta

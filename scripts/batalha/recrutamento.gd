@@ -1,13 +1,14 @@
 extends Reference
-# Regras para recrutar soldados e heróis aliados: batalha em andamento,
+# Regras para recrutar tropas e heróis aliados: batalha em andamento,
 # disponibilidade, vaga e saldo, nessa ordem.
 
-signal soldado_recrutado(dados)
+signal tropa_recrutada(dados)
 signal heroi_recrutado(dados)
 
 enum Resposta { OK, ENCERRADA, LIMITE, SEM_OURO, INDISPONIVEL, EM_CAMPO, LIMITE_HEROIS, ESPERA }
 
 var aberto := true
+var tropas := [] # DadosTropa, com estrelas e desconto
 var herois := [] # DadosClasse dos aliados possíveis
 var comprados := [] # DadosClasse já chamados nesta batalha, sem repetir
 var _estagio: Resource
@@ -17,10 +18,11 @@ var _em_campo := {} # DadosClasse: verdadeiro
 var _esperas := {} # DadosClasse: segundos
 
 
-func _init(estagio: Resource, economia: Reference, registro: Reference, aliados: Array) -> void:
+func _init(estagio: Resource, economia: Reference, registro: Reference, tropas_do_jogador: Array, aliados: Array) -> void:
 	_estagio = estagio
 	_economia = economia
 	_registro = registro
+	tropas = tropas_do_jogador
 	herois = aliados
 
 
@@ -34,16 +36,16 @@ func avancar(delta: float) -> void:
 func verificar(indice: int) -> int:
 	if not aberto:
 		return Resposta.ENCERRADA
-	if indice < 0 or indice >= _estagio.recrutaveis.size():
+	if indice < 0 or indice >= tropas.size():
 		return Resposta.INDISPONIVEL
-	return _verificar_vaga_e_saldo(_estagio.recrutaveis[indice].custo)
+	return _verificar_vaga_e_saldo(tropas[indice].custo)
 
 
 func recrutar(indice: int) -> int:
 	var resposta := verificar(indice)
 	if resposta == Resposta.OK:
-		_economia.gastar(_estagio.recrutaveis[indice].custo, "recrutamento")
-		emit_signal("soldado_recrutado", _estagio.recrutaveis[indice])
+		_economia.gastar(tropas[indice].custo, "recrutamento")
+		emit_signal("tropa_recrutada", tropas[indice])
 	return resposta
 
 

@@ -1,18 +1,24 @@
-[gd_resource type="Resource" load_steps=8 format=2]
+[gd_resource type="Resource" load_steps=14 format=2]
 
 [ext_resource path="res://scripts/modelos/dados_estagio.gd" type="Script" id=1]
-[ext_resource path="res://dados/unidades/soldado.tres" type="Resource" id=6]
-[ext_resource path="res://dados/unidades/atirador.tres" type="Resource" id=7]
 [ext_resource path="res://dados/itens/pocao_de_vida.tres" type="Resource" id=8]
 [ext_resource path="res://dados/itens/pocao_de_mana.tres" type="Resource" id=9]
-[ext_resource path="res://dados/unidades/inimigo_basico.tres" type="Resource" id=10]
-[ext_resource path="res://dados/unidades/inimigo_resistente.tres" type="Resource" id=11]
+[ext_resource path="res://dados/unidades/aliado_leve.tres" type="Resource" id=12]
+[ext_resource path="res://dados/unidades/aliado_pesada.tres" type="Resource" id=13]
+[ext_resource path="res://dados/unidades/aliado_projeteis.tres" type="Resource" id=14]
+[ext_resource path="res://dados/unidades/aliado_curandeiro.tres" type="Resource" id=15]
+[ext_resource path="res://dados/unidades/inimigo_leve.tres" type="Resource" id=20]
+[ext_resource path="res://dados/unidades/inimigo_pesada.tres" type="Resource" id=21]
+[ext_resource path="res://dados/unidades/inimigo_projeteis.tres" type="Resource" id=22]
+[ext_resource path="res://dados/unidades/inimigo_curandeiro.tres" type="Resource" id=23]
+[ext_resource path="res://dados/elites/leve_veloz.tres" type="Resource" id=30]
+[ext_resource path="res://dados/elites/pesada_blindada.tres" type="Resource" id=31]
 
 [resource]
 script = ExtResource( 1 )
 id = "ponte_partida"
 nome = "Ponte Partida"
-descricao = "Um campo longo sob o pôr do sol. Os brutos marcham em todas as levas."
+descricao = "Um campo longo sob o pôr do sol. Os brutos marcham em todas as levas. Os primeiros elites aparecem aqui."
 largura_campo = 2600.0
 cor_ceu = Color( 1, 0.7, 0.6, 1 )
 cor_morros = Color( 0.85, 0.55, 0.55, 1 )
@@ -24,8 +30,14 @@ morte_do_heroi_derrota = true
 ouro_inicial = 150
 limite_unidades = 64
 maximo_herois_aliados = 4
-recrutaveis = [ ExtResource( 6 ), ExtResource( 7 ) ]
+recrutaveis = [ ExtResource( 12 ), ExtResource( 13 ), ExtResource( 14 ), ExtResource( 15 ) ]
 pocoes = [ ExtResource( 8 ), ExtResource( 9 ) ]
 limite_projeteis = 48
-inimigos = [ ExtResource( 10 ), ExtResource( 10 ), ExtResource( 10 ), ExtResource( 10 ), ExtResource( 11 ) ]
+inimigos = [ ExtResource( 20 ), ExtResource( 20 ), ExtResource( 21 ), ExtResource( 20 ), ExtResource( 21 ), ExtResource( 22 ), ExtResource( 20 ), ExtResource( 23 ) ]
 maximo_inimigos = 30
+elites = [ ExtResource( 30 ), ExtResource( 31 ) ]
+elite_a_cada = 14
+area = "1-2"
+dificuldade_fortaleza = 2.25
+dificuldade_ouro = 2.25
+dificuldade_ataque = 1.0

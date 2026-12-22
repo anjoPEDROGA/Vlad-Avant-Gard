@@ -28,6 +28,35 @@ export(float) var ouro_por_segundo := 4.0
 export(float) var ouro_inimigo_por_segundo := 5.0
 export(float) var ouro_por_abate := 0.4 # do custo da unidade
 
+# Tropas: estrelas dadas por chefes. A última do Tier promove em vez de somar.
+export(int) var estrelas_por_tier := 5
+export(int) var maximo_de_estrelas := 9 # um chefe por área da região
+export(float) var estrela_vida_e_ataque := 0.12
+export(float) var estrela_velocidade := 0.02
+export(float) var promocao_vida_e_ataque := 0.3
+export(float) var promocao_velocidade := 0.05
+export(float) var promocao_defesa := 0.2
+# Desconto por categoria, vendido na loja: total em % e o preço de cada passo.
+export(Array, int) var descontos_de_tropa := [5, 10]
+export(Array, int) var custos_dos_descontos := [600, 1200]
+
+# Elites, sobre a tropa comum.
+export(float) var elite_vida := 2.5
+export(float) var elite_ataque := 1.5
+export(float) var elite_custo := 2.5
+export(int) var elite_ouro := 3
+export(float) var elite_tamanho := 1.2 # do desenho
+export(float) var elite_defesa_blindado := 2.0
+export(float) var elite_movimento_veloz := 1.5
+export(float) var elite_explosao := 2.0
+export(float) var elite_explosao_raio := 1.5
+export(Resource) var elite_aura # DadosEfeito
+export(float) var elite_aura_raio := 3.0
+
+export(float) var chefe_entra_com := 0.5 # fração da vida da fortaleza inimiga
+export(float) var renda_com_chefe := 0.0 # parte do inimigo, enquanto o chefe está em campo
+export(int) var moedas_do_chefe := 3 # multiplica a primeira vitória
+
 # XP: para subir do nível n, base + extra x (n - 1).
 export(int) var xp_para_subir_base := 100
 export(int) var xp_para_subir_extra := 40
@@ -71,8 +100,35 @@ func xp_da_vitoria(estagio: int, primeira: bool) -> int:
 	return _recompensa(xp_base + xp_por_estagio * estagio, primeira)
 
 
-func moedas_da_vitoria(estagio: int, primeira: bool) -> int:
-	return _recompensa(moedas_base + moedas_por_estagio * (estagio - 1), primeira)
+# Repetir não leva o múltiplo do chefe.
+func moedas_da_vitoria(estagio: int, primeira: bool, com_chefe := false) -> int:
+	var normais := moedas_base + moedas_por_estagio * (estagio - 1)
+	return _recompensa(normais * moedas_do_chefe if com_chefe and primeira else normais, primeira)
+
+
+func ouro_do_abate(dados: Resource) -> int:
+	return dados.ouro_ao_morrer if dados.ouro_ao_morrer >= 0 else int(round(dados.custo * ouro_por_abate))
+
+
+# --- estrelas das tropas; `total` conta todas, também as que promoveram ---
+
+func tier(total: int) -> int:
+	return 1 + total / estrelas_por_tier
+
+
+func estrelas_no_tier(total: int) -> int:
+	return total % estrelas_por_tier
+
+
+# Frações somadas sobre o valor-base.
+func bonus_das_estrelas(total: int) -> Dictionary:
+	var promocoes := total / estrelas_por_tier
+	var comuns := total - promocoes
+	return {
+		"vida_e_ataque": comuns * estrela_vida_e_ataque + promocoes * promocao_vida_e_ataque,
+		"velocidade": comuns * estrela_velocidade + promocoes * promocao_velocidade,
+		"defesa": promocoes * promocao_defesa,
+	}
 
 
 func _recompensa(cheia: int, primeira: bool) -> int:

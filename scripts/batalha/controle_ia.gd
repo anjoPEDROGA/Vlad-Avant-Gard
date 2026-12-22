@@ -1,5 +1,5 @@
 extends Reference
-# IA de soldados, inimigos e heróis aliados, independente do jogador.
+# IA de tropas, inimigos e heróis aliados, independente do jogador.
 # As diferenças entre eles vêm só dos dados: projétil, distância e habilidades.
 # Escolhe o alvo e a fileira algumas vezes por segundo; anda a cada quadro.
 
@@ -77,6 +77,10 @@ func _verificar_caminho(unidade: Node2D) -> void:
 	if alvo != null and unidade.distancia_ate(alvo) <= unidade.alcance:
 		return
 	unidade.virar(_direcao_desejada(unidade))
+	_procurar_passagem(unidade)
+
+
+func _procurar_passagem(unidade: Node2D) -> void:
 	if not unidade.registro.bloqueado(unidade, unidade.fileira):
 		return
 	for vizinha in [unidade.fileira + 1, unidade.fileira - 1]:

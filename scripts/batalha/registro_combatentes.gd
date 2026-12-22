@@ -70,12 +70,49 @@ func so_unidades(lista: Array) -> int:
 	return total
 
 
+# Aliado com a menor fração de vida, entre os feridos ao alcance. Não conta
+# quem procura nem as fortalezas.
+func mais_ferido(de: Node2D, alcance: float) -> Node2D:
+	var melhor: Node2D = null
+	var menor := 1.0
+	for outro in unidades[de.lado]:
+		if outro != de and outro.vivo and outro.vida / outro.vida_maxima < menor and de.distancia_ate(outro) <= alcance:
+			menor = outro.vida / outro.vida_maxima
+			melhor = outro
+	return melhor
+
+
+# Quem luta mais à frente de um lado; nulo se só restaram curandeiros.
+func mais_avancado(lado: int) -> Node2D:
+	var melhor: Node2D = null
+	var sentido := 1.0 if lado == 0 else -1.0
+	for unidade in unidades[lado]:
+		if unidade.vivo and not unidade.dados.curandeiro \
+				and (melhor == null or (unidade.position.x - melhor.position.x) * sentido > 0.0):
+			melhor = unidade
+	return melhor
+
+
+# Quantos curandeiros do mesmo lado chegaram antes dele.
+func ordem_entre_curandeiros(unidade: Node2D) -> int:
+	var antes := 0
+	for outro in unidades[unidade.lado]:
+		if outro == unidade:
+			break
+		if outro.dados.curandeiro:
+			antes += 1
+	return antes
+
+
 # Verdadeiro se um aliado que segue na mesma direção está logo à frente.
 # Aliados em sentido contrário não bloqueiam: assim não existe espera circular.
-# Quem luta de perto também passa por quem atira parado, para chegar à frente.
+# Quem luta de perto também passa por quem atira parado, e todos passam pelos
+# curandeiros, para chegar à frente.
 func bloqueado(unidade: Node2D, fileira: int) -> bool:
 	for outro in unidades[unidade.lado]:
 		if outro == unidade or outro.fileira != fileira or outro.direcao != unidade.direcao:
+			continue
+		if outro.dados.curandeiro and not unidade.dados.curandeiro:
 			continue
 		if outro.dados.projetil != null and unidade.dados.projetil == null:
 			continue

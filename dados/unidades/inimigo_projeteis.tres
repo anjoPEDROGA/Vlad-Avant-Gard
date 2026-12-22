@@ -1,6 +1,6 @@
 [gd_resource type="Resource" load_steps=5 format=2]
 
-[ext_resource path="res://scripts/modelos/dados_unidade.gd" type="Script" id=1]
+[ext_resource path="res://scripts/modelos/dados_tropa.gd" type="Script" id=1]
 [ext_resource path="res://imagens/personagens/atlas_provisorio.png" type="Texture" id=2]
 [ext_resource path="res://scripts/modelos/dados_projetil.gd" type="Script" id=3]
 
@@ -9,13 +9,14 @@ script = ExtResource( 3 )
 velocidade = 700.0
 atravessa = false
 regiao = Rect2( 544, 768, 48, 10 )
-cor = Color( 0.95, 0.9, 0.8, 1 )
+cor = Color( 1, 0.55, 0.45, 1 )
 escala = 0.7
 
 [resource]
 script = ExtResource( 1 )
 textura = ExtResource( 2 )
-nome = "Atirador"
+nome = "Projéteis"
+categoria = "projeteis"
 custo = 50
 vida_maxima = 110.0
 ataque = 18.0
@@ -23,7 +24,7 @@ defesa = 5.0
 ataques_por_segundo = 0.9
 alcance = 5.0
 movimento = 1.0
-linha_atlas = 14
+linha_atlas = 20
 meia_largura = 20.0
 escala = 0.85
 deteccao = 6.5

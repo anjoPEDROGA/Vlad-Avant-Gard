@@ -1,11 +1,14 @@
-[gd_resource type="Resource" load_steps=7 format=2]
+[gd_resource type="Resource" load_steps=10 format=2]
 
 [ext_resource path="res://scripts/modelos/dados_estagio.gd" type="Script" id=1]
-[ext_resource path="res://dados/unidades/soldado.tres" type="Resource" id=6]
-[ext_resource path="res://dados/unidades/atirador.tres" type="Resource" id=7]
 [ext_resource path="res://dados/itens/pocao_de_vida.tres" type="Resource" id=8]
 [ext_resource path="res://dados/itens/pocao_de_mana.tres" type="Resource" id=9]
-[ext_resource path="res://dados/unidades/inimigo_basico.tres" type="Resource" id=10]
+[ext_resource path="res://dados/unidades/aliado_leve.tres" type="Resource" id=12]
+[ext_resource path="res://dados/unidades/aliado_pesada.tres" type="Resource" id=13]
+[ext_resource path="res://dados/unidades/aliado_projeteis.tres" type="Resource" id=14]
+[ext_resource path="res://dados/unidades/aliado_curandeiro.tres" type="Resource" id=15]
+[ext_resource path="res://dados/unidades/inimigo_leve.tres" type="Resource" id=20]
+[ext_resource path="res://dados/unidades/inimigo_projeteis.tres" type="Resource" id=22]
 
 [resource]
 script = ExtResource( 1 )
@@ -23,8 +26,12 @@ morte_do_heroi_derrota = true
 ouro_inicial = 150
 limite_unidades = 64
 maximo_herois_aliados = 4
-recrutaveis = [ ExtResource( 6 ), ExtResource( 7 ) ]
+recrutaveis = [ ExtResource( 12 ), ExtResource( 13 ), ExtResource( 14 ), ExtResource( 15 ) ]
 pocoes = [ ExtResource( 8 ), ExtResource( 9 ) ]
 limite_projeteis = 48
-inimigos = [ ExtResource( 10 ) ]
+inimigos = [ ExtResource( 20 ), ExtResource( 20 ), ExtResource( 20 ), ExtResource( 20 ), ExtResource( 22 ) ]
 maximo_inimigos = 30
+area = "1-1"
+dificuldade_fortaleza = 1.5
+dificuldade_ouro = 1.5
+dificuldade_ataque = 1.0

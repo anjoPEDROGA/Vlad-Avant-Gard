@@ -1,5 +1,5 @@
 extends "res://scripts/batalha/combatente.gd"
-# Unidade móvel: herói, soldado ou inimigo. Executa movimento, ataque,
+# Unidade móvel: herói, tropa, inimigo ou chefe. Executa movimento, ataque,
 # habilidades e animação. Quem decide o que fazer é o controle (IA ou jogador).
 
 enum Estado { PARADO, ANDANDO, ATACANDO, MORTO }
@@ -12,9 +12,13 @@ const DURACAO_MORTE := 0.7
 const TOLERANCIA_GOLPE := 24.0 # o alvo ainda é atingido se recuar só um pouco
 const VELOCIDADE_TROCA_FILEIRA := 120.0
 const FILEIRA_HEROI := -1
-const LINHAS_DO_ATLAS := 18
+const LINHAS_DO_ATLAS := 28
+const MAIOR_ESCALA_COMUM := 1.2 # acima dela, os pés descem para a mesma linha dos outros
+const PES := 60.0 # do centro da célula do atlas
+const INTERVALO_DA_AURA := 0.5
 const COR_LENTIDAO := Color(0.6, 0.75, 1.3)
 const COR_PROTEGIDA := Color(1.3, 1.05, 0.7)
+const COR_FORTALECIDA := Color(1.3, 0.85, 1.25)
 const COR_PROVOCADA := Color(1.35, 0.7, 0.65)
 const VELOCIDADE_DO_SALTO := 900.0
 const REGRAS := preload("res://dados/regras.tres")
@@ -43,6 +47,7 @@ var fileira := 0
 var y_destino := 0.0
 var limite_esquerdo := 0.0
 var limite_direito := 0.0
+var idade := 0.0 # segundos em campo
 
 var _recarga := 0.0
 var _salto := 0.0 # pixels que faltam deslizar, com sinal
@@ -52,6 +57,7 @@ var _alvo_golpe: Node2D
 var _habilidade_em_uso: Resource
 var _habilidades_pedidas := []
 var _barra: Node2D
+var _tempo_aura := 0.0
 
 
 # `escala` é a do estágio: multiplica vida e ATK, nunca a DEF.
@@ -82,7 +88,10 @@ func configurar(novos_dados: Resource, novo_lado: int, nivel: int, escala: float
 	_barra = Node2D.new()
 	_barra.set_script(BarraVida)
 	_barra.configurar(texture, 44.0, 6.0, lado)
-	_barra.position = Vector2(0, -60)
+	if dados.escala > MAIOR_ESCALA_COMUM:
+		offset.y = PES / dados.escala - PES
+	_barra.position = Vector2(0, -60 + offset.y)
+	_barra.marcar_elite(dados.caracteristica)
 	add_child(_barra)
 	connect("vida_alterada", _barra, "definir")
 	_animar()
@@ -90,10 +99,13 @@ func configurar(novos_dados: Resource, novo_lado: int, nivel: int, escala: float
 
 # Um passo da simulação. É chamado pela batalha, nunca pelo próprio nó.
 func avancar(delta: float) -> void:
+	idade += delta
 	_tempo_estado += delta
 	_recarga = max(0.0, _recarga - delta)
 	efeitos.avancar(delta)
 	habilidades.avancar(delta)
+	if dados.aura != null:
+		_avancar_aura(delta)
 	position.y = move_toward(position.y, y_destino, VELOCIDADE_TROCA_FILEIRA * delta)
 	if estado == Estado.ATACANDO:
 		if _golpe_pendente and _tempo_estado >= _tempo_do_golpe():
@@ -119,6 +131,25 @@ func mover(nova_direcao: float, delta: float) -> void:
 # Avanço ou salto de uma habilidade: rápido, sem virar o corpo.
 func deslizar(distancia: float) -> void:
 	_salto = distancia
+
+
+func _avancar_aura(delta: float) -> void:
+	_tempo_aura -= delta
+	if _tempo_aura <= 0.0:
+		_tempo_aura = INTERVALO_DA_AURA
+		executor.irradiar(self)
+
+
+# Anda sem virar nem respeitar a velocidade comum. Devolve o trecho percorrido.
+func arrancar(sentido: float, distancia: float) -> float:
+	var antes := position.x
+	position.x = clamp(position.x + sentido * distancia, limite_esquerdo, limite_direito)
+	_mudar_estado(Estado.ANDANDO)
+	return abs(position.x - antes)
+
+
+func alertar(sim: bool) -> void:
+	_barra.alertar(sim)
 
 
 func _avancar_salto(delta: float) -> void:
@@ -195,6 +226,10 @@ func origem(da_ultimate := false) -> Reference:
 	return Origem.new(self, da_ultimate)
 
 
+func ataque_atual() -> float:
+	return ataque * (1.0 + efeitos.bonus_ataque)
+
+
 func defesa_atual() -> float:
 	return defesa * (1.0 + efeitos.bonus_defesa)
 
@@ -211,6 +246,11 @@ func _aplicar_golpe() -> bool:
 		_habilidade_em_uso = null
 		return true
 	var alvo: Node2D = _alvo_golpe if is_instance_valid(_alvo_golpe) else null
+	if dados.curandeiro:
+		_alvo_golpe = null
+		if alvo != null and distancia_ate(alvo) <= alcance + TOLERANCIA_GOLPE:
+			executor.curar_aliado(self, alvo)
+		return true
 	if dados.projetil != null:
 		return executor.atirar(self, alvo)
 	_alvo_golpe = null
@@ -289,6 +329,8 @@ func _ao_alterar_efeitos() -> void:
 		self_modulate = COR_LENTIDAO
 	elif efeitos.provocador != null:
 		self_modulate = COR_PROVOCADA
+	elif efeitos.bonus_ataque > 0.0:
+		self_modulate = COR_FORTALECIDA
 	elif efeitos.protecao > 0.0 or efeitos.bonus_defesa > 0.0:
 		self_modulate = COR_PROTEGIDA
 	else:

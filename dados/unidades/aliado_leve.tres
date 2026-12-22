@@ -1,12 +1,13 @@
 [gd_resource type="Resource" load_steps=3 format=2]
 
-[ext_resource path="res://scripts/modelos/dados_unidade.gd" type="Script" id=1]
+[ext_resource path="res://scripts/modelos/dados_tropa.gd" type="Script" id=1]
 [ext_resource path="res://imagens/personagens/atlas_provisorio.png" type="Texture" id=2]
 
 [resource]
 script = ExtResource( 1 )
 textura = ExtResource( 2 )
-nome = "Infantaria leve inimiga"
+nome = "Infantaria leve"
+categoria = "leve"
 custo = 30
 vida_maxima = 140.0
 ataque = 14.0
@@ -14,6 +15,6 @@ defesa = 10.0
 ataques_por_segundo = 1.1
 alcance = 1.0
 movimento = 1.4
-linha_atlas = 4
+linha_atlas = 2
 meia_largura = 20.0
 escala = 0.85

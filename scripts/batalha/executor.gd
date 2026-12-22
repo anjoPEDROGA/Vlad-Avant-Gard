@@ -7,6 +7,8 @@ const Efeito := preload("res://scripts/modelos/dados_efeito.gd")
 const REGRAS := preload("res://dados/regras.tres")
 const FOLGA_DO_TIRO := 130.0 # o projétil comum vai um pouco além do alcance
 const Y_DA_AREA := 40.0
+const COR_DA_CURA := Color(0.45, 1.0, 0.55)
+const COR_DA_EXPLOSAO := Color(1.0, 0.5, 0.15)
 
 var _registro: Reference
 var _projeteis: Node2D
@@ -36,6 +38,37 @@ func limpar() -> void:
 func atirar(unidade: Node2D, alvo: Node2D) -> bool:
 	return _avisar(_projeteis.disparar(unidade, alvo, unidade.dados.projetil,
 		unidade.alcance + unidade.meia_largura + FOLGA_DO_TIRO, unidade.origem(), 1.0, [], 0.0), "disparo", unidade)
+
+
+func curar_aliado(unidade: Node2D, aliado: Node2D) -> void:
+	if aliado.curar(unidade.ataque_atual()) > 0.0:
+		_visuais.area(Vector2(aliado.position.x, aliado.position.y + Y_DA_AREA), 34.0, COR_DA_CURA)
+		_avisar(true, "curar", aliado)
+
+
+# A aura chega aos aliados em volta, menos a quem a emite.
+func irradiar(unidade: Node2D) -> void:
+	var origem: Reference = unidade.origem()
+	for aliado in _registro.combatentes_na_area(unidade.lado, unidade.position.x, _px(unidade.dados.aura_raio)):
+		if aliado != unidade:
+			aliado.aplicar_efeito(unidade.dados.aura, origem)
+
+
+# Só tropas e heróis: a fortaleza não sente.
+func explodir(unidade: Node2D) -> void:
+	var raio := _px(unidade.dados.explosao_raio)
+	var origem: Reference = unidade.origem()
+	_visuais.area(Vector2(unidade.position.x, unidade.position.y + Y_DA_AREA), raio, COR_DA_EXPLOSAO)
+	_avisar(true, "explosao", unidade)
+	for alvo in _registro.combatentes_na_area(1 - unidade.lado, unidade.position.x, raio):
+		alvo.receber_golpe(origem, unidade.dados.explosao)
+
+
+# Mostra e faz soar o trajeto de uma investida que ainda vai acontecer.
+func anunciar_investida(unidade: Node2D, sentido: float) -> void:
+	var inicio: float = unidade.position.x + sentido * unidade.meia_largura
+	_visuais.trajeto(unidade, inicio, inicio + sentido * _px(unidade.dados.investida_distancia), unidade.dados.investida_aviso)
+	_avisar(true, "aviso", unidade)
 
 
 func usar(unidade: Node2D, habilidade: Resource) -> bool:

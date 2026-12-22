@@ -1,0 +1,22 @@
+[gd_resource type="Resource" load_steps=3 format=2]
+
+[ext_resource path="res://scripts/modelos/dados_tropa.gd" type="Script" id=1]
+[ext_resource path="res://imagens/personagens/atlas_provisorio.png" type="Texture" id=2]
+
+[resource]
+script = ExtResource( 1 )
+textura = ExtResource( 2 )
+nome = "Curandeiro"
+categoria = "curandeiro"
+custo = 70
+vida_maxima = 130.0
+ataque = 22.0
+defesa = 10.0
+ataques_por_segundo = 0.6
+alcance = 4.0
+movimento = 1.0
+linha_atlas = 22
+meia_largura = 20.0
+escala = 0.85
+distancia_segura = 1.5
+curandeiro = true
