@@ -2,7 +2,7 @@
 
 Jogo 2D de ação e estratégia em rolagem lateral, com temática de fantasia, para Windows. É inspirado no Brave Heroes original, da Com2uS (2013).
 
-**Situação atual:** Fase 2 executada. A primeira batalha é jogável do começo ao fim e o desempenho com IA foi medido. Veja o [ROADMAP.md](ROADMAP.md).
+**Situação atual:** Fase 3 pronta para Ph jogar e avaliar. A batalha de teste tem quatro classes, habilidades, poções e heróis aliados. O benchmark principal desta fase ainda não foi executado. Veja o [ROADMAP.md](ROADMAP.md).
 
 ## Requisitos
 
@@ -17,6 +17,7 @@ Computador de referência: Intel Core i5-2430M, Intel HD Graphics 3000 (driver 9
 1. Abra `C:\Godot\Godot_v3.6.3-stable_win64.exe`.
 2. Clique em **Importar** e escolha `C:\Vlad-Avant-Gard\project.godot`.
 3. Pressione **F5** para executar e clique em **Iniciar batalha de teste**.
+4. Escolha a classe.
 
 Para jogar sem abrir o editor, no PowerShell:
 
@@ -30,9 +31,16 @@ C:\Godot\Godot_v3.6.3-stable_win64.exe --path C:\Vlad-Avant-Gard
 |---|---|
 | A / D ou setas | Mover o herói |
 | Espaço ou J | Atacar (pode segurar) |
-| 1, ou o botão na tela | Recrutar um soldado |
-| R, ou o botão na tela | Reiniciar, depois do fim da batalha |
+| Q e E | Habilidades (X e C estão reservadas para a terceira e a quarta) |
+| F e G | Poção de Vida e Poção de Fúria |
+| 1 e 2 | Recrutar Soldado e Atirador |
+| 3, 4 e 5 | Recrutar os heróis aliados |
+| R | Reiniciar com a mesma classe, depois do fim da batalha |
+| T | Trocar de classe, depois do fim da batalha |
+| 1 a 4, na escolha de classe | Escolher a classe |
 | F11 | Janela ou tela cheia |
+
+Habilidades, poções, recrutamento, reinício e troca de classe também têm botões na tela.
 
 Vença destruindo a fortaleza inimiga. No estágio de teste, você perde se a sua fortaleza cair ou se o herói morrer. Vida, dano, custos e ondas ficam nos arquivos de `dados/`.
 
@@ -42,7 +50,7 @@ Vença destruindo a fortaleza inimiga. No estágio de teste, você perde se a su
 C:\Vlad-Avant-Gard\testes\funcionais\executar.ps1
 ```
 
-Levam cerca de 15 segundos, sem abrir janela. O código de saída é a quantidade de testes reprovados e o log fica em `testes/funcionais/resultados/`.
+São três suítes em paralelo, sem abrir janela: batalha, Fase 3 e partidas completas com cada classe. O código de saída é a quantidade de reprovações e erros e o log fica em `testes/funcionais/resultados/`.
 
 ## Benchmark
 
@@ -52,7 +60,7 @@ Fica em `testes/benchmark/` e não faz parte do jogo. No PowerShell:
 C:\Vlad-Avant-Gard\testes\benchmark\executar.ps1 -Serie curta
 ```
 
-`-Serie longa` executa a sequência completa, de cerca de 17 minutos. Feche navegadores e o Godot antes. O benchmark com IA e combate fica em `testes/benchmark_ia/` e aceita as mesmas séries e também `-Serie media`, de menos de 5 minutos. Metodologia e resultados: [docs/desempenho.md](docs/desempenho.md).
+`-Serie longa` executa a sequência completa, de cerca de 17 minutos. Feche navegadores e o Godot antes. O benchmark com IA e combate fica em `testes/benchmark_ia/` e aceita as mesmas séries e também `-Serie media`, de menos de 5 minutos. Com `-Completo`, inclui habilidades, projéteis e heróis aliados. Metodologia e resultados: [docs/desempenho.md](docs/desempenho.md).
 
 ## Documentação
 

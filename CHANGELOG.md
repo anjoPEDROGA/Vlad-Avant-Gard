@@ -1,5 +1,29 @@
 # Alterações
 
+## Fase 3 (implementada em 21/12/2026, aguardando avaliação de Ph)
+
+### Adicionado
+- Classes Guerreiro, Mago, Arqueiro e Sacerdote, com duas habilidades cada. A lista de habilidades não tem tamanho fixo e foi testada com quatro.
+- Efeitos combináveis: dano, cura, reforço, lentidão e escudo.
+- Projéteis reaproveitados, com limite nos dados do estágio.
+- Heróis aliados recrutados com ouro, com IA própria.
+- Poção de Vida e Poção de Fúria.
+- Atirador e inimigo resistente, este misturado nas ondas.
+- Tela de escolha de classe e botão "Trocar classe" no fim da batalha.
+- HUD com recargas, poções, custos e motivo de cada bloqueio.
+- 20 testes da Fase 3 e 5 de partida completa. A execução agora roda três suítes em paralelo.
+- Cenário `-Completo` no benchmark com IA. Só a checagem curta foi executada.
+
+### Alterado
+- O herói provisório da Fase 2 virou o Guerreiro, com os mesmos valores (`dados/unidades/heroi_provisorio.tres` passou para `dados/classes/guerreiro.tres`).
+- O HUD se atualiza no máximo uma vez por quadro, em vez de uma vez por morte ou recrutamento.
+- O jogador simulado usa heróis aliados, habilidades e poções. Só com soldados, ele perdia para as novas ondas.
+
+### Corrigido durante a fase
+- Duas habilidades pedidas no mesmo instante: a segunda apagava a primeira. Agora saem em sequência.
+- Erro no HUD quando o herói morria em um estágio que não termina com a morte dele.
+- Risco fino na tela, vindo de um desenho encostado na borda da célula do atlas.
+
 ## Fase 2 (executada em 21/12/2026)
 
 ### Adicionado

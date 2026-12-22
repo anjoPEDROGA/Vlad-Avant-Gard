@@ -131,7 +131,46 @@ Nenhum quadro passou de 33,3 ms, não houve travamentos nem erros, e foram 22 dr
 - **Memória:** cerca de 18 a 23 MB a mais, física e reservada.
 - O limite de 64 unidades continua adequado. Habilidades, efeitos e áudio ainda vão somar custo.
 
-### Limitações
+### Limitações da Fase 2
 
 - Uma rodada curta por configuração não mostra o efeito de aquecimento em sessões longas.
 - Quem luta é a linha de frente: em média, só cerca de 5 unidades estavam no meio de um golpe em cada instante amostrado. As demais andavam ou esperavam na fila, com a IA ativa.
+
+## Fase 3: checagem curta em janela, 21/12/2026, 23h42
+
+**Não é o benchmark principal da fase**, que ainda não foi executado. São 10 a 12 segundos por linha, em janela de 1366x749, com o cenário `-Completo`: Mago usando habilidades, três heróis aliados, atiradores e inimigos resistentes. Soldados e inimigos tinham 40 de vida, para haver muitas mortes. O Edge estava aberto em segundo plano.
+
+| Unidades | Vsync | FPS médio | Menor | p99 (ms) | Pior (ms) | Simulação média / pior (ms) |
+|---|---|---|---|---|---|---|
+| 32 | Não | 155,86 | 148,46 | 8,41 | 13,12 | 1,647 / 5,56 |
+| 48 | Não | 143,22 | 133,49 | 8,91 | 11,89 | 2,177 / 7,29 |
+| 64 | Não | 133,67 | 125,39 | 9,82 | 12,49 | 2,726 / 7,59 |
+| 64 | Sim | 58,97 | 58,62 | 17,63 | 17,68 | 2,239 / 7,69 |
+
+Dados brutos em `testes/benchmark_ia/resultados/20261221-2342-curta/`.
+
+### Por que ficou 0,7 FPS abaixo da Fase 2 com vsync
+
+Medições avulsas de 8 a 12 segundos, feitas em seguida e sem dados brutos salvos:
+
+| Cenário | Tela | FPS médio | Pior (ms) |
+|---|---|---|---|
+| Fase 1, 64 unidades | cheia | 59,73 | 17,57 |
+| Fase 2 no código atual, 64 unidades | cheia | 59,41 | 17,68 |
+| Fase 3 completo, 32 unidades | cheia | 59,00 | 17,73 |
+| Fase 3 completo, 64 unidades | cheia | 58,93 | 17,76 |
+| Fase 1, 64 unidades | janela | 59,67 | 17,50 |
+
+- **Nenhum quadro foi perdido:** um quadro perdido levaria cerca de 33 ms, e o pior levou 17,76 ms.
+- **Não é falta de capacidade:** sem vsync, o mesmo cenário passa de 125 FPS.
+- **Não depende da quantidade:** 32 e 64 unidades deram praticamente o mesmo valor.
+- **A causa exata não foi isolada.** O benchmark principal deve confirmar se a diferença se mantém.
+
+### Corrigido nesta checagem
+
+Na primeira execução (`20261221-2340-curta`), o pior quadro com vsync foi de 34,12 ms e a simulação chegou a 16,91 ms. O HUD era refeito a cada morte ou recrutamento, várias vezes no mesmo quadro. Agora é refeito no máximo uma vez por quadro. O pior quadro caiu para 17,68 ms e o pior caso da simulação para 7,69 ms.
+
+### Observações
+
+- Sem vsync, o FPS é cerca de 40% menor que o da Fase 2 com 64 unidades. Os cenários e o modo de tela são diferentes, então a comparação é só uma indicação. Os draw calls passaram de 22 para 38.
+- Ao alternar com F11, o primeiro segundo cai para perto de 50 FPS e volta ao normal em seguida.
