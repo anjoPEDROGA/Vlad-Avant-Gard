@@ -1,6 +1,6 @@
 # Alterações
 
-## Fase 1 (executada em 21/12/2026, aguardando aprovação)
+## Fase 1 (concluída e aprovada em 21/12/2026)
 
 ### Adicionado
 - `project.godot` para o Godot 3.6.3: GLES2, 1366x768, esticamento "2d" com proporção preservada, vsync e batching ligados.
