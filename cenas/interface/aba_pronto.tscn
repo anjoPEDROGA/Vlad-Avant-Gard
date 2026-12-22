@@ -1,7 +1,8 @@
-[gd_scene load_steps=3 format=2]
+[gd_scene load_steps=4 format=2]
 
 [ext_resource path="res://cenas/interface/tema.tres" type="Theme" id=1]
 [ext_resource path="res://scripts/telas/aba_pronto.gd" type="Script" id=2]
+[ext_resource path="res://scripts/telas/seletor_de_herois.gd" type="Script" id=3]
 
 [node name="Pronto" type="Control"]
 margin_right = 1366.0
@@ -9,11 +10,29 @@ margin_bottom = 768.0
 theme = ExtResource( 1 )
 script = ExtResource( 2 )
 
+[node name="Escolha" type="Label" parent="."]
+margin_left = 60.0
+margin_top = 114.0
+margin_right = 1306.0
+margin_bottom = 132.0
+align = 0
+valign = 1
+autowrap = true
+text = "Quem você vai controlar? Os outros podem ser chamados como aliados."
+
+[node name="Seletor" type="HBoxContainer" parent="."]
+margin_left = 60.0
+margin_top = 138.0
+margin_right = 1306.0
+margin_bottom = 190.0
+custom_constants/separation = 12
+script = ExtResource( 3 )
+
 [node name="Resumo" type="Panel" parent="."]
 margin_left = 60.0
-margin_top = 140.0
+margin_top = 204.0
 margin_right = 660.0
-margin_bottom = 560.0
+margin_bottom = 600.0
 
 [node name="Estagio" type="Label" parent="Resumo"]
 margin_left = 24.0
@@ -29,16 +48,16 @@ custom_colors/font_color = Color( 1, 0.88, 0.45, 1 )
 margin_left = 24.0
 margin_top = 54.0
 margin_right = 576.0
-margin_bottom = 404.0
+margin_bottom = 388.0
 align = 0
 valign = 0
 autowrap = true
 
 [node name="Pocoes" type="Panel" parent="."]
 margin_left = 680.0
-margin_top = 140.0
+margin_top = 204.0
 margin_right = 1306.0
-margin_bottom = 560.0
+margin_bottom = 600.0
 
 [node name="Titulo" type="Label" parent="Pocoes"]
 margin_left = 24.0
@@ -55,14 +74,14 @@ text = "Poções, pagas com o ouro da batalha"
 margin_left = 24.0
 margin_top = 64.0
 margin_right = 602.0
-margin_bottom = 404.0
+margin_bottom = 388.0
 align = 0
 valign = 0
 autowrap = true
 
 [node name="Iniciar" type="Button" parent="."]
 margin_left = 483.0
-margin_top = 582.0
+margin_top = 616.0
 margin_right = 883.0
-margin_bottom = 646.0
+margin_bottom = 676.0
 text = "Iniciar batalha"

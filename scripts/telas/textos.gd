@@ -1,19 +1,65 @@
 extends Reference
-# Textos de atributos e habilidades, comuns às telas.
+# Textos, figura e barra de XP dos heróis, comuns às telas.
+
+const REGRAS := preload("res://dados/regras.tres")
+const Habilidades := preload("res://scripts/batalha/habilidades.gd")
+const QUADRO_PARADO := 12
 
 
 static func numero(valor: float) -> String:
 	return ("%.1f" % valor).trim_suffix(".0").replace(".", ",")
 
 
-static func atributos(classe: Resource) -> String:
+static func atributos(dados: Resource) -> String:
 	return "Vida: %d      ATK: %s      DEF: %s\nMana: %s por segundo\nAtaques: %s por segundo\nAlcance: %s      Movimento: %s" % [
-		classe.vida_maxima, numero(classe.ataque), numero(classe.defesa), numero(classe.regeneracao_mana),
-		numero(classe.ataques_por_segundo), numero(classe.alcance), numero(classe.movimento_protagonista)]
+		dados.vida_no_nivel(dados.nivel), numero(dados.ataque_no_nivel(dados.nivel)), numero(REGRAS.defesa(dados.defesa, dados.nivel)),
+		numero(dados.regeneracao_no_nivel(dados.nivel)), numero(dados.ataques_por_segundo), numero(dados.alcance), numero(dados.movimento_protagonista)]
 
 
-# `recarga`: a de verdade, já com as reduções.
-static func custo(habilidade: Resource, recarga: float) -> String:
+# Um atributo por linha, com o valor do próximo nível.
+static func atributos_e_proximo(dados: Resource) -> String:
+	var colunas := []
+	for nivel in [dados.nivel, dados.nivel + 1]:
+		colunas.append([str(dados.vida_no_nivel(nivel)), numero(dados.ataque_no_nivel(nivel)),
+			numero(REGRAS.defesa(dados.defesa, nivel)), "%.2f" % dados.regeneracao_no_nivel(nivel)])
+	var linhas := PoolStringArray()
+	var nomes := ["Vida", "ATK", "DEF", "Mana por segundo"]
+	for i in nomes.size():
+		var linha := "%s: %s" % [nomes[i], colunas[0][i].replace(".", ",")]
+		if dados.nivel < REGRAS.nivel_maximo:
+			linha += "   (nível %d: %s)" % [dados.nivel + 1, colunas[1][i].replace(".", ",")]
+		linhas.append(linha)
+	linhas.append("Ataques por segundo: %s     Alcance: %s     Movimento: %s" % [
+		numero(dados.ataques_por_segundo), numero(dados.alcance), numero(dados.movimento_protagonista)])
+	return linhas.join("\n")
+
+
+# Custo e recarga de verdade, já com as reduções.
+static func custo(dados: Resource, indice: int) -> String:
+	var habilidade: Resource = dados.habilidades[indice]
 	if habilidade.ultimate:
 		return "Ultimate"
-	return "%d de Mana, %s s" % [habilidade.mana, numero(recarga)]
+	return "%d de Mana, %s s" % [habilidade.mana, numero(Habilidades.new(dados, dados.nivel).recarga_total(indice))]
+
+
+static func nome_e_estado(habilidade: Resource, nivel_do_heroi: int, nivel: int) -> String:
+	if nivel_do_heroi < habilidade.nivel_desbloqueio:
+		return "%s: bloqueada até o nível %d" % [habilidade.nome, habilidade.nivel_desbloqueio]
+	return "%s: nível %d de %d" % [habilidade.nome, nivel, REGRAS.nivel_maximo_da_habilidade()]
+
+
+static func mostrar_figura(figura: Sprite, dados: Resource) -> void:
+	figura.texture = dados.textura
+	figura.hframes = 8
+	figura.vframes = 18
+	figura.frame = dados.linha_atlas * 8 + QUADRO_PARADO
+
+
+# XP dentro do nível atual.
+static func mostrar_xp(barra: ProgressBar, xp: int) -> void:
+	var nivel: int = REGRAS.nivel_com_xp(xp)
+	var maximo: bool = nivel >= REGRAS.nivel_maximo
+	var inicio: int = REGRAS.xp_do_nivel(nivel)
+	barra.max_value = 1 if maximo else REGRAS.xp_do_nivel(nivel + 1) - inicio
+	barra.value = 1 if maximo else xp - inicio
+	barra.get_node("Valor").text = "Nível máximo" if maximo else "%d / %d de XP" % [xp - inicio, barra.max_value]

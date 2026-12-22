@@ -18,7 +18,8 @@ duracao = 0.0
 [resource]
 script = ExtResource( 1 )
 nome = "Investida"
-descricao = "Avança e causa 150% do ATK em quem estiver no caminho, empurrando."
+descricao = "Avança até o primeiro inimigo, causa {efeito} do ATK e o empurra."
+aprimora = 0
 ultimate = false
 nivel_desbloqueio = 1
 mana = 20.0
@@ -29,6 +30,7 @@ alcance = 3.0
 raio = 0.0
 efeitos = [ SubResource( 1 ), SubResource( 2 ) ]
 efeitos_proprios = [  ]
+exige_alvo = true
 cor = Color( 1, 0.75, 0.35, 1 )
 som = "investida"
 deslocamento = 3.0

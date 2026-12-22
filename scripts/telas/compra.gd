@@ -1,5 +1,5 @@
 extends Reference
-# Textos de compra e proteção contra clique duplo, comuns à loja e ao herói.
+# Textos de compra e proteção contra clique duplo, para as telas que vendem.
 
 const INTERVALO := 300 # milissegundos entre duas compras
 const Servico := preload("res://scripts/servicos/campanha.gd")
@@ -7,6 +7,7 @@ const RESPOSTAS := {
 	Servico.Compra.OK: "",
 	Servico.Compra.SEM_MOEDAS: "Moedas insuficientes.",
 	Servico.Compra.NO_LIMITE: "Você já chegou ao máximo.",
+	Servico.Compra.BLOQUEADA: "O herói ainda não tem nível para esta habilidade.",
 	Servico.Compra.INDISPONIVEL: "Indisponível.",
 }
 

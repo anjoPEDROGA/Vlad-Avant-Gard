@@ -6,7 +6,7 @@ extends Node2D
 signal encerrada(resultado)
 
 enum Estado { AGUARDANDO, EM_ANDAMENTO, VITORIA, DERROTA }
-enum RespostaHabilidade { OK, ENCERRADA, INDISPONIVEL, HEROI_MORTO, RECARGA, SEM_MANA, SEM_CARGA, SEM_ALVO }
+enum RespostaHabilidade { OK, ENCERRADA, INDISPONIVEL, HEROI_MORTO, RECARGA, SEM_MANA, SEM_CARGA, SEM_ALVO, BLOQUEADA }
 
 const Resultado := preload("res://scripts/modelos/resultado_da_batalha.gd")
 const Registro := preload("res://scripts/batalha/registro_combatentes.gd")
@@ -52,7 +52,7 @@ var heroi: Node2D
 var resultado: Reference
 
 var _tempo := 0.0
-var _nivel_dos_herois := 1
+var _tudo_liberado := false
 var _criadas := 0
 var _abates := 0
 var _caidas := [] # unidades mortas, ainda na animação de morte
@@ -68,8 +68,8 @@ func iniciar(pedido: Reference) -> void:
 	registro = Registro.new()
 	economia = Economia.new()
 	economia.renda = REGRAS.ouro_por_segundo
-	_nivel_dos_herois = pedido.nivel
-	recrutamento = Recrutamento.new(estagio, economia, registro, pedido.classe)
+	_tudo_liberado = pedido.tudo_liberado
+	recrutamento = Recrutamento.new(estagio, economia, registro, pedido.aliados)
 	recrutamento.connect("soldado_recrutado", self, "_criar_com_ia", [Combatente.JOGADOR])
 	recrutamento.connect("heroi_recrutado", self, "_criar_heroi_aliado")
 	pocoes = Pocoes.new(estagio.pocoes, economia)
@@ -83,7 +83,7 @@ func iniciar(pedido: Reference) -> void:
 	comandante.connect("inimigo_pedido", self, "_criar_com_ia", [Combatente.INIMIGO])
 	_criar_fortaleza(Combatente.JOGADOR, MARGEM_FORTALEZA, estagio.vida_da_fortaleza(false))
 	_criar_fortaleza(Combatente.INIMIGO, estagio.largura_campo - MARGEM_FORTALEZA, estagio.vida_da_fortaleza(true))
-	_criar_heroi(pedido.classe)
+	_criar_heroi(pedido.protagonista)
 	economia.ganhar(estagio.ouro_inicial, "inicial")
 	_camera.largura_campo = estagio.largura_campo
 	_camera.heroi = heroi
@@ -147,6 +147,8 @@ func usar_habilidade(indice: int) -> int:
 	match heroi.habilidades.situacao(indice, heroi.mana_reservada()):
 		Habilidades.Situacao.INEXISTENTE:
 			return RespostaHabilidade.INDISPONIVEL
+		Habilidades.Situacao.BLOQUEADA:
+			return RespostaHabilidade.BLOQUEADA
 		Habilidades.Situacao.RECARGA:
 			return RespostaHabilidade.RECARGA
 		Habilidades.Situacao.SEM_MANA:
@@ -199,17 +201,18 @@ func _criar_fortaleza(lado: int, x: float, vida: float) -> void:
 
 
 func _criar_heroi(classe: Resource) -> void:
-	heroi = _criar_unidade(classe, Combatente.JOGADOR, ControleHeroi.new(), Unidade.FILEIRA_HEROI, _nivel_dos_herois)
+	heroi = _criar_unidade(classe, Combatente.JOGADOR, ControleHeroi.new(), Unidade.FILEIRA_HEROI, classe.nivel)
+	heroi.habilidades.tudo_liberado = _tudo_liberado
 	heroi.velocidade = classe.movimento_protagonista * REGRAS.pixels_por_movimento
 	heroi.position.x += 60.0
 	heroi.destacar(COR_DO_JOGADOR)
 
 
 func _criar_heroi_aliado(classe: Resource) -> void:
-	_criar_com_ia(classe, Combatente.JOGADOR, _nivel_dos_herois)
+	_criar_com_ia(classe, Combatente.JOGADOR, classe.nivel).habilidades.tudo_liberado = _tudo_liberado
 
 
-# Tropas dos dois lados usam o nível do estágio; a escala é só dos inimigos.
+# Heróis usam o próprio nível. Tropas dos dois lados usam o nível do estágio; a escala é só dos inimigos.
 func _criar_com_ia(dados: Resource, lado: int, nivel: int = estagio.nivel()) -> Node2D:
 	# Oito instantes diferentes de decisão, espalhados dentro do intervalo.
 	var atraso := (_criadas % 8) / 8.0 * ControleIA.INTERVALO_DECISAO
@@ -287,6 +290,9 @@ func _encerrar(vitoria: bool, motivo: String) -> void:
 	resultado.duracao = _tempo
 	resultado.inimigos_eliminados = _abates
 	resultado.pocoes_usadas = pocoes.usadas.duplicate()
+	for classe in recrutamento.comprados:
+		if classe.heroi != null:
+			resultado.aliados_comprados.append(classe.heroi.id)
 	for i in heroi.habilidades.lista.size():
 		if heroi.habilidades.lista[i].ultimate:
 			resultado.ultimates_usadas += heroi.habilidades.usos[i]

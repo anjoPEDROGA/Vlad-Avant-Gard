@@ -12,7 +12,8 @@ duracao = 0.0
 [resource]
 script = ExtResource( 1 )
 nome = "Julgamento"
-descricao = "170% do ATK em área à frente."
+descricao = "{efeito} do ATK em área à frente."
+aprimora = 0
 ultimate = false
 nivel_desbloqueio = 7
 mana = 35.0

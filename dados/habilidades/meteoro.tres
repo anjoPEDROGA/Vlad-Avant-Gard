@@ -12,7 +12,8 @@ duracao = 0.0
 [resource]
 script = ExtResource( 1 )
 nome = "Meteoro"
-descricao = "400% do ATK em uma área grande."
+descricao = "{efeito} do ATK em uma área grande."
+aprimora = 0
 ultimate = true
 nivel_desbloqueio = 10
 mana = 0.0

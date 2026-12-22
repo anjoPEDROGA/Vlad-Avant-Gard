@@ -12,7 +12,8 @@ duracao = 0.0
 [resource]
 script = ExtResource( 1 )
 nome = "Giro"
-descricao = "Causa 120% do ATK em volta."
+descricao = "Causa {efeito} do ATK em volta."
+aprimora = 0
 ultimate = false
 nivel_desbloqueio = 7
 mana = 25.0

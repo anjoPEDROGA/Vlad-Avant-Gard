@@ -3,15 +3,15 @@ extends Node
 # pedem alterações daqui e não guardam cópia. Toda alteração é gravada na hora.
 
 signal alterada
-signal comprado # melhoria
+signal comprado # aprimoramento
 
-enum Compra { OK, SEM_MOEDAS, NO_LIMITE, INDISPONIVEL }
+enum Compra { OK, SEM_MOEDAS, NO_LIMITE, BLOQUEADA, INDISPONIVEL }
 enum EstadoDoEstagio { BLOQUEADO, LIBERADO, VENCIDO }
 
 const DADOS := preload("res://dados/campanha.tres")
 const Perfil := preload("res://scripts/modelos/perfil.gd")
 const Pedido := preload("res://scripts/modelos/pedido_de_batalha.gd")
-const Melhoria := preload("res://scripts/modelos/dados_melhoria.gd")
+const REGRAS := preload("res://dados/regras.tres")
 
 var perfil: Reference # Perfil; nulo fora da campanha
 var espaco := 0
@@ -32,9 +32,13 @@ func _notification(aviso: int) -> void:
 		_gravar()
 
 
-func novo_jogo(novo_espaco: int, classe: Resource) -> void:
+# `heroi` é só o primeiro protagonista: os iniciais já vêm todos.
+func novo_jogo(novo_espaco: int, heroi: Resource) -> void:
 	perfil = Perfil.new()
-	perfil.classe = classe.id
+	for inicial in DADOS.herois:
+		if inicial.inicial:
+			perfil.desbloquear(inicial)
+	perfil.protagonista = heroi.id
 	perfil.moedas = DADOS.moedas_iniciais
 	_abrir(novo_espaco)
 	_gravar()
@@ -96,69 +100,87 @@ func estagio() -> Resource:
 	return DADOS.estagios[estagio_escolhido]
 
 
-# --- herói ---
+# --- heróis ---
 
-func nivel(melhoria: Resource) -> int:
-	return perfil.melhorias.get(melhoria.id, 0)
+# Os desbloqueados, na ordem da campanha.
+func herois() -> Array:
+	var lista := []
+	for heroi in DADOS.herois:
+		if perfil.herois.has(heroi.id):
+			lista.append(heroi)
+	return lista
 
 
-func verificar_melhoria(melhoria: Resource) -> int:
-	if not melhoria in DADOS.melhorias:
+func protagonista() -> Resource:
+	return DADOS.buscar(DADOS.herois, perfil.protagonista)
+
+
+func escolher_protagonista(id: String) -> bool:
+	if not perfil.herois.has(id):
+		return false
+	if id != perfil.protagonista:
+		perfil.protagonista = id
+		_alterar()
+	return true
+
+
+# O herói como ele entra em batalha hoje: cópia, com nível e aprimoramentos.
+func ficha(id: String) -> Resource:
+	return DADOS.buscar(DADOS.herois, id).em_batalha(perfil.nivel(id), perfil.herois[id].habilidades)
+
+
+func verificar_aprimoramento(id: String, indice: int) -> int:
+	if not perfil.herois.has(id) or indice < 0 or indice >= perfil.herois[id].habilidades.size():
 		return Compra.INDISPONIVEL
-	if nivel(melhoria) >= melhoria.custos.size():
+	if perfil.nivel(id) < DADOS.buscar(DADOS.herois, id).classe.habilidades[indice].nivel_desbloqueio:
+		return Compra.BLOQUEADA
+	var preco := preco_do_aprimoramento(id, indice)
+	if preco == 0:
 		return Compra.NO_LIMITE
-	return Compra.OK if perfil.moedas >= melhoria.custos[nivel(melhoria)] else Compra.SEM_MOEDAS
+	return Compra.OK if perfil.moedas >= preco else Compra.SEM_MOEDAS
 
 
-func melhorar(melhoria: Resource) -> int:
-	var resposta := verificar_melhoria(melhoria)
+# 0 no nível máximo.
+func preco_do_aprimoramento(id: String, indice: int) -> int:
+	var atual: int = perfil.herois[id].habilidades[indice]
+	return REGRAS.custos_do_aprimoramento[atual - 1] if atual < REGRAS.nivel_maximo_da_habilidade() else 0
+
+
+func aprimorar(id: String, indice: int) -> int:
+	var resposta := verificar_aprimoramento(id, indice)
 	if resposta == Compra.OK:
-		perfil.moedas -= melhoria.custos[nivel(melhoria)]
-		perfil.melhorias[melhoria.id] = nivel(melhoria) + 1
+		perfil.moedas -= preco_do_aprimoramento(id, indice)
+		perfil.herois[id].habilidades[indice] += 1
 		_alterar()
 		emit_signal("comprado")
 	return resposta
 
 
-func classe_original() -> Resource:
-	return DADOS.buscar(DADOS.classes, perfil.classe)
-
-
-# Cópia da classe com as melhorias do perfil. Os dados originais não mudam.
-# Com `previa`, mostra como ficaria com mais um nível daquela melhoria.
-func classe_melhorada(previa: Resource = null) -> Resource:
-	var classe: Resource = classe_original().duplicate()
-	for melhoria in DADOS.melhorias:
-		var bonus: float = melhoria.bonus(nivel(melhoria) + int(melhoria == previa))
-		match melhoria.atributo:
-			Melhoria.Atributo.VIDA:
-				classe.vida_maxima = round(classe.vida_maxima * (1.0 + bonus))
-			Melhoria.Atributo.ATAQUE:
-				classe.ataque *= 1.0 + bonus
-			Melhoria.Atributo.RECARGA:
-				classe.reducao_recarga = min(classe.reducao_recarga + bonus, classe.teto_reducao_recarga)
-	return classe
-
-
 # --- batalha ---
 
 func montar_pedido() -> Reference:
-	_pedido_aberto = Pedido.new(estagio(), classe_melhorada())
+	var aliados := []
+	for heroi in herois():
+		if heroi.id != perfil.protagonista:
+			aliados.append(ficha(heroi.id))
+	_pedido_aberto = Pedido.new(estagio(), ficha(perfil.protagonista), aliados)
 	return _pedido_aberto
 
 
 # Aplica e grava o resultado antes de qualquer tela mostrá-lo. Só vale uma vez
 # por pedido: repetir a chamada não rende nada.
 func aplicar_resultado(pedido: Reference, resultado: Reference) -> Dictionary:
-	var recompensa := {"moedas": 0, "primeira_vitoria": false, "liberado": ""}
+	var recompensa := {"moedas": 0, "primeira_vitoria": false, "liberado": "", "herois": []}
 	if pedido == null or pedido != _pedido_aberto:
 		return recompensa
 	_pedido_aberto = null
 	if resultado.vitoria:
 		var id: String = pedido.estagio.id
 		recompensa.primeira_vitoria = not id in perfil.vencidos
-		recompensa.moedas = pedido.estagio.recompensa_primeira if recompensa.primeira_vitoria else pedido.estagio.recompensa_repetida
+		recompensa.moedas = pedido.estagio.moedas(recompensa.primeira_vitoria)
 		perfil.moedas = int(min(perfil.moedas + recompensa.moedas, Perfil.MAXIMO_DE_MOEDAS))
+		recompensa.herois = _dar_xp(pedido, resultado, pedido.estagio.xp(recompensa.primeira_vitoria))
+		perfil.registrar_vitoria(id, pedido.protagonista.id)
 		if recompensa.primeira_vitoria:
 			perfil.vencidos.append(id)
 			var seguinte: int = DADOS.estagios.find(pedido.estagio) + 1
@@ -167,6 +189,19 @@ func aplicar_resultado(pedido: Reference, resultado: Reference) -> Dictionary:
 				estagio_escolhido = seguinte
 	_alterar()
 	return recompensa
+
+
+# Todos os participantes recebem a XP inteira. Quem começou a batalha abaixo do
+# protagonista ganha mais, até chegar ao nível com que ele entrou.
+func _dar_xp(pedido: Reference, resultado: Reference, xp: int) -> Array:
+	var lista := []
+	var alvo: int = pedido.protagonista.nivel
+	for id in [pedido.protagonista.heroi.id] + resultado.aliados_comprados:
+		var antes: int = perfil.herois[id].xp
+		var ganho: int = REGRAS.xp_de_quem_alcanca(xp, antes, alvo)
+		perfil.herois[id].xp = int(min(antes + ganho, REGRAS.xp_maxima()))
+		lista.append({"id": id, "antes": antes, "depois": perfil.herois[id].xp, "com_bonus": ganho > xp})
+	return lista
 
 
 # --- lore ---

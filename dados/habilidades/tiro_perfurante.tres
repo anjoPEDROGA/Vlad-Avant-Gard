@@ -21,7 +21,8 @@ escala = 1.6
 [resource]
 script = ExtResource( 1 )
 nome = "Perfurante"
-descricao = "Atravessa todos em linha: 160% do ATK em cada."
+descricao = "Atravessa todos em linha: {efeito} do ATK em cada."
+aprimora = 0
 ultimate = false
 nivel_desbloqueio = 1
 mana = 25.0

@@ -18,7 +18,8 @@ duracao = 5.0
 [resource]
 script = ExtResource( 1 )
 nome = "Muralha"
-descricao = "Recebe 40% menos dano e provoca os inimigos próximos por 5 s."
+descricao = "Recebe {efeito} menos dano e provoca os inimigos próximos por 5 s."
+aprimora = 3
 ultimate = false
 nivel_desbloqueio = 3
 mana = 30.0

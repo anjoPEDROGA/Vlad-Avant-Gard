@@ -12,7 +12,8 @@ duracao = 0.0
 [resource]
 script = ExtResource( 1 )
 nome = "Cura"
-descricao = "Cura 350% do ATK no aliado mais ferido por perto, você incluído."
+descricao = "Cura {efeito} do ATK no aliado mais ferido por perto, você incluído."
+aprimora = 1
 ultimate = false
 nivel_desbloqueio = 1
 mana = 30.0

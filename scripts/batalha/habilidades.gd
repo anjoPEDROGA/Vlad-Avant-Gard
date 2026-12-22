@@ -2,7 +2,7 @@ extends Reference
 # Habilidades de uma unidade, a recarga de cada uma, a Mana e a barra da
 # Ultimate. Aceita qualquer quantidade de habilidades.
 
-enum Situacao { PRONTA, INEXISTENTE, RECARGA, SEM_MANA, SEM_CARGA }
+enum Situacao { PRONTA, INEXISTENTE, BLOQUEADA, RECARGA, SEM_MANA, SEM_CARGA }
 
 const REGRAS := preload("res://dados/regras.tres")
 const CARGA_CHEIA := 100.0
@@ -12,15 +12,18 @@ var mana := 0.0
 var mana_maxima := 0.0
 var carga := 0.0 # da Ultimate, de 0 a 100
 var usos := [] # quantas vezes cada uma foi usada
+var tudo_liberado := false # ignora o nível exigido; só na batalha de teste
 
 var _dados: Resource
+var _nivel := 1
 var _recargas := []
 var _reducao := 0.0
 var _tempo_em_combate := 0.0
 
 
-func _init(dados: Resource) -> void:
+func _init(dados: Resource, nivel: int) -> void:
 	_dados = dados
+	_nivel = nivel
 	lista = dados.habilidades
 	_reducao = clamp(dados.reducao_recarga, 0.0, dados.teto_reducao_recarga)
 	if not lista.empty():
@@ -34,7 +37,7 @@ func _init(dados: Resource) -> void:
 func avancar(delta: float) -> void:
 	if lista.empty():
 		return
-	mana = min(mana_maxima, mana + _dados.regeneracao_mana * delta)
+	mana = min(mana_maxima, mana + _dados.regeneracao_no_nivel(_nivel) * delta)
 	if _tempo_em_combate > 0.0:
 		_carregar(REGRAS.carga_em_combate * min(delta, _tempo_em_combate))
 		_tempo_em_combate = max(0.0, _tempo_em_combate - delta)
@@ -47,10 +50,16 @@ func existe(indice: int) -> bool:
 	return indice >= 0 and indice < lista.size()
 
 
+func liberada(indice: int) -> bool:
+	return tudo_liberado or _nivel >= lista[indice].nivel_desbloqueio
+
+
 # `reservada`: Mana de outros pedidos que ainda vão sair.
 func situacao(indice: int, reservada := 0.0) -> int:
 	if not existe(indice):
 		return Situacao.INEXISTENTE
+	if not liberada(indice):
+		return Situacao.BLOQUEADA
 	if lista[indice].ultimate:
 		return Situacao.PRONTA if carga >= CARGA_CHEIA else Situacao.SEM_CARGA
 	if _recargas[indice] > 0.0:
@@ -67,7 +76,7 @@ func recarga(indice: int) -> float:
 
 
 func recarga_total(indice: int) -> float:
-	return lista[indice].recarga * (1.0 - _reducao)
+	return lista[indice].recarga * (1.0 - _reducao) * (1.0 - _dados.reducao_da_campanha)
 
 
 func gastar(indice: int) -> void:
@@ -101,5 +110,9 @@ func carregar_por(motivo: int, vezes := 1) -> void:
 		_carregar(_dados.carga_extra * vezes)
 
 
+# Sem a Ultimate liberada, a barra fica vazia.
 func _carregar(quantia: float) -> void:
-	carga = min(CARGA_CHEIA, carga + quantia)
+	for i in lista.size():
+		if lista[i].ultimate and liberada(i):
+			carga = min(CARGA_CHEIA, carga + quantia)
+			return

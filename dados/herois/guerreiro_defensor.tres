@@ -1,0 +1,17 @@
+[gd_resource type="Resource" load_steps=3 format=2]
+
+[ext_resource path="res://scripts/modelos/dados_heroi.gd" type="Script" id=1]
+[ext_resource path="res://dados/classes/guerreiro.tres" type="Resource" id=2]
+
+[resource]
+script = ExtResource( 1 )
+id = "guerreiro_defensor"
+nome = "Branoc"
+classe = ExtResource( 2 )
+estilo = "Defensor"
+historia = "Guardava o vau quando a primeira fortaleza caiu. Ficou sozinho no meio da ponte até a última família passar, e desde então não recuou de mais nenhuma."
+inicial = true
+variacao_vida = 0.0
+variacao_ataque = 0.0
+variacao_defesa = 0.0
+variacao_regeneracao = 0.0

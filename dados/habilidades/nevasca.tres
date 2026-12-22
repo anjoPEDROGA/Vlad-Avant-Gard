@@ -18,7 +18,8 @@ duracao = 4.0
 [resource]
 script = ExtResource( 1 )
 nome = "Nevasca"
-descricao = "80% do ATK em área e 40% de lentidão por 4 s."
+descricao = "{efeito} do ATK em área e 40% de lentidão por 4 s."
+aprimora = 0
 ultimate = false
 nivel_desbloqueio = 3
 mana = 60.0

@@ -54,7 +54,7 @@ var _habilidades_pedidas := []
 var _barra: Node2D
 
 
-# `escala` multiplica vida e ATK, nunca a DEF, que cresce com o nível.
+# `escala` é a do estágio: multiplica vida e ATK, nunca a DEF.
 func configurar(novos_dados: Resource, novo_lado: int, nivel: int, escala: float, novo_registro: Reference, novo_controle: Reference, novo_executor: Reference) -> void:
 	dados = novos_dados
 	lado = novo_lado
@@ -63,11 +63,11 @@ func configurar(novos_dados: Resource, novo_lado: int, nivel: int, escala: float
 	executor = novo_executor
 	efeitos = EfeitosAtivos.new()
 	efeitos.connect("alterados", self, "_ao_alterar_efeitos")
-	habilidades = Habilidades.new(dados)
+	habilidades = Habilidades.new(dados, nivel)
 	direcao = 1.0 if lado == JOGADOR else -1.0
 	meia_largura = dados.meia_largura
-	definir_vida(dados.vida_maxima * escala)
-	ataque = dados.ataque * escala
+	definir_vida(dados.vida_no_nivel(nivel) * escala)
+	ataque = dados.ataque_no_nivel(nivel) * escala
 	defesa = REGRAS.defesa(dados.defesa, nivel)
 	k = REGRAS.k(nivel)
 	alcance = dados.alcance * REGRAS.pixels_por_alcance

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" load_steps=3 format=2]
+
+[ext_resource path="res://scripts/modelos/dados_heroi.gd" type="Script" id=1]
+[ext_resource path="res://dados/classes/clerigo.tres" type="Resource" id=2]
+
+[resource]
+script = ExtResource( 1 )
+id = "clerigo_curandeiro"
+nome = "Odran"
+classe = ExtResource( 2 )
+estilo = "Curandeiro"
+historia = "Enterrou gente demais no inverno das cinzas. Trocou o sino da capela por um cajado e jurou chegar antes da próxima cova."
+inicial = true
+variacao_vida = 0.0
+variacao_ataque = 0.0
+variacao_defesa = 0.0
+variacao_regeneracao = 0.0

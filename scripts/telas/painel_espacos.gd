@@ -54,8 +54,9 @@ func _resumo(leitura: Dictionary) -> String:
 	if leitura.perfil == null:
 		return AVISOS.get(leitura.estado, "Vazio")
 	var perfil: Reference = leitura.perfil
-	var texto := "%s, %d de %d estágios vencidos, %d moedas\nTempo de jogo: %d h %02d min" % [
-		Campanha.DADOS.buscar(Campanha.DADOS.classes, perfil.classe).nome, perfil.vencidos.size(),
+	var heroi: Resource = Campanha.DADOS.buscar(Campanha.DADOS.herois, perfil.protagonista)
+	var texto := "%s, %s de nível %d, %d de %d estágios vencidos, %d moedas\nTempo de jogo: %d h %02d min" % [
+		heroi.nome, heroi.classe.nome, perfil.nivel(heroi.id), perfil.vencidos.size(),
 		Campanha.DADOS.estagios.size(), perfil.moedas, int(perfil.tempo) / 3600, int(perfil.tempo) / 60 % 60]
 	if leitura.estado == Salvamento.Estado.RECUPERADO:
 		texto += "\nRecuperado da cópia de segurança."

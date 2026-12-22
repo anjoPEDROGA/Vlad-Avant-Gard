@@ -12,7 +12,8 @@ duracao = 6.0
 [resource]
 script = ExtResource( 1 )
 nome = "Escudo"
-descricao = "Escudo de 200% do ATK nos aliados próximos por 6 s."
+descricao = "Escudo de {efeito} do ATK nos aliados próximos por 6 s."
+aprimora = 2
 ultimate = false
 nivel_desbloqueio = 3
 mana = 45.0

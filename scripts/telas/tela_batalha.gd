@@ -28,7 +28,9 @@ func escolher_classe() -> void:
 
 func reiniciar() -> void:
 	_escolha.fechar()
-	_abrir_batalha(Pedido.new(estagio, classe))
+	var pedido := Pedido.new(estagio, classe)
+	pedido.tudo_liberado = true
+	_abrir_batalha(pedido)
 	_hud.visible = true
 
 

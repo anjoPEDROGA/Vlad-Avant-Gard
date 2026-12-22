@@ -26,17 +26,27 @@ func mostrar(aba: int) -> void:
 
 func atualizar() -> void:
 	var perfil: Reference = Campanha.perfil
-	$Perfil.text = "%s   |   %d de %d estágios vencidos   |   Espaço %d" % [
-		Campanha.classe_original().nome, perfil.vencidos.size(), Campanha.DADOS.estagios.size(), Campanha.espaco]
+	var heroi: Resource = Campanha.protagonista()
+	$Perfil.text = "%s, %s de nível %d   |   %d de %d estágios vencidos   |   Espaço %d" % [
+		heroi.nome, heroi.classe.nome, perfil.nivel(heroi.id), perfil.vencidos.size(), Campanha.DADOS.estagios.size(), Campanha.espaco]
 	$Moedas.text = "Moedas: %d" % perfil.moedas
 	$Aviso.text = ""
 	$Aviso.self_modulate = Color.white
 	if Campanha.falha_ao_gravar:
 		$Aviso.text = "Não foi possível gravar o progresso. Verifique o espaço em disco."
-	elif perfil.moedas_devolvidas > 0:
+	elif not perfil.conversao.empty():
 		$Aviso.self_modulate = Color(0.75, 1.6, 1.3) # informa, não é erro
-		$Aviso.text = "As poções agora são pagas com o ouro da batalha. As que você tinha viraram %d moedas." % perfil.moedas_devolvidas
+		$Aviso.text = _aviso_da_conversao(perfil)
 	$Paginas.get_node(ABAS[_atual]).atualizar()
+
+
+# Só no dia em que um salvamento antigo é aberto.
+func _aviso_da_conversao(perfil: Reference) -> String:
+	var heroi: Resource = Campanha.DADOS.buscar(Campanha.DADOS.herois, perfil.conversao.heroi)
+	var texto := "Agora os heróis sobem de nível. %s, seu %s, começa no nível %d." % [heroi.nome, heroi.classe.nome, perfil.nivel(heroi.id)]
+	if perfil.conversao.moedas > 0:
+		texto += " O que você tinha comprado nas versões antigas virou %d moedas." % perfil.conversao.moedas
+	return texto
 
 
 func _ir_ao_menu() -> void:

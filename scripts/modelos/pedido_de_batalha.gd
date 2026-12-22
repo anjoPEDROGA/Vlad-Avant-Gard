@@ -2,11 +2,18 @@ extends Reference
 # Tudo o que a batalha precisa receber de quem a inicia.
 
 var estagio: Resource # DadosEstagio
-var classe: Resource # DadosClasse do protagonista, já com melhorias
-var nivel := 1 # dos heróis; os níveis de verdade chegam em outra etapa
+var protagonista: Resource # DadosClasse, com herói e nível quando vem da campanha
+var aliados := [] # DadosClasse dos heróis que podem ser recrutados
+var tudo_liberado := false # só na batalha de teste: ignora o nível das habilidades
 
 
-# Sem classe, vale a sugerida pelo estágio.
-func _init(dados_do_estagio: Resource, classe_escolhida: Resource = null) -> void:
+# Sem `possiveis_aliados`, valem os do estágio, menos o próprio protagonista.
+func _init(dados_do_estagio: Resource, escolhido: Resource = null, possiveis_aliados = null) -> void:
 	estagio = dados_do_estagio
-	classe = classe_escolhida if classe_escolhida != null else dados_do_estagio.heroi
+	protagonista = escolhido if escolhido != null else dados_do_estagio.heroi
+	if possiveis_aliados != null:
+		aliados = possiveis_aliados
+		return
+	for classe in estagio.herois:
+		if classe.id != protagonista.id:
+			aliados.append(classe)

@@ -21,7 +21,8 @@ escala = 2.2
 [resource]
 script = ExtResource( 1 )
 nome = "Tiro Certeiro"
-descricao = "600% do ATK em um único alvo."
+descricao = "{efeito} do ATK em um único alvo."
+aprimora = 0
 ultimate = true
 nivel_desbloqueio = 10
 mana = 0.0

@@ -1,26 +1,28 @@
 extends Control
-# Conferência antes da batalha: estágio, herói, aliados e poções.
+# Conferência antes da batalha: estágio, protagonista, aliados e poções.
 
 const REGRAS := preload("res://dados/regras.tres")
 
 
 func _ready() -> void:
 	$Iniciar.connect("pressed", Navegacao, "ir_para", ["carregamento"])
+	$Seletor.connect("escolhido", Campanha, "escolher_protagonista")
 
 
 func atualizar() -> void:
 	var estagio: Resource = Campanha.estagio()
-	var classe: Resource = Campanha.classe_melhorada()
+	var classe: Resource = Campanha.ficha(Campanha.perfil.protagonista)
+	$Seletor.atualizar(Campanha.perfil.protagonista)
 	$Resumo/Estagio.text = "Estágio %d: %s" % [Campanha.estagio_escolhido + 1, estagio.nome]
 	var aliados := PoolStringArray()
-	for outra in estagio.herois:
-		if outra.id != classe.id:
-			aliados.append("%s (%d de ouro)" % [outra.nome, outra.custo])
+	for heroi in Campanha.herois():
+		if heroi.id != Campanha.perfil.protagonista:
+			aliados.append("%s, %s de nível %d (%d de ouro)" % [heroi.nome, heroi.classe.nome, Campanha.perfil.nivel(heroi.id), heroi.classe.custo])
 	var tropas := PoolStringArray()
 	for tropa in estagio.recrutaveis:
 		tropas.append("%s (%d de ouro)" % [tropa.nome, tropa.custo])
-	$Resumo/Dados.text = "%s\n\nSeu herói: %s, %d de vida\n\nHeróis aliados que você pode recrutar:\n%s\n\nTropas de nível %d:\n%s\n\nOuro: %d no início e %d por segundo\n\nSe o seu herói morrer, a batalha termina." % [
-		estagio.descricao, classe.nome, classe.vida_maxima, aliados.join("\n"), estagio.nivel(), tropas.join("\n"),
+	$Resumo/Dados.text = "%s\n\nVocê: %s, nível %d, %d de vida\n\nHeróis aliados que você pode recrutar:\n%s\n\nTropas de nível %d:\n%s\n\nOuro: %d no início e %d por segundo\nSe o seu herói morrer, a batalha termina." % [
+		estagio.descricao, classe.heroi.titulo(), classe.nivel, classe.vida_no_nivel(classe.nivel), aliados.join("\n"), estagio.nivel(), tropas.join("\n"),
 		estagio.ouro_inicial, REGRAS.ouro_por_segundo]
 	var pocoes := PoolStringArray()
 	for pocao in estagio.pocoes:

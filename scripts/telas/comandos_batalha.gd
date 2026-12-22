@@ -7,7 +7,7 @@ signal comando_recusado
 const CENA_BATALHA := preload("res://cenas/batalha/batalha.tscn")
 const Pedido := preload("res://scripts/modelos/pedido_de_batalha.gd")
 const ACOES_SOLDADOS := ["recrutar_soldado", "recrutar_soldado_2"]
-const ACOES_HEROIS := ["recrutar_heroi_1", "recrutar_heroi_2", "recrutar_heroi_3"]
+const ACOES_HEROIS := ["recrutar_heroi_1", "recrutar_heroi_2", "recrutar_heroi_3", "recrutar_heroi_4"]
 const ACOES_HABILIDADES := ["habilidade_1", "habilidade_2", "habilidade_3", "habilidade_4"]
 const ACOES_POCOES := ["pocao_1", "pocao_2"]
 

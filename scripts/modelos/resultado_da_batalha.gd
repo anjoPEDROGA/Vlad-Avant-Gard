@@ -11,4 +11,5 @@ var motivo := ""
 var duracao := 0.0 # segundos de batalha
 var inimigos_eliminados := 0
 var pocoes_usadas := {} # id do item: quantidade
+var aliados_comprados := [] # ids dos heróis, mesmo os que caíram
 var ultimates_usadas := 0 # pelo protagonista

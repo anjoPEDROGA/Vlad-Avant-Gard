@@ -41,10 +41,9 @@ func atualizar() -> void:
 	$Detalhes/Chao.color = CHAO * estagio.cor_chao
 	$Detalhes/Nome.text = "%s (%s)" % [estagio.nome, SITUACAO[Campanha.estado_do_estagio(Campanha.estagio_escolhido)].to_lower()]
 	$Detalhes/Descricao.text = estagio.descricao
-	$Detalhes/Dados.text = "Fortaleza inimiga: %d de vida\nSua fortaleza: %d de vida\nOuro no início da batalha: %d\nTropas de nível %d\nRecompensa: %d moedas%s" % [
+	$Detalhes/Dados.text = "Fortaleza inimiga: %d de vida\nSua fortaleza: %d de vida\nOuro no início da batalha: %d\nTropas de nível %d\nRecompensa: %d moedas e %d de XP%s" % [
 		estagio.vida_da_fortaleza(true), estagio.vida_da_fortaleza(false), estagio.ouro_inicial, estagio.nivel(),
-		estagio.recompensa_repetida if vencido else estagio.recompensa_primeira,
-		" (já vencido)" if vencido else " na primeira vitória, %d depois" % estagio.recompensa_repetida]
+		estagio.moedas(not vencido), estagio.xp(not vencido), " (já vencido)" if vencido else " na primeira vitória"]
 
 
 func focar() -> void:

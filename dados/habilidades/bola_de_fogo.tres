@@ -21,7 +21,8 @@ escala = 1.3
 [resource]
 script = ExtResource( 1 )
 nome = "Bola de Fogo"
-descricao = "Explode no primeiro inimigo: 180% do ATK em área."
+descricao = "Explode no primeiro inimigo: {efeito} do ATK em área."
+aprimora = 0
 ultimate = false
 nivel_desbloqueio = 1
 mana = 40.0

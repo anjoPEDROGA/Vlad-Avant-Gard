@@ -26,6 +26,7 @@ export(Array, Resource) var habilidades := [] # DadosHabilidade, sem quantidade 
 export(float) var regeneracao_mana := 0.0 # por segundo
 export(float) var reducao_recarga := 0.0 # CDR: 0.1 = 10% a menos
 export(float) var teto_reducao_recarga := 0.3
+var reducao_da_campanha := 0.0 # à parte do CDR e do teto dele
 export(Carga) var carga_por := Carga.NENHUMA # o que dá carga extra à Ultimate
 export(float) var carga_extra := 0.0 # %
 export(float) var penetracao := 0.0 # fração da DEF ignorada
@@ -34,3 +35,16 @@ export(float) var meia_largura := 22.0 # pixels
 export(Texture) var textura
 export(int) var linha_atlas := 0 # primeira das duas linhas do tipo no atlas
 export(float) var escala := 1.0 # do desenho
+
+
+# Tropas não crescem com o nível nestes atributos: seguem a escala do estágio.
+func vida_no_nivel(_qual: int) -> float:
+	return vida_maxima
+
+
+func ataque_no_nivel(_qual: int) -> float:
+	return ataque
+
+
+func regeneracao_no_nivel(_qual: int) -> float:
+	return regeneracao_mana

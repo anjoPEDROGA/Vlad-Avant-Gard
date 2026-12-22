@@ -12,7 +12,8 @@ duracao = 0.0
 [resource]
 script = ExtResource( 1 )
 nome = "Chuva de Flechas"
-descricao = "3 ondas de 60% do ATK em 1,5 s, em área."
+descricao = "3 ondas de {efeito} do ATK em 1,5 s, em área."
+aprimora = 0
 ultimate = false
 nivel_desbloqueio = 3
 mana = 40.0

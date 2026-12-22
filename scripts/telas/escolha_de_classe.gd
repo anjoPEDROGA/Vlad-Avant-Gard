@@ -1,6 +1,6 @@
 extends CanvasLayer
-# Escolha de classe, usada no novo jogo e na batalha de teste. Os cartões são
-# criados a partir dos dados das classes.
+# Escolha do primeiro herói, no novo jogo, ou da classe, na batalha de teste.
+# Os cartões são criados a partir dos dados.
 
 signal classe_escolhida(classe)
 signal cancelada
@@ -46,16 +46,14 @@ func _limpar() -> void:
 
 func _preencher(cartao: Control, classe: Resource, indice: int) -> void:
 	var figura: Sprite = cartao.get_node("Figura")
-	figura.texture = classe.textura
-	figura.hframes = 8
-	figura.vframes = 18
-	figura.frame = classe.linha_atlas * 8 + 12
-	cartao.get_node("Nome").text = classe.nome
+	Textos.mostrar_figura(figura, classe)
+	cartao.get_node("Nome").text = classe.nome if classe.heroi == null else classe.heroi.titulo()
 	cartao.get_node("Descricao").text = classe.descricao
 	cartao.get_node("Atributos").text = Textos.atributos(classe)
 	var linhas := PoolStringArray()
-	for habilidade in classe.habilidades:
-		linhas.append("%s (%s)\n%s" % [habilidade.nome, Textos.custo(habilidade, habilidade.recarga), habilidade.descricao])
+	for i in classe.habilidades.size():
+		var habilidade: Resource = classe.habilidades[i]
+		linhas.append("Nível %d: %s (%s)\n%s" % [habilidade.nivel_desbloqueio, habilidade.nome, Textos.custo(classe, i), habilidade.texto()])
 	cartao.get_node("Habilidades").text = linhas.join("\n")
 	var botao: Button = cartao.get_node("Escolher")
 	botao.text = "[%d] Jogar" % (indice + 1)

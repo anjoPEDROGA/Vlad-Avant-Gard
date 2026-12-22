@@ -19,6 +19,7 @@ const INTERVALO_RECARGAS := 0.1 # segundos entre atualizações dos números
 const TECLAS_HABILIDADES := ["Q", "E", "X", "C"]
 const TECLAS_POCOES := ["F", "G"]
 const PRIMEIRA_TECLA_HEROIS := 3
+const LARGURA_DAS_TROPAS := 890.0
 const MOTIVOS := {
 	Resultado.FORTALEZA_INIMIGA_DESTRUIDA: "A fortaleza inimiga foi destruída.",
 	Resultado.FORTALEZA_JOGADOR_DESTRUIDA: "A sua fortaleza foi destruída.",
@@ -44,6 +45,7 @@ const HABILIDADE := {
 	Batalha.RespostaHabilidade.SEM_MANA: "Mana insuficiente.",
 	Batalha.RespostaHabilidade.SEM_CARGA: "A Ultimate ainda não carregou.",
 	Batalha.RespostaHabilidade.SEM_ALVO: "Ninguém ao alcance.",
+	Batalha.RespostaHabilidade.BLOQUEADA: "Exige um nível maior.",
 }
 const POCAO := {
 	Pocoes.Resposta.OK: "",
@@ -88,13 +90,15 @@ func acompanhar(batalha: Node2D) -> void:
 	_acompanhar_vida(batalha.registro.fortalezas[1], $Topo/FortalezaInimiga)
 	_acompanhar_vida(batalha.heroi, $Topo/Heroi)
 	$Topo/Heroi/Rotulo.text = batalha.heroi.dados.nome
+	var tropas: int = batalha.estagio.recrutaveis.size() + batalha.recrutamento.herois.size()
+	var largura := min(170.0, LARGURA_DAS_TROPAS / tropas - 6.0)
 	batalha.economia.connect("ouro_alterado", self, "_ao_alterar_ouro")
 	batalha.registro.connect("quantidade_alterada", self, "_ao_alterar_quantidade")
 	batalha.pocoes.connect("quantidade_alterada", self, "_ao_alterar_pocoes")
 	batalha.connect("encerrada", self, "_ao_encerrar")
 	$Topo/Estado.text = "Batalha em andamento"
-	_soldados = _criar_botoes($Tropas, "Soldado", batalha.estagio.recrutaveis.size(), "recrutamento_pedido", 170)
-	_herois = _criar_botoes($Tropas, "Heroi", batalha.recrutamento.herois.size(), "heroi_pedido", 170)
+	_soldados = _criar_botoes($Tropas, "Soldado", batalha.estagio.recrutaveis.size(), "recrutamento_pedido", largura)
+	_herois = _criar_botoes($Tropas, "Heroi", batalha.recrutamento.herois.size(), "heroi_pedido", largura)
 	_habilidades = _criar_botoes($Base/Acoes, "Habilidade", batalha.heroi.habilidades.lista.size(), "habilidade_pedida", 156)
 	_pocoes = _criar_botoes($Base/Acoes, "Pocao", batalha.pocoes.lista.size(), "pocao_pedida", 156)
 	_atualizar()
@@ -181,7 +185,7 @@ func _atualizar() -> void:
 func _atualizar_recargas() -> void:
 	var heroi: Node2D = _batalha.heroi
 	_mostrar_barra($Topo/Mana, heroi.habilidades.mana, heroi.habilidades.mana_maxima, "%d / %d" % [heroi.habilidades.mana, heroi.habilidades.mana_maxima])
-	_mostrar_barra($Topo/Ultimate, heroi.habilidades.carga, 100.0, "%d%%" % heroi.habilidades.carga)
+	_mostrar_barra($Topo/Ultimate, heroi.habilidades.carga, 100.0, _texto_da_ultimate(heroi.habilidades))
 	for i in _habilidades.size():
 		var habilidade: Resource = heroi.habilidades.lista[i]
 		var custo := "" if habilidade.ultimate else " (%d)" % habilidade.mana
@@ -195,8 +199,13 @@ func _atualizar_recargas() -> void:
 	for i in _herois.size():
 		var classe: Resource = _batalha.recrutamento.herois[i]
 		var resposta: int = _batalha.recrutamento.verificar_heroi(i)
-		_definir(_herois[i], "[%d] %s" % [PRIMEIRA_TECLA_HEROIS + i, classe.nome],
-			_situacao(resposta, classe.custo, _batalha.recrutamento.espera(i)), resposta == Recrutamento.Resposta.OK)
+		var titulo: String = classe.nome
+		var prefixo := ""
+		if classe.heroi != null:
+			titulo += ", " + classe.heroi.classe.nome
+			prefixo = "Nível %d. " % classe.nivel
+		_definir(_herois[i], "[%d] %s" % [PRIMEIRA_TECLA_HEROIS + i, titulo],
+			prefixo + _situacao(resposta, classe.custo, _batalha.recrutamento.espera(i)), resposta == Recrutamento.Resposta.OK)
 
 
 func _mostrar_barra(barra: ProgressBar, valor: float, maximo: float, texto: String) -> void:
@@ -206,9 +215,18 @@ func _mostrar_barra(barra: ProgressBar, valor: float, maximo: float, texto: Stri
 		barra.get_node("Valor").text = texto
 
 
+func _texto_da_ultimate(habilidades: Reference) -> String:
+	for i in habilidades.lista.size():
+		if habilidades.lista[i].ultimate and not habilidades.liberada(i):
+			return "Libera no nível %d" % habilidades.lista[i].nivel_desbloqueio
+	return "%d%%" % habilidades.carga
+
+
 func _situacao_da_habilidade(indice: int) -> String:
 	var habilidades: Reference = _batalha.heroi.habilidades
 	match habilidades.situacao(indice):
+		Habilidades.Situacao.BLOQUEADA:
+			return "Libera no nível %d" % habilidades.lista[indice].nivel_desbloqueio
 		Habilidades.Situacao.RECARGA:
 			return "%.1f s" % habilidades.recarga(indice)
 		Habilidades.Situacao.SEM_MANA:

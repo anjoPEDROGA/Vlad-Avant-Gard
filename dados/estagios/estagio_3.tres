@@ -1,10 +1,6 @@
-[gd_resource type="Resource" load_steps=12 format=2]
+[gd_resource type="Resource" load_steps=8 format=2]
 
 [ext_resource path="res://scripts/modelos/dados_estagio.gd" type="Script" id=1]
-[ext_resource path="res://dados/classes/guerreiro.tres" type="Resource" id=2]
-[ext_resource path="res://dados/classes/mago.tres" type="Resource" id=3]
-[ext_resource path="res://dados/classes/arqueiro.tres" type="Resource" id=4]
-[ext_resource path="res://dados/classes/clerigo.tres" type="Resource" id=5]
 [ext_resource path="res://dados/unidades/soldado.tres" type="Resource" id=6]
 [ext_resource path="res://dados/unidades/atirador.tres" type="Resource" id=7]
 [ext_resource path="res://dados/itens/pocao_de_vida.tres" type="Resource" id=8]
@@ -18,8 +14,6 @@ id = "minas_de_sal_negro"
 nome = "Minas de Sal Negro"
 descricao = "Terra cinzenta e galerias fundas. Os brutos chegam com mais frequência."
 largura_campo = 2400.0
-recompensa_primeira = 200
-recompensa_repetida = 50
 cor_ceu = Color( 0.65, 0.65, 0.8, 1 )
 cor_morros = Color( 0.6, 0.55, 0.65, 1 )
 cor_chao = Color( 0.75, 0.72, 0.8, 1 )
@@ -29,9 +23,7 @@ vida_fortaleza_inimiga = 2000.0
 morte_do_heroi_derrota = true
 ouro_inicial = 150
 limite_unidades = 64
-heroi = ExtResource( 2 )
-herois = [ ExtResource( 2 ), ExtResource( 3 ), ExtResource( 4 ), ExtResource( 5 ) ]
-maximo_herois_aliados = 3
+maximo_herois_aliados = 4
 recrutaveis = [ ExtResource( 6 ), ExtResource( 7 ) ]
 pocoes = [ ExtResource( 8 ), ExtResource( 9 ) ]
 limite_projeteis = 48

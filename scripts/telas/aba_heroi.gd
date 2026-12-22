@@ -1,71 +1,65 @@
 extends Control
-# Atributos, habilidades e melhorias do herói.
+# Os heróis desbloqueados: história, nível, atributos e habilidades. Daqui se
+# escolhe quem é o protagonista; os aprimoramentos ficam na Loja.
 
-const Compra := preload("res://scripts/telas/compra.gd")
-const Melhoria := preload("res://scripts/modelos/dados_melhoria.gd")
 const Textos := preload("res://scripts/telas/textos.gd")
-const Habilidades := preload("res://scripts/batalha/habilidades.gd")
-const ALTURA := 156
+const REGRAS := preload("res://dados/regras.tres")
+const CARTAO := preload("res://cenas/interface/cartao_de_habilidade.tscn")
+const ALTURA := 112
+const APAGADO := Color(1, 1, 1, 0.55)
 
-var _compra := Compra.new()
+var _id := ""
 
 
 func _ready() -> void:
-	for i in Campanha.DADOS.melhorias.size():
-		var linha: Control = $Modelo.duplicate()
-		linha.name = "Melhoria%d" % (i + 1)
-		linha.rect_position = Vector2(0, i * ALTURA)
-		linha.visible = true
-		linha.get_node("Comprar").connect("pressed", self, "_melhorar", [i])
-		$Melhorias.add_child(linha)
+	$Seletor.connect("escolhido", self, "_ver")
+	$Ficha/Jogar.connect("pressed", self, "_jogar")
 
 
 func atualizar() -> void:
-	var classe: Resource = Campanha.classe_melhorada()
-	$Ficha/Figura.texture = classe.textura
-	$Ficha/Figura.hframes = 8
-	$Ficha/Figura.vframes = 18
-	$Ficha/Figura.frame = classe.linha_atlas * 8 + 12
-	$Ficha/Nome.text = classe.nome
-	$Ficha/Atributos.text = Textos.atributos(classe)
-	var habilidades := Habilidades.new(classe)
-	var linhas := PoolStringArray()
-	for i in classe.habilidades.size():
-		linhas.append("%s (%s)\n%s" % [classe.habilidades[i].nome,
-			Textos.custo(classe.habilidades[i], habilidades.recarga_total(i)), classe.habilidades[i].descricao])
-	$Ficha/Habilidades.text = linhas.join("\n\n")
-	for i in Campanha.DADOS.melhorias.size():
-		_atualizar_melhoria($Melhorias.get_child(i), Campanha.DADOS.melhorias[i], classe)
+	if not Campanha.perfil.herois.has(_id):
+		_id = Campanha.perfil.protagonista
+	$Seletor.atualizar(_id)
+	var dados: Resource = Campanha.ficha(_id)
+	Textos.mostrar_figura($Ficha/Figura, dados)
+	$Ficha/Nome.text = dados.heroi.titulo()
+	$Ficha/Historia.text = dados.heroi.historia
+	$Ficha/Nivel.text = "Nível %d de %d" % [dados.nivel, REGRAS.nivel_maximo]
+	Textos.mostrar_xp($Ficha/Xp, Campanha.perfil.herois[_id].xp)
+	$Ficha/Atributos.text = Textos.atributos_e_proximo(dados)
+	var protagonista: bool = _id == Campanha.perfil.protagonista
+	$Ficha/Jogar.disabled = protagonista
+	$Ficha/Jogar.text = "É o protagonista" if protagonista else "Jogar com este herói"
+	_atualizar_habilidades(dados)
 
 
 func focar() -> void:
-	$Mensagem.text = ""
-	$Melhorias.get_child(0).get_node("Comprar").grab_focus()
+	$Seletor.focar(_id)
 
 
-func _atualizar_melhoria(linha: Control, melhoria: Resource, classe: Resource) -> void:
-	var nivel: int = Campanha.nivel(melhoria)
-	var resposta: int = Campanha.verificar_melhoria(melhoria)
-	var maximo: bool = nivel >= melhoria.custos.size()
-	linha.get_node("Nome").text = "%s: nível %d de %d" % [melhoria.nome, nivel, melhoria.custos.size()]
-	var valores := _valor(melhoria, classe)
-	if not maximo:
-		valores += "  >  " + _valor(melhoria, Campanha.classe_melhorada(melhoria))
-	linha.get_node("Detalhes").text = melhoria.descricao + "\n" + valores
-	var botao: Button = linha.get_node("Comprar")
-	botao.text = "Nível máximo" if maximo else "Melhorar\n%d moedas" % melhoria.custos[nivel]
-	botao.disabled = resposta != Campanha.Compra.OK
+func _atualizar_habilidades(dados: Resource) -> void:
+	while $Habilidades.get_child_count() < dados.habilidades.size():
+		var novo: Control = CARTAO.instance()
+		novo.name = "Habilidade%d" % ($Habilidades.get_child_count() + 1)
+		novo.rect_position.y = $Habilidades.get_child_count() * ALTURA
+		novo.get_node("Comprar").visible = false
+		novo.get_node("Detalhes").margin_right = 648.0
+		$Habilidades.add_child(novo)
+	for i in $Habilidades.get_child_count():
+		var cartao: Control = $Habilidades.get_child(i)
+		cartao.visible = i < dados.habilidades.size()
+		if cartao.visible:
+			var habilidade: Resource = dados.habilidades[i]
+			var liberada: bool = dados.nivel >= habilidade.nivel_desbloqueio
+			cartao.modulate = Color.white if liberada else APAGADO
+			cartao.get_node("Nome").text = Textos.nome_e_estado(habilidade, dados.nivel, Campanha.perfil.herois[_id].habilidades[i])
+			cartao.get_node("Detalhes").text = "%s\n%s" % [habilidade.texto(), Textos.custo(dados, i)]
 
 
-func _valor(melhoria: Resource, classe: Resource) -> String:
-	match melhoria.atributo:
-		Melhoria.Atributo.VIDA:
-			return "%d de vida" % classe.vida_maxima
-		Melhoria.Atributo.ATAQUE:
-			return "%s de ATK" % Textos.numero(classe.ataque)
-	return "%d%% menos recarga" % round(classe.reducao_recarga * 100.0)
+func _ver(id: String) -> void:
+	_id = id
+	atualizar()
 
 
-func _melhorar(indice: int) -> void:
-	if _compra.liberada():
-		$Mensagem.text = _compra.RESPOSTAS[Campanha.melhorar(Campanha.DADOS.melhorias[indice])]
+func _jogar() -> void:
+	Campanha.escolher_protagonista(_id)

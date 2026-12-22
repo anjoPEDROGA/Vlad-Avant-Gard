@@ -1,9 +1,9 @@
 extends Resource
-# Tudo o que a campanha oferece. Uma melhoria ou estágio novo entra aqui.
+# Tudo o que a campanha oferece. Um herói ou estágio novo entra aqui.
 
 export(Array, Resource) var classes := [] # DadosClasse
 export(Array, Resource) var estagios := [] # DadosEstagio, na ordem de liberação
-export(Array, Resource) var melhorias := [] # DadosMelhoria
+export(Array, Resource) var herois := [] # DadosHeroi, também os que ainda não foram desbloqueados
 export(Resource) var lore # DadosLore
 export(int) var moedas_iniciais := 0
 

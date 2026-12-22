@@ -12,7 +12,7 @@ enum Estado { VAZIO, OK, RECUPERADO, ILEGIVEL, VERSAO_DESCONHECIDA }
 const Perfil := preload("res://scripts/modelos/perfil.gd")
 const Migracao := preload("res://scripts/modelos/migracao.gd")
 const CAMPANHA := preload("res://dados/campanha.tres")
-const VERSAO := 2
+const VERSAO := 3
 const ESPACOS := 3
 # Usado pelos testes, para nunca tocar nos salvamentos de quem joga.
 const ARGUMENTO_PASTA := "--pasta-dados="

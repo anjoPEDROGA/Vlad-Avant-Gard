@@ -1,0 +1,17 @@
+[gd_resource type="Resource" load_steps=3 format=2]
+
+[ext_resource path="res://scripts/modelos/dados_heroi.gd" type="Script" id=1]
+[ext_resource path="res://dados/classes/arqueiro.tres" type="Resource" id=2]
+
+[resource]
+script = ExtResource( 1 )
+id = "arqueiro_atirador"
+nome = "Talvar"
+classe = ExtResource( 2 )
+estilo = "Atirador"
+historia = "Conta cada flecha e lembra de onde veio cada pena. Diz que só errou um tiro na vida, e que é por causa dele que segue nesta guerra."
+inicial = true
+variacao_vida = 0.0
+variacao_ataque = 0.0
+variacao_defesa = 0.0
+variacao_regeneracao = 0.0

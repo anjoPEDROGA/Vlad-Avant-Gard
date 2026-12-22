@@ -1,7 +1,19 @@
-[gd_scene load_steps=3 format=2]
+[gd_scene load_steps=6 format=2]
 
 [ext_resource path="res://cenas/interface/tema.tres" type="Theme" id=1]
 [ext_resource path="res://scripts/telas/aba_heroi.gd" type="Script" id=2]
+[ext_resource path="res://scripts/telas/seletor_de_herois.gd" type="Script" id=3]
+
+[sub_resource type="StyleBoxFlat" id=1]
+bg_color = Color( 0.12, 0.12, 0.14, 1 )
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color( 0, 0, 0, 1 )
+
+[sub_resource type="StyleBoxFlat" id=2]
+bg_color = Color( 0.2, 0.4, 0.8, 1 )
 
 [node name="Heroi" type="Control"]
 margin_right = 1366.0
@@ -9,90 +21,91 @@ margin_bottom = 768.0
 theme = ExtResource( 1 )
 script = ExtResource( 2 )
 
+[node name="Seletor" type="HBoxContainer" parent="."]
+margin_left = 60.0
+margin_top = 130.0
+margin_right = 1306.0
+margin_bottom = 184.0
+custom_constants/separation = 12
+script = ExtResource( 3 )
+
 [node name="Ficha" type="Panel" parent="."]
 margin_left = 60.0
-margin_top = 140.0
+margin_top = 196.0
 margin_right = 620.0
-margin_bottom = 650.0
+margin_bottom = 640.0
 
 [node name="Figura" type="Sprite" parent="Ficha"]
-position = Vector2( 90, 84 )
+position = Vector2( 84, 84 )
 scale = Vector2( 1.2, 1.2 )
 
 [node name="Nome" type="Label" parent="Ficha"]
-margin_left = 180.0
-margin_top = 20.0
+margin_left = 170.0
+margin_top = 18.0
 margin_right = 540.0
-margin_bottom = 48.0
+margin_bottom = 44.0
 align = 0
 valign = 1
 autowrap = true
 custom_colors/font_color = Color( 1, 0.88, 0.45, 1 )
 
-[node name="Atributos" type="Label" parent="Ficha"]
-margin_left = 180.0
-margin_top = 54.0
+[node name="Historia" type="Label" parent="Ficha"]
+margin_left = 170.0
+margin_top = 50.0
 margin_right = 540.0
-margin_bottom = 150.0
+margin_bottom = 164.0
 align = 0
 valign = 0
 autowrap = true
 
-[node name="Habilidades" type="Label" parent="Ficha"]
+[node name="Nivel" type="Label" parent="Ficha"]
 margin_left = 24.0
-margin_top = 166.0
-margin_right = 536.0
-margin_bottom = 500.0
-align = 0
-valign = 0
-autowrap = true
-
-[node name="Melhorias" type="Control" parent="."]
-margin_left = 640.0
-margin_top = 140.0
-margin_right = 1306.0
-margin_bottom = 650.0
-mouse_filter = 2
-
-[node name="Mensagem" type="Label" parent="."]
-margin_left = 640.0
-margin_top = 620.0
-margin_right = 1306.0
-margin_bottom = 648.0
+margin_top = 176.0
+margin_right = 170.0
+margin_bottom = 202.0
 align = 0
 valign = 1
 autowrap = true
-custom_colors/font_color = Color( 1, 0.6, 0.5, 1 )
 
-[node name="Modelo" type="Panel" parent="."]
+[node name="Xp" type="ProgressBar" parent="Ficha"]
+margin_left = 170.0
+margin_top = 176.0
+margin_right = 536.0
+margin_bottom = 202.0
+custom_styles/fg = SubResource( 2 )
+custom_styles/bg = SubResource( 1 )
+step = 1.0
+percent_visible = false
+
+[node name="Valor" type="Label" parent="Ficha/Xp"]
 margin_left = 0.0
 margin_top = 0.0
-margin_right = 666.0
-margin_bottom = 146.0
-visible = false
-
-[node name="Nome" type="Label" parent="Modelo"]
-margin_left = 18.0
-margin_top = 12.0
-margin_right = 458.0
-margin_bottom = 38.0
-align = 0
+margin_right = 366.0
+margin_bottom = 26.0
+align = 1
 valign = 1
 autowrap = true
-custom_colors/font_color = Color( 1, 0.88, 0.45, 1 )
 
-[node name="Detalhes" type="Label" parent="Modelo"]
-margin_left = 18.0
-margin_top = 42.0
-margin_right = 458.0
-margin_bottom = 136.0
+[node name="Atributos" type="Label" parent="Ficha"]
+margin_left = 24.0
+margin_top = 216.0
+margin_right = 536.0
+margin_bottom = 360.0
 align = 0
 valign = 0
 autowrap = true
 
-[node name="Comprar" type="Button" parent="Modelo"]
-margin_left = 476.0
-margin_top = 44.0
-margin_right = 648.0
-margin_bottom = 102.0
-text = ""
+[node name="Jogar" type="Button" parent="Ficha"]
+margin_left = 150.0
+margin_top = 382.0
+margin_right = 410.0
+margin_bottom = 426.0
+text = "Jogar com este herói"
+
+[node name="Habilidades" type="Control" parent="."]
+margin_left = 640.0
+margin_top = 196.0
+margin_right = 1306.0
+margin_bottom = 640.0
+mouse_filter = 2
+

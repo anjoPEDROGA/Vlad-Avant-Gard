@@ -8,7 +8,8 @@ signal heroi_recrutado(dados)
 enum Resposta { OK, ENCERRADA, LIMITE, SEM_OURO, INDISPONIVEL, EM_CAMPO, LIMITE_HEROIS, ESPERA }
 
 var aberto := true
-var herois := [] # DadosClasse que o jogador não escolheu
+var herois := [] # DadosClasse dos aliados possíveis
+var comprados := [] # DadosClasse já chamados nesta batalha, sem repetir
 var _estagio: Resource
 var _economia: Reference
 var _registro: Reference
@@ -16,13 +17,11 @@ var _em_campo := {} # DadosClasse: verdadeiro
 var _esperas := {} # DadosClasse: segundos
 
 
-func _init(estagio: Resource, economia: Reference, registro: Reference, classe_do_jogador: Resource = null) -> void:
+func _init(estagio: Resource, economia: Reference, registro: Reference, aliados: Array) -> void:
 	_estagio = estagio
 	_economia = economia
 	_registro = registro
-	for classe in estagio.herois:
-		if classe_do_jogador == null or classe.id != classe_do_jogador.id:
-			herois.append(classe)
+	herois = aliados
 
 
 func avancar(delta: float) -> void:
@@ -67,6 +66,8 @@ func recrutar_heroi(indice: int) -> int:
 	if resposta == Resposta.OK:
 		_economia.gastar(herois[indice].custo, "heroi_aliado")
 		_em_campo[herois[indice]] = true
+		if not herois[indice] in comprados:
+			comprados.append(herois[indice])
 		emit_signal("heroi_recrutado", herois[indice])
 	return resposta
 

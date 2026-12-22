@@ -12,7 +12,8 @@ duracao = 8.0
 [resource]
 script = ExtResource( 1 )
 nome = "Grito de Guerra"
-descricao = "Aliados próximos ganham 25% de DEF por 8 s."
+descricao = "Aliados próximos ganham {efeito} de DEF por 8 s."
+aprimora = 3
 ultimate = true
 nivel_desbloqueio = 10
 mana = 0.0

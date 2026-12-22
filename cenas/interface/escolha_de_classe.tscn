@@ -46,7 +46,7 @@ margin_right = 683.0
 margin_bottom = 54.0
 rect_scale = Vector2( 2, 2 )
 align = 1
-text = "Escolha a sua classe"
+text = "Escolha o seu primeiro herói"
 
 [node name="Aviso" type="Label" parent="Painel"]
 margin_left = 0.0
@@ -54,7 +54,7 @@ margin_top = 84.0
 margin_right = 1366.0
 margin_bottom = 104.0
 align = 1
-text = "As outras três podem ser recrutadas como heróis aliados durante a batalha."
+text = "Os outros três também são seus: troque de herói entre as batalhas e chame os demais como aliados."
 
 [node name="Voltar" type="Button" parent="Painel"]
 visible = false

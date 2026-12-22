@@ -12,7 +12,8 @@ duracao = 6.0
 [resource]
 script = ExtResource( 1 )
 nome = "Barreira Arcana"
-descricao = "Escudo de 200% do ATK em si por 6 s."
+descricao = "Escudo de {efeito} do ATK em si por 6 s."
+aprimora = 2
 ultimate = false
 nivel_desbloqueio = 7
 mana = 30.0

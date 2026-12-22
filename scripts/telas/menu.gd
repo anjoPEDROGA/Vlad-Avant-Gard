@@ -79,12 +79,16 @@ func _ao_escolher_espaco(espaco: int) -> void:
 
 func _escolher_classe() -> void:
 	_espacos.visible = false
-	$EscolhaDeClasse.abrir(Campanha.DADOS.classes, "Voltar")
+	var iniciais := []
+	for heroi in Campanha.DADOS.herois:
+		if heroi.inicial:
+			iniciais.append(heroi.em_batalha(1))
+	$EscolhaDeClasse.abrir(iniciais, "Voltar")
 
 
 # Só aqui o espaço é gravado: desistir na escolha de classe não perde nada.
 func _ao_escolher_classe(classe: Resource) -> void:
-	Campanha.novo_jogo(_espaco, classe)
+	Campanha.novo_jogo(_espaco, classe.heroi)
 	Navegacao.ir_para("campanha")
 
 
