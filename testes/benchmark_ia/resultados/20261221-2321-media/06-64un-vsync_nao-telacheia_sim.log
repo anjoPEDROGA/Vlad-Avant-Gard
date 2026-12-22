@@ -1,0 +1,27 @@
+
+Godot Engine v3.6.3.stable.official.a3378686f - https://godotengine.org
+OpenGL ES 2.0 Renderer: Intel(R) HD Graphics 3000
+ 
+BENCH menor_total=64
+BENCH mortes_repostas=62
+BENCH atacando_media=4.6
+BENCH simulacao_media_ms=1.780
+BENCH simulacao_pior_ms=5.36
+BENCH unidades=64
+BENCH vsync=nao
+BENCH modo=tela cheia
+BENCH resolucao_real=1366x768
+BENCH renderizador=GLES2
+BENCH placa=Intel(R) HD Graphics 3000
+BENCH segundos_medidos=25.00
+BENCH quadros=5544
+BENCH fps_medio=221.73
+BENCH fps_menor_1s=219.79
+BENCH fps_maior_1s=223.30
+BENCH quadro_p95_ms=5.49
+BENCH quadro_p99_ms=6.64
+BENCH quadro_pior_ms=13.21
+BENCH quadros_acima_33ms=0
+BENCH draw_calls_medio=22.0
+BENCH draw_calls_max=22
+BENCH build_depuracao=sim

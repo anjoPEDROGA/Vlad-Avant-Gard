@@ -4,6 +4,8 @@ extends "res://testes/benchmark/benchmark.gd"
 #
 # O total fica constante: quem morre é reposto no quadro seguinte. O herói e as
 # fortalezas não morrem, para a batalha não acabar no meio da medição.
+#
+#   --bench-vida=40   vida de soldados e inimigos; 0 mantém a dos dados
 
 const CENA_BATALHA := preload("res://cenas/batalha/batalha.tscn")
 const CENA_HUD := preload("res://cenas/interface/hud_batalha.tscn")
@@ -23,6 +25,10 @@ var _sim_quadros := 0
 var _lutando_soma := 0
 
 
+func _init() -> void:
+	_opcoes["vida"] = "0"
+
+
 func _criar_unidades() -> void:
 	var estagio: Resource = ESTAGIO.duplicate()
 	estagio.largura_campo = 1366.0 # todas as unidades visíveis, como na Fase 1
@@ -34,6 +40,9 @@ func _criar_unidades() -> void:
 	estagio.primeira_onda = VIDA_SEM_FIM # só a reposição cria inimigos
 	estagio.heroi = estagio.heroi.duplicate()
 	estagio.heroi.vida_maxima = VIDA_SEM_FIM
+	if float(_opcoes["vida"]) > 0.0:
+		estagio.recrutaveis = [_com_vida(estagio.recrutaveis[0])]
+		estagio.inimigos = [_com_vida(estagio.inimigos[0])]
 	_batalha = CENA_BATALHA.instance()
 	$Unidades.add_child(_batalha)
 	_batalha.set_process(false) # avançada aqui, para medir quanto custa
@@ -42,6 +51,12 @@ func _criar_unidades() -> void:
 	add_child(hud)
 	hud.acompanhar(_batalha)
 	_repor()
+
+
+func _com_vida(dados: Resource) -> Resource:
+	var copia := dados.duplicate()
+	copia.vida_maxima = float(_opcoes["vida"])
+	return copia
 
 
 func _criar_projeteis() -> void:

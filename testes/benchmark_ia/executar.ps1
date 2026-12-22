@@ -1,11 +1,13 @@
 # Copia do executor da Fase 1 para o benchmark com IA e combate: mesmas condicoes e metricas.
 # Executa o benchmark, um processo por vez, e mede memoria e CPU de fora.
 #   -Serie curta   10 s medidos por configuracao, em janela, sem vsync, com captura (so valida)
+#   -Serie media   menos de 5 min no total, em tela cheia, com e sem vsync, vida reduzida (-Vida)
 #   -Serie longa   mesma sequencia da Fase 1; -Segundos define a duracao com vsync
 #                  e -Repetir acrescenta a rodada na ordem inversa
 # A serie longa nao comeca com navegador ou outro Godot aberto, nem na bateria.
-param([ValidateSet('curta','longa')][string]$Serie = 'curta',
+param([ValidateSet('curta','media','longa')][string]$Serie = 'curta',
       [int]$Segundos = 150,
+      [int]$Vida = 0,
       [switch]$Repetir,
       [string]$Godot = 'C:\Godot\Godot_v3.6.3-stable_win64.exe')
 $ErrorActionPreference = 'Stop'
@@ -18,7 +20,7 @@ function N($v) { ([math]::Round($v, 1)).ToString([Globalization.CultureInfo]::In
 function Executar($ordem, $un, $dur, $aq, $vsync, $cheia, $captura) {
     $nome = '{0:00}-{1}un-vsync_{2}-telacheia_{3}' -f $ordem, $un, $vsync, $cheia
     $base = "$pasta\$nome"
-    $a = "--path `"$projeto`" res://testes/benchmark_ia/benchmark_ia.tscn --bench-unidades=$un --bench-duracao=$dur --bench-aquecimento=$aq --bench-vsync=$vsync --bench-telacheia=$cheia `"--bench-csv=$base.csv`""
+    $a = "--path `"$projeto`" res://testes/benchmark_ia/benchmark_ia.tscn --bench-unidades=$un --bench-duracao=$dur --bench-aquecimento=$aq --bench-vsync=$vsync --bench-telacheia=$cheia --bench-vida=$Vida `"--bench-csv=$base.csv`""
     if ($captura) { $a += " `"--bench-captura=$base.png`"" }
     $livre = LivreMB
     $hora = Get-Date -Format 's'
@@ -57,8 +59,9 @@ function Executar($ordem, $un, $dur, $aq, $vsync, $cheia, $captura) {
     Write-Output "$nome fps=$($linha['fps_medio']) min=$($linha['fps_menor_1s']) max=$($linha['fps_maior_1s']) p99=$($linha['quadro_p99_ms']) pior=$($linha['quadro_pior_ms']) dc=$($linha['draw_calls_medio']) res=$($linha['resolucao_real']) menorTotal=$($linha['menor_total']) mortes=$($linha['mortes_repostas']) simMs=$($linha['simulacao_media_ms'])/$($linha['simulacao_pior_ms']) fisicaMax=$($linha['fisica_max_mb']) cpu=$($linha['cpu_media_pct_de_um_nucleo']) saida=$($p.ExitCode)"
 }
 
-if ($Serie -eq 'longa') {
-    $abertos = Get-Process | Where-Object { $_.Name -match '^(chrome|msedge|firefox|opera|brave|vivaldi|iexplore)$|^Godot' } | Select-Object -ExpandProperty Name -Unique
+if ($Serie -eq 'media' -and $Vida -eq 0) { $Vida = 40 }
+if ($Serie -ne 'curta') {
+    $abertos = Get-Process | Where-Object { $_.Name -match '^(chrome|msedge|firefox|opera|brave|vivaldi|iexplore)$|^Godot' -and $_.MainWindowHandle -ne 0 } | Select-Object -ExpandProperty Name -Unique
     if ($abertos) { throw "Feche antes de medir: $($abertos -join ', ')" }
     if (Get-CimInstance Win32_Battery | Where-Object { $_.BatteryStatus -eq 1 }) { throw 'O computador esta na bateria.' }
 }
@@ -67,6 +70,10 @@ Write-Output "Resultados em $pasta"
 if ($Serie -eq 'curta') {
     $i = 1
     foreach ($u in 32, 48, 64) { Executar $i $u 10 3 'nao' 'nao' $true; $i++ }
+} elseif ($Serie -eq 'media') {
+    $i = 1
+    foreach ($u in 32, 48, 64) { Executar $i $u 40 8 'sim' 'sim' $false; $i++; Start-Sleep 5 }
+    foreach ($u in 32, 48, 64) { Executar $i $u 25 8 'nao' 'sim' $false; $i++; Start-Sleep 5 }
 } else {
     $i = 1
     $ordem = if ($Repetir) { 32, 48, 64, 64, 48, 32 } else { 32, 48, 64 }
