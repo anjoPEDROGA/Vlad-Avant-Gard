@@ -1,20 +1,35 @@
 extends Reference
-# Regras para recrutar: batalha em andamento, vaga e saldo, nessa ordem.
+# Regras para recrutar soldados e heróis aliados: batalha em andamento,
+# disponibilidade, vaga e saldo, nessa ordem.
 
 signal soldado_recrutado(dados)
+signal heroi_recrutado(dados)
 
-enum Resposta { OK, ENCERRADA, LIMITE, SEM_OURO, INDISPONIVEL }
+enum Resposta { OK, ENCERRADA, LIMITE, SEM_OURO, INDISPONIVEL, EM_CAMPO, LIMITE_HEROIS, ESPERA }
 
 var aberto := true
+var herois := [] # DadosClasse que o jogador não escolheu
 var _estagio: Resource
 var _economia: Reference
 var _registro: Reference
+var _em_campo := {} # DadosClasse: verdadeiro
+var _esperas := {} # DadosClasse: segundos
 
 
-func _init(estagio: Resource, economia: Reference, registro: Reference) -> void:
+func _init(estagio: Resource, economia: Reference, registro: Reference, classe_do_jogador: Resource = null) -> void:
 	_estagio = estagio
 	_economia = economia
 	_registro = registro
+	for classe in estagio.herois:
+		if classe != classe_do_jogador:
+			herois.append(classe)
+
+
+func avancar(delta: float) -> void:
+	for classe in _esperas.keys():
+		_esperas[classe] -= delta
+		if _esperas[classe] <= 0.0:
+			_esperas.erase(classe)
 
 
 func verificar(indice: int) -> int:
@@ -22,11 +37,7 @@ func verificar(indice: int) -> int:
 		return Resposta.ENCERRADA
 	if indice < 0 or indice >= _estagio.recrutaveis.size():
 		return Resposta.INDISPONIVEL
-	if _registro.total() >= _estagio.limite_unidades:
-		return Resposta.LIMITE
-	if not _economia.pode_pagar(_estagio.recrutaveis[indice].custo):
-		return Resposta.SEM_OURO
-	return Resposta.OK
+	return _verificar_vaga_e_saldo(_estagio.recrutaveis[indice].custo)
 
 
 func recrutar(indice: int) -> int:
@@ -35,3 +46,44 @@ func recrutar(indice: int) -> int:
 		_economia.gastar(_estagio.recrutaveis[indice].custo, "recrutamento")
 		emit_signal("soldado_recrutado", _estagio.recrutaveis[indice])
 	return resposta
+
+
+func verificar_heroi(indice: int) -> int:
+	if not aberto:
+		return Resposta.ENCERRADA
+	if indice < 0 or indice >= herois.size():
+		return Resposta.INDISPONIVEL
+	if _em_campo.has(herois[indice]):
+		return Resposta.EM_CAMPO
+	if _esperas.has(herois[indice]):
+		return Resposta.ESPERA
+	if _em_campo.size() >= _estagio.maximo_herois_aliados:
+		return Resposta.LIMITE_HEROIS
+	return _verificar_vaga_e_saldo(herois[indice].custo)
+
+
+func recrutar_heroi(indice: int) -> int:
+	var resposta := verificar_heroi(indice)
+	if resposta == Resposta.OK:
+		_economia.gastar(herois[indice].custo, "heroi_aliado")
+		_em_campo[herois[indice]] = true
+		emit_signal("heroi_recrutado", herois[indice])
+	return resposta
+
+
+# Um herói aliado caiu: pode voltar após a espera, pagando outra vez.
+func heroi_morreu(classe: Resource) -> void:
+	if _em_campo.erase(classe) and classe.espera_recrutamento > 0.0:
+		_esperas[classe] = classe.espera_recrutamento
+
+
+func espera(indice: int) -> float:
+	return _esperas.get(herois[indice], 0.0)
+
+
+func _verificar_vaga_e_saldo(custo: int) -> int:
+	if _registro.total() >= _estagio.limite_unidades:
+		return Resposta.LIMITE
+	if not _economia.pode_pagar(custo):
+		return Resposta.SEM_OURO
+	return Resposta.OK

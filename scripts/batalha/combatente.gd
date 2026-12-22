@@ -6,6 +6,7 @@ signal morreu(combatente)
 
 const JOGADOR := 0
 const INIMIGO := 1
+const Efeito := preload("res://scripts/modelos/dados_efeito.gd")
 
 var lado := JOGADOR
 var vida := 1.0
@@ -25,6 +26,7 @@ func definir_vida(maxima: float) -> void:
 func receber_dano(quantia: float, lado_do_atacante: int) -> bool:
 	if not vivo or lado_do_atacante == lado or quantia <= 0.0:
 		return false
+	quantia = _absorver(quantia)
 	vida = max(0.0, vida - quantia)
 	emit_signal("vida_alterada", vida, vida_maxima)
 	if vida <= 0.0:
@@ -32,6 +34,16 @@ func receber_dano(quantia: float, lado_do_atacante: int) -> bool:
 		_ao_morrer()
 		emit_signal("morreu", self)
 	return true
+
+
+# Fortalezas só aceitam dano. As unidades ampliam esta regra.
+func aplicar_efeito(efeito: Resource, lado_de_origem: int, poder := 1.0) -> bool:
+	return efeito.tipo == Efeito.Tipo.DANO and receber_dano(efeito.valor * poder, lado_de_origem)
+
+
+# Dano que sobra depois das proteções.
+func _absorver(quantia: float) -> float:
+	return quantia
 
 
 func _ao_morrer() -> void:

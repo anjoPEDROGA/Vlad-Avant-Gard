@@ -1,19 +1,27 @@
 extends "res://scripts/batalha/combatente.gd"
-# Unidade móvel: herói, soldado ou inimigo. Executa movimento, ataque e
-# animação. Quem decide o que fazer é o controle (IA ou jogador).
+# Unidade móvel: herói, soldado ou inimigo. Executa movimento, ataque,
+# habilidades e animação. Quem decide o que fazer é o controle (IA ou jogador).
 
 enum Estado { PARADO, ANDANDO, ATACANDO, MORTO }
 
+const EfeitosAtivos := preload("res://scripts/batalha/efeitos_ativos.gd")
+const Habilidades := preload("res://scripts/batalha/habilidades.gd")
 const BarraVida := preload("res://scripts/batalha/barra_vida.gd")
 const DURACAO_ANIMACAO_ATAQUE := 0.4
 const DURACAO_MORTE := 0.7
 const TOLERANCIA_GOLPE := 24.0 # o alvo ainda é atingido se recuar só um pouco
 const VELOCIDADE_TROCA_FILEIRA := 120.0
 const FILEIRA_HEROI := -1
+const LINHAS_DO_ATLAS := 18
+const COR_LENTIDAO := Color(0.6, 0.75, 1.3)
+const COR_REFORCO := Color(1.3, 1.05, 0.7)
 
 var dados: Resource
 var controle: Reference
 var registro: Reference
+var executor: Reference
+var efeitos: Reference
+var habilidades: Reference
 var estado: int = Estado.PARADO
 var direcao := 1.0
 var fileira := 0
@@ -25,20 +33,26 @@ var _recarga := 0.0
 var _tempo_estado := 0.0
 var _golpe_pendente := false
 var _alvo_golpe: Node2D
+var _habilidade_em_uso: Resource
+var _habilidades_pedidas := []
 var _barra: Node2D
 
 
-func configurar(novos_dados: Resource, novo_lado: int, novo_registro: Reference, novo_controle: Reference) -> void:
+func configurar(novos_dados: Resource, novo_lado: int, novo_registro: Reference, novo_controle: Reference, novo_executor: Reference) -> void:
 	dados = novos_dados
 	lado = novo_lado
 	registro = novo_registro
 	controle = novo_controle
+	executor = novo_executor
+	efeitos = EfeitosAtivos.new()
+	efeitos.connect("alterados", self, "_ao_alterar_efeitos")
+	habilidades = Habilidades.new(dados.habilidades)
 	direcao = 1.0 if lado == JOGADOR else -1.0
 	meia_largura = dados.meia_largura
 	definir_vida(dados.vida_maxima)
 	texture = dados.textura
 	hframes = 8
-	vframes = 8
+	vframes = LINHAS_DO_ATLAS
 	scale = Vector2(dados.escala, dados.escala)
 	_barra = Node2D.new()
 	_barra.set_script(BarraVida)
@@ -53,13 +67,16 @@ func configurar(novos_dados: Resource, novo_lado: int, novo_registro: Reference,
 func avancar(delta: float) -> void:
 	_tempo_estado += delta
 	_recarga = max(0.0, _recarga - delta)
+	efeitos.avancar(delta)
+	habilidades.avancar(delta)
 	position.y = move_toward(position.y, y_destino, VELOCIDADE_TROCA_FILEIRA * delta)
 	if estado == Estado.ATACANDO:
-		if _golpe_pendente and _tempo_estado >= dados.tempo_golpe:
-			_golpe_pendente = false
-			_aplicar_golpe()
-		if _tempo_estado >= DURACAO_ANIMACAO_ATAQUE:
+		if _golpe_pendente and _tempo_estado >= _tempo_do_golpe():
+			_golpe_pendente = not _aplicar_golpe()
+		if _tempo_estado >= DURACAO_ANIMACAO_ATAQUE and not _golpe_pendente:
 			_mudar_estado(Estado.PARADO)
+	if estado != Estado.ATACANDO and not _habilidades_pedidas.empty():
+		usar_habilidade(_habilidades_pedidas.pop_front())
 	if estado != Estado.ATACANDO:
 		controle.decidir(self, delta)
 	_animar()
@@ -69,7 +86,7 @@ func mover(nova_direcao: float, delta: float) -> void:
 	if estado == Estado.ATACANDO or not vivo:
 		return
 	virar(nova_direcao)
-	position.x = clamp(position.x + direcao * dados.velocidade * delta, limite_esquerdo, limite_direito)
+	position.x = clamp(position.x + direcao * dados.velocidade * efeitos.multiplicador_velocidade * delta, limite_esquerdo, limite_direito)
 	_mudar_estado(Estado.ANDANDO)
 
 
@@ -104,16 +121,97 @@ func atacar(alvo: Node2D) -> bool:
 	return true
 
 
-func _aplicar_golpe() -> void:
-	var alvo := _alvo_golpe
+# Guarda os pedidos do jogador, em ordem, até o ataque atual terminar.
+func pedir_habilidade(indice: int) -> void:
+	if not indice in _habilidades_pedidas:
+		_habilidades_pedidas.append(indice)
+
+
+func usar_habilidade(indice: int) -> bool:
+	if not vivo or estado == Estado.ATACANDO or not habilidades.pronta(indice):
+		return false
+	habilidades.gastar(indice)
+	_habilidade_em_uso = habilidades.lista[indice]
+	_golpe_pendente = true
+	_mudar_estado(Estado.ATACANDO)
+	return true
+
+
+func dano_atual() -> float:
+	return dados.dano * efeitos.multiplicador_dano
+
+
+func _tempo_do_golpe() -> float:
+	return _habilidade_em_uso.tempo_conjuracao if _habilidade_em_uso != null else dados.tempo_golpe
+
+
+# Falso quando precisa tentar de novo no próximo passo, por falta de projétil.
+func _aplicar_golpe() -> bool:
+	if _habilidade_em_uso != null:
+		if not executor.usar(self, _habilidade_em_uso):
+			return false
+		_habilidade_em_uso = null
+		return true
+	var alvo: Node2D = _alvo_golpe if is_instance_valid(_alvo_golpe) else null
+	if dados.projetil != null:
+		return executor.atirar(self, alvo)
 	_alvo_golpe = null
-	if is_instance_valid(alvo) and alvo.vivo and distancia_ate(alvo) <= dados.alcance + alvo.folga_cerco + TOLERANCIA_GOLPE:
-		alvo.receber_dano(dados.dano, lado)
+	if alvo != null and alvo.vivo and distancia_ate(alvo) <= dados.alcance + alvo.folga_cerco + TOLERANCIA_GOLPE:
+		alvo.receber_dano(dano_atual(), lado)
+	return true
+
+
+# Devolve quanto foi curado. Não revive nem passa do máximo.
+func curar(quantia: float) -> float:
+	if not vivo or quantia <= 0.0:
+		return 0.0
+	var antes := vida
+	vida = min(vida_maxima, vida + quantia)
+	if vida != antes:
+		emit_signal("vida_alterada", vida, vida_maxima)
+	return vida - antes
+
+
+# Dano e lentidão só vêm do adversário; o resto, do próprio lado.
+func aplicar_efeito(efeito: Resource, lado_de_origem: int, poder := 1.0) -> bool:
+	if not vivo:
+		return false
+	var hostil: bool = efeito.tipo == Efeito.Tipo.DANO or efeito.tipo == Efeito.Tipo.LENTIDAO
+	if hostil == (lado_de_origem == lado):
+		return false
+	match efeito.tipo:
+		Efeito.Tipo.DANO:
+			return receber_dano(efeito.valor * poder, lado_de_origem)
+		Efeito.Tipo.CURA:
+			return curar(efeito.valor) > 0.0
+	efeitos.aplicar(efeito)
+	return true
+
+
+func _absorver(quantia: float) -> float:
+	return efeitos.absorver(quantia)
+
+
+func destacar(cor: Color) -> void:
+	_barra.destacar(cor)
+
+
+func _ao_alterar_efeitos() -> void:
+	_barra.definir_escudo(efeitos.escudo / vida_maxima)
+	if efeitos.multiplicador_velocidade < 1.0:
+		self_modulate = COR_LENTIDAO
+	elif efeitos.multiplicador_dano > 1.0:
+		self_modulate = COR_REFORCO
+	else:
+		self_modulate = Color.white
 
 
 func _ao_morrer() -> void:
 	_golpe_pendente = false
 	_alvo_golpe = null
+	_habilidade_em_uso = null
+	_habilidades_pedidas.clear()
+	efeitos.limpar()
 	_barra.visible = false
 	_mudar_estado(Estado.MORTO)
 	_animar()

@@ -1,12 +1,17 @@
 extends Reference
-# IA de soldados e inimigos, independente do jogador.
+# IA de soldados, inimigos e heróis aliados, independente do jogador.
+# As diferenças entre eles vêm só dos dados: projétil, distância e habilidades.
 # Escolhe o alvo e a fileira algumas vezes por segundo; anda a cada quadro.
 
+const Efeito := preload("res://scripts/modelos/dados_efeito.gd")
+const Habilidade := preload("res://scripts/modelos/dados_habilidade.gd")
 const INTERVALO_DECISAO := 0.2 # segundos
+const VIDA_PARA_CURAR := 0.7 # cura se alguém estiver abaixo desta fração
 
 var alvo: Node2D
 var _tempo_ate_decidir := 0.0
 var _bloqueada := false
+var _recuando := false
 
 
 # O atraso inicial espalha as decisões das unidades entre os quadros.
@@ -20,9 +25,15 @@ func decidir(unidade: Node2D, delta: float) -> void:
 		_tempo_ate_decidir = INTERVALO_DECISAO
 		_escolher_alvo(unidade)
 		_verificar_caminho(unidade)
+		_recuando = _deve_recuar(unidade)
+		if _usar_habilidade(unidade):
+			return
 
 	if alvo != null and unidade.alcanca(alvo):
 		if unidade.atacar(alvo):
+			return
+		if _recuando:
+			unidade.mover(-_direcao_desejada(unidade), delta)
 			return
 		# No cerco, entre um golpe e outro, encosta na fortaleza e abre
 		# lugar para quem vem atrás.
@@ -69,3 +80,37 @@ func _verificar_caminho(unidade: Node2D) -> void:
 			unidade.fileira = vizinha
 			return
 	_bloqueada = true
+
+
+# Quem luta de longe recua entre um tiro e outro se o oponente encostar.
+func _deve_recuar(unidade: Node2D) -> bool:
+	if unidade.dados.distancia_segura <= 0.0 or alvo == null or alvo == unidade.registro.fortaleza_adversaria(unidade.lado):
+		return false
+	return unidade.distancia_ate(alvo) < unidade.dados.distancia_segura \
+		and unidade.registro.recuo_livre(unidade, -sign(_direcao_desejada(unidade)))
+
+
+func _usar_habilidade(unidade: Node2D) -> bool:
+	for i in unidade.habilidades.lista.size():
+		if not unidade.habilidades.pronta(i):
+			continue
+		var habilidade: Resource = unidade.habilidades.lista[i]
+		if habilidade.alvo == Habilidade.Alvo.INIMIGOS and alvo != null and unidade.estado != unidade.Estado.ATACANDO:
+			unidade.virar(_direcao_desejada(unidade))
+		if _vale_a_pena(unidade, habilidade):
+			return unidade.usar_habilidade(i)
+	return false
+
+
+func _vale_a_pena(unidade: Node2D, habilidade: Resource) -> bool:
+	var alvos: Array = unidade.executor.alvos(unidade, habilidade)
+	if habilidade.alvo == Habilidade.Alvo.INIMIGOS:
+		return alvos.size() >= habilidade.minimo_alvos_ia
+	for efeito in habilidade.efeitos:
+		if efeito.tipo == Efeito.Tipo.CURA:
+			for aliado in alvos:
+				if aliado.vida < aliado.vida_maxima * VIDA_PARA_CURAR:
+					return true
+			return false
+	# Reforço e escudo: só com luta por perto.
+	return alvo != null and alvos.size() >= habilidade.minimo_alvos_ia

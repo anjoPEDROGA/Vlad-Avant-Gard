@@ -46,11 +46,27 @@ func oponente_mais_proximo(de: Node2D, alcance: float, direcao := 0.0) -> Node2D
 	return melhor
 
 
+# Vivos de um lado cujo corpo toca o trecho [x - raio, x + raio].
+func combatentes_na_area(lado: int, x: float, raio: float, com_fortaleza := false) -> Array:
+	var encontrados := []
+	for unidade in unidades[lado]:
+		if unidade.vivo and abs(unidade.position.x - x) <= raio + unidade.meia_largura:
+			encontrados.append(unidade)
+	if com_fortaleza:
+		var fortaleza: Node2D = fortalezas[lado]
+		if fortaleza.vivo and abs(fortaleza.position.x - x) <= raio + fortaleza.meia_largura:
+			encontrados.append(fortaleza)
+	return encontrados
+
+
 # Verdadeiro se um aliado que segue na mesma direção está logo à frente.
 # Aliados em sentido contrário não bloqueiam: assim não existe espera circular.
+# Quem luta de perto também passa por quem atira parado, para chegar à frente.
 func bloqueado(unidade: Node2D, fileira: int) -> bool:
 	for outro in unidades[unidade.lado]:
 		if outro == unidade or outro.fileira != fileira or outro.direcao != unidade.direcao:
+			continue
+		if outro.dados.projetil != null and unidade.dados.projetil == null:
 			continue
 		var a_frente: float = (outro.position.x - unidade.position.x) * unidade.direcao
 		if a_frente > 0.0 and a_frente < ESPACO_ENTRE_ALIADOS:
@@ -66,6 +82,16 @@ func fileira_livre(unidade: Node2D, fileira: int) -> bool:
 		if outro.fileira == fileira and outro != unidade \
 				and abs(outro.position.x - unidade.position.x) < ESPACO_ENTRE_ALIADOS:
 			return false
+	return true
+
+
+# Verdadeiro se dá para recuar sem entrar em um aliado.
+func recuo_livre(unidade: Node2D, sentido: float) -> bool:
+	for outro in unidades[unidade.lado]:
+		if outro.fileira == unidade.fileira and outro != unidade:
+			var atras: float = (outro.position.x - unidade.position.x) * sentido
+			if atras > 0.0 and atras < ESPACO_ENTRE_ALIADOS:
+				return false
 	return true
 
 
