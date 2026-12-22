@@ -1,4 +1,4 @@
-[gd_resource type="Resource" load_steps=43 format=2]
+[gd_resource type="Resource" load_steps=59 format=2]
 
 [ext_resource path="res://scripts/modelos/dados_sons.gd" type="Script" id=1]
 [ext_resource path="res://scripts/modelos/dados_som.gd" type="Script" id=2]
@@ -22,6 +22,14 @@
 [ext_resource path="res://audio/efeitos/bloqueio.wav" type="AudioStream" id=20]
 [ext_resource path="res://audio/efeitos/vitoria.wav" type="AudioStream" id=21]
 [ext_resource path="res://audio/efeitos/derrota.wav" type="AudioStream" id=22]
+[ext_resource path="res://audio/efeitos/investida.wav" type="AudioStream" id=23]
+[ext_resource path="res://audio/efeitos/muralha.wav" type="AudioStream" id=24]
+[ext_resource path="res://audio/efeitos/barreira.wav" type="AudioStream" id=25]
+[ext_resource path="res://audio/efeitos/meteoro.wav" type="AudioStream" id=26]
+[ext_resource path="res://audio/efeitos/recuo.wav" type="AudioStream" id=27]
+[ext_resource path="res://audio/efeitos/certeiro.wav" type="AudioStream" id=28]
+[ext_resource path="res://audio/efeitos/julgamento.wav" type="AudioStream" id=29]
+[ext_resource path="res://audio/efeitos/bencao.wav" type="AudioStream" id=30]
 
 [sub_resource type="Resource" id=1]
 script = ExtResource( 2 )
@@ -203,6 +211,78 @@ intervalo = 1.0
 maximo_de_vozes = 1
 prioridade = 5
 
+[sub_resource type="Resource" id=21]
+script = ExtResource( 2 )
+id = "investida"
+arquivo = ExtResource( 23 )
+volume_db = -9.0
+intervalo = 0.1
+maximo_de_vozes = 2
+prioridade = 3
+
+[sub_resource type="Resource" id=22]
+script = ExtResource( 2 )
+id = "muralha"
+arquivo = ExtResource( 24 )
+volume_db = -9.0
+intervalo = 0.1
+maximo_de_vozes = 2
+prioridade = 3
+
+[sub_resource type="Resource" id=23]
+script = ExtResource( 2 )
+id = "barreira"
+arquivo = ExtResource( 25 )
+volume_db = -10.0
+intervalo = 0.1
+maximo_de_vozes = 2
+prioridade = 3
+
+[sub_resource type="Resource" id=24]
+script = ExtResource( 2 )
+id = "meteoro"
+arquivo = ExtResource( 26 )
+volume_db = -5.0
+intervalo = 0.1
+maximo_de_vozes = 2
+prioridade = 4
+
+[sub_resource type="Resource" id=25]
+script = ExtResource( 2 )
+id = "recuo"
+arquivo = ExtResource( 27 )
+volume_db = -10.0
+intervalo = 0.1
+maximo_de_vozes = 2
+prioridade = 3
+
+[sub_resource type="Resource" id=26]
+script = ExtResource( 2 )
+id = "certeiro"
+arquivo = ExtResource( 28 )
+volume_db = -7.0
+intervalo = 0.1
+maximo_de_vozes = 2
+prioridade = 4
+
+[sub_resource type="Resource" id=27]
+script = ExtResource( 2 )
+id = "julgamento"
+arquivo = ExtResource( 29 )
+volume_db = -8.0
+intervalo = 0.1
+maximo_de_vozes = 2
+prioridade = 3
+
+[sub_resource type="Resource" id=28]
+script = ExtResource( 2 )
+id = "bencao"
+arquivo = ExtResource( 30 )
+volume_db = -7.0
+intervalo = 0.1
+maximo_de_vozes = 2
+prioridade = 4
+
 [resource]
 script = ExtResource( 1 )
-lista = [ SubResource( 1 ), SubResource( 2 ), SubResource( 3 ), SubResource( 4 ), SubResource( 5 ), SubResource( 6 ), SubResource( 7 ), SubResource( 8 ), SubResource( 9 ), SubResource( 10 ), SubResource( 11 ), SubResource( 12 ), SubResource( 13 ), SubResource( 14 ), SubResource( 15 ), SubResource( 16 ), SubResource( 17 ), SubResource( 18 ), SubResource( 19 ), SubResource( 20 ) ]
+lista = [ SubResource( 1 ), SubResource( 2 ), SubResource( 3 ), SubResource( 4 ), SubResource( 5 ), SubResource( 6 ), SubResource( 7 ), SubResource( 8 ), SubResource( 9 ), SubResource( 10 ), SubResource( 11 ), SubResource( 12 ), SubResource( 13 ), SubResource( 14 ), SubResource( 15 ), SubResource( 16 ), SubResource( 17 ), SubResource( 18 ), SubResource( 19 ), SubResource( 20 ), SubResource( 21 ), SubResource( 22 ), SubResource( 23 ), SubResource( 24 ), SubResource( 25 ), SubResource( 26 ), SubResource( 27 ), SubResource( 28 ) ]

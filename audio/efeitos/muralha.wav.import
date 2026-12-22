@@ -1,0 +1,23 @@
+[remap]
+
+importer="wav"
+type="AudioStreamSample"
+path="res://.import/muralha.wav-ccc83d72f42b60934e67190540c40d51.sample"
+
+[deps]
+
+source_file="res://audio/efeitos/muralha.wav"
+dest_files=[ "res://.import/muralha.wav-ccc83d72f42b60934e67190540c40d51.sample" ]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=0
