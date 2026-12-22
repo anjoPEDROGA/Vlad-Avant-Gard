@@ -1,5 +1,35 @@
 # Alterações
 
+## Fase 8 (22/12/2026, aguardando avaliação de Ph)
+
+Etapa 4 do documento [estrutura-do-jogo.md](docs/estrutura-do-jogo.md): quatro tropas, estrelas, elites e o primeiro chefe.
+
+### Adicionado
+- Curandeiro e, para o jogador, Infantaria pesada. Os dois lados têm as mesmas quatro tropas.
+- Estrelas por categoria, com promoção para o Tier 2 na quinta, e a aba Tropas.
+- Descontos de tropa na Loja: 5% por 600 moedas e 10% por mais 1200.
+- Elites nos estágios 4 e 5: blindado, veloz, explosivo e fortalecedor, cada um com símbolo próprio.
+- Hargo Vult, chefe do estágio 3, com investida anunciada, barra própria e fortaleza protegida enquanto ele vive.
+- 4 sons provisórios e 19 testes novos.
+
+### Alterado
+- **Dificuldade "Desafio crescente"**, escolhida por Ph: fortaleza e ouro do inimigo de x1,5 a x2,5 do estágio 1 ao 5. Os multiplicadores ficam nos dados de cada estágio.
+- Soldado e Atirador passam a se chamar Infantaria leve e Projéteis.
+- Teclas: 1 a 4 recrutam tropas, e os heróis aliados vão de 5 em diante. Na campanha, 1 a 5 trocam de aba.
+- Estágio 3: 360 moedas na primeira vitória e 30 ao repetir.
+- Composição das tropas inimigas nos cinco estágios.
+- **Salvamentos:** formato 4, com conversão automática e o original guardado.
+
+### Medido
+- 64 unidades, com Curandeiros, elites e chefe: 59,69 FPS com vsync e 123,23 sem.
+- Campanha com jogador simulado: 60 vitórias em 60. Detalhes em [docs/mecanicas.md](docs/mecanicas.md).
+
+### Testes alterados porque a regra mudou
+- Nomes, teclas e ordem das tropas; vida das fortalezas inimigas; moedas do estágio 3.
+- Vitórias simuladas no estágio 3 passam pelo chefe.
+- Multidão mista (38): inclui Curandeiros, que não lutam. Quem sobra são só eles.
+- O jogador simulado compra as quatro tropas, sai da frente da investida, não atira na fortaleza protegida e, se luta de longe, se afasta do chefe. O iniciante não se afasta.
+
 ## Fase 7 (22/12/2026, aguardando avaliação de Ph)
 
 Etapa 3 do documento [estrutura-do-jogo.md](docs/estrutura-do-jogo.md): níveis, XP e protagonista selecionável.

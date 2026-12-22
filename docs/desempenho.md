@@ -264,3 +264,21 @@ Foram 38 draw calls, até 8 vozes de som ao mesmo tempo e de 200 a 358 mortes re
 - Sem a reposição, o passo mais caro da batalha foi de 5,46 ms. **O jogo não precisa de mudança por isso.**
 - O pico de 12,12 ms da Fase 6 não foi reproduzido; nesta execução, o maior foi 10,02 ms. A explicação vale para o mesmo padrão, não para aquele quadro específico.
 - O FPS sem vsync subiu em relação à Fase 6. Não houve otimização: com uma execução por modo, essa diferença é variação entre medições. Dados em `testes/benchmark_ia/resultados/20261222-0512-checagem/`.
+
+## Fase 8: checagem com 64 unidades, 22/12/2026, às 18h04
+
+**Cenário e comando:** os da Fase 7, agora com as quatro tropas dos dois lados, elites das quatro características e o chefe em campo o tempo todo. A proporção de elites é maior do que em qualquer estágio.
+
+**Condições:** 3.474 MB livres antes do primeiro modo.
+
+| Vsync | Fase | FPS médio | Menor | p99 (ms) | Pior (ms) | Simulação média / pior (ms) | Física máx. (MB) | CPU de um núcleo |
+|---|---|---|---|---|---|---|---|---|
+| Sim | 7 | 59,69 | 59,64 | 17,40 | 18,57 | 2,245 / 9,04 | 233,2 | 29,7% |
+| Sim | 8 | 59,69 | 59,59 | 18,47 | 19,52 | 2,431 / 12,26 | 264,7 | 32,3% |
+| Não | 7 | 164,34 | 151,78 | 8,23 | 13,87 | 2,721 / 10,02 | 233,1 | 99,7% |
+| Não | 8 | 123,23 | 101,71 | 11,15 | 16,97 | 3,017 / 11,62 | 246,3 | 98,6% |
+
+- Com vsync, continua no limite da tela, e nenhum quadro passou de 33,3 ms.
+- Sem vsync, a folga caiu 25% em relação à Fase 7 e 4% em relação à Fase 6. É uma execução por modo, e essa medida já variou bastante sem mudança de código.
+- Os desenhos por quadro ficaram em 53, porque as barras, os símbolos e a faixa usam o mesmo atlas.
+- Depois desta medição mudaram só dois símbolos de elite, um texto do resultado e a descrição do estágio 5. Dados em `testes/benchmark_ia/resultados/20261222-1804-checagem/`.

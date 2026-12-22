@@ -183,7 +183,7 @@ Etapas 1 e 2 do documento de Ph. Os números de heróis, habilidades, tropas, ou
 - **Nível:** os heróis seguem a seção 9. Tropas dos dois lados usam o nível do estágio (1, 2, 3, 3 e 4), que muda K e DEF. A escala (x1,00 a x1,20) vale para vida e ATK dos inimigos e para as fortalezas.
 - **Ultimate:** barra de 0 a 100%, sem custo de Mana.
 - **Efeitos:** repetir renova a duração, sem somar. Entre dois iguais, vale o mais forte. A lentidão reduz o movimento, não os golpes.
-- **Resistência de chefe:** já existe nos dados (sem empurrão, lentidão e provocação pela metade), mas ainda não há chefes.
+- **Resistência de chefe:** sem empurrão, com lentidão e provocação pela metade. Veja a seção 10.
 
 ### Propostas, para Ph aprovar ou mudar
 
@@ -191,17 +191,13 @@ Etapas 1 e 2 do documento de Ph. Os números de heróis, habilidades, tropas, ou
 |---|---|
 | Fortalezas | DEF 0 |
 | Ultimate | Começa em 0. "Em combate" é ter causado ou sofrido dano nos últimos 3 s. Ela não carrega a si mesma |
-| Compras do inimigo | Começa com 0 de ouro e compra em sequência fixa: estágio 1 só leve; uma pesada a cada 9, 6, 5 e 4 tropas nos estágios 2 a 5. Sem vaga em campo, guarda o ouro |
+| Compras do inimigo | Começa com 0 de ouro e compra em sequência fixa, hoje a da seção 10. Sem vaga em campo, guarda o ouro |
 | Mira das áreas à distância | Caem no inimigo mais próximo à frente, dentro do alcance |
 | Sem alvo | Habilidade de ataque ou de cura sem ninguém para atingir é recusada e não gasta nada |
 | Recuo | Atinge raio 2 em volta do ponto de saída |
 | Cura | Vai para quem tem a menor porcentagem de vida, incluído o Clérigo |
 | Heróis aliados | Entram com a vida cheia |
 | Poções antigas | Devolvidas em moedas, pelo preço pago (30 e 40), uma única vez |
-
-### Diferenças para o documento, à espera das próximas etapas
-
-- Curandeiro, infantaria pesada aliada, estrelas, elites e chefes: etapa 4.
 
 ### Equilíbrio medido na Fase 6, sem ajuste
 
@@ -230,7 +226,8 @@ Etapas 1 e 2 do documento de Ph. Os números de heróis, habilidades, tropas, ou
 > **Decidido por Ph em 22/12/2026, depois de jogar a Fase 6:**
 > - **Investida:** avança até 3 e para no primeiro inimigo que atingir. Só ele leva 150% de dano e é empurrado 1. O Guerreiro nunca termina atrás dele. Vale também para os aliados.
 > - **Sons provisórios:** aprovados.
-> - **Dificuldade:** "ficou muito fácil". Os números do jogo só mudam quando Ph escolher uma das alternativas abaixo.
+> - **Dificuldade:** "ficou muito fácil". Entre as alternativas abaixo, Ph escolheu a E, aplicada na Fase 8.
+> - **Nomes e histórias** de Branoc (Guerreiro Defensor), Ysmer (Mago de Fogo), Talvar (Arqueiro Atirador) e Odran (Clérigo Curandeiro): aprovados.
 
 Etapa 3 do documento. Substitui, da seção 6, as moedas por estágio, as melhorias e a classe fixa por espaço.
 
@@ -245,7 +242,6 @@ Etapa 3 do documento. Substitui, da seção 6, as moedas por estágio, as melhor
 
 | Tema | O que foi feito |
 |---|---|
-| Nomes e histórias | Branoc (Guerreiro Defensor), Ysmer (Mago de Fogo), Talvar (Arqueiro Atirador) e Odran (Clérigo Curandeiro) |
 | Bônus de 50% | Compara com o nível do protagonista no início da batalha e para exatamente ao alcançá-lo. O resto da XP entra sem bônus |
 | O que o aprimoramento aumenta | Dano, cura, escudo ou intensidade (proteção da Muralha e DEF do Grito). Nunca duração, lentidão, Mana ou recarga. Os 10% somam sobre o valor original |
 | Investida sem alvo | Segue a regra geral: sem inimigo ou fortaleza a até 3, é recusada e não gasta nada. Antes avançava no vazio e gastava Mana |
@@ -261,6 +257,8 @@ Etapa 3 do documento. Substitui, da seção 6, as moedas por estágio, as melhor
 - São permitidos quatro aliados, mas só três estão disponíveis: há quatro heróis, e o protagonista não se repete.
 
 ### Equilíbrio com a progressão real, sem ajuste
+
+> **Histórico.** Medido antes das quatro tropas, dos elites, do chefe e da dificuldade nova. A medição atual está na seção 10.
 
 Campanha do zero, com XP, moedas e um aprimoramento comprado no caminho. Jogador simulado, não pessoas; três tempos de reação. Duração em segundos:
 
@@ -307,7 +305,69 @@ Três jogadores simulados: um cuidadoso, que reage em 0,25 s e recua ferido; um 
 - **"Estágio 12"** (o cenário do 5 com a escala e o nível do 12, protagonista no nível 10): a Ultimate saiu em 1 de 12 batalhas com os números atuais e em 11 de 12 com a E. Mas a E venceu só 7 das 12. Os multiplicadores do estágio 5 não devem ser levados adiante sem nova medição, que também depende das tropas e estrelas da etapa 4.
 - São jogadores simulados: mostram a diferença entre as opções, não se vai ser divertido.
 
-## 10. Em aberto, para Ph decidir
+## 10. Implementado na Fase 8: regras em vigor
 
-- As propostas das seções 8 e 9.
-- Qual alternativa de dificuldade usar: E é a recomendada.
+> **Decidido por Ph em 22/12/2026:** dificuldade "Desafio crescente". Do estágio 1 ao 5, a fortaleza e o ouro por segundo do inimigo são multiplicados por 1,5, 1,75, 2, 2,25 e 2,5. O ATK não muda.
+
+Etapa 4 do documento.
+
+- **Tropas:** Infantaria leve, Infantaria pesada, Projéteis e Curandeiro, com os números do documento, dos dois lados. As inimigas não têm estrelas.
+- **Estrelas:** cada uma dá +12% de vida e ATK ou cura e +2% de velocidade de ataque. A quinta promove: +30%, +5% e +20% de DEF. Tudo soma sobre a base. Só o chefe de fim de área dá, uma a cada categoria, uma única vez por salvamento.
+- **Descontos:** 5% por 600 moedas e 10% por mais 1200, por categoria. Os preços são arredondados para baixo: 28 e 27, 76 e 72, 47 e 45, 66 e 63.
+- **Elites:** vida x2,5, ATK x1,5 e o triplo do ouro. O blindado tem DEF x2; o explosivo causa 200% do ATK ao morrer.
+- **Chefe do estágio 3:** 3300 de vida, 66 de ATK e 44 de DEF, já com a escala e o nível do estágio. Rende 200 de ouro. A cada 10 s, avisa por 1,5 s e investe com 200% do ATK.
+- **Moedas do estágio 3:** 360 na primeira vitória e 30 ao repetir. A XP é a mesma dos demais.
+
+### Propostas, para Ph aprovar ou mudar
+
+| Tema | O que foi feito |
+|---|---|
+| Curandeiro | 70 de ouro, 130 de vida, cura 22, DEF 10, 0,6 cura por segundo, alcance 4, movimento 1. Cura quem tem a menor porcentagem de vida, inclusive heróis; nunca a si mesmo nem a fortaleza. Fica atrás da linha, não ataca e não bloqueia a passagem |
+| Características de elite | Veloz: +50% de movimento. Explosivo: raio 1,5, só tropas e heróis do outro lado. Fortalecedor: +20% de ATK aos aliados em raio 3, sem somar com outro nem valer para si |
+| Quando vêm elites | Custam 2,5x a tropa. Estágio 4: veloz e blindado, 1 a cada 14 compras. Estágio 5: os quatro tipos, 1 a cada 16 |
+| Composição do inimigo | L leve, H pesada, J projéteis, K curandeiro. Estágio 1: LLLLJ; 2: LLLHLLJ; 3: LHLHLJK; 4: LLHLHJLK; 5: LHLHJLK |
+| Hargo Vult, o Capataz do Sal | Nome, visual e história. 0,7 ataque por segundo, alcance 1, movimento 0,8 |
+| Investida do chefe | Percorre 5 em linha e atinge uma vez cada um no trajeto. Não atinge a fortaleza nem quem está às costas. Sem ninguém por perto, espera. Muralha e escudo reduzem |
+| Entrada do chefe | Quando a fortaleza inimiga chega à metade. Ela não perde mais vida até ele cair. Com o campo cheio, a primeira vaga é dele |
+| **Inimigo não recruta durante o chefe** | Acrescentado depois de medir. Sem isso, o estágio 3 ficava mais difícil que o 4 e o 5, e Mago, Arqueiro e Clérigo perdiam com frequência. Fica em `renda_com_chefe`, em `dados/regras.tres` |
+| Áreas | 1-1 vai do estágio 1 ao 3; 1-2 começa no 4 |
+| Quem venceu o estágio 3 antes do chefe | Mantém os estágios liberados. A primeira vitória sobre ele dá a estrela e 240 moedas, uma vez só |
+| Herói e chefe caem juntos | Derrota: a vitória exige destruir a fortaleza |
+
+### Equilíbrio medido com a dificuldade escolhida
+
+Os mesmos três jogadores simulados da seção 9, que agora compram as quatro tropas e saem da frente da investida. São jogadores simulados, não pessoas.
+
+**Campanha do zero**, com o que se ganha no caminho e três tempos de reação: 60 vitórias em 60, sempre na primeira tentativa. Duração em segundos e menor vida do herói:
+
+| Estágio (nível do protagonista) | Guerreiro | Mago | Arqueiro | Clérigo |
+|---|---|---|---|---|
+| 1 (1) | 49 a 57, 88% | 42 a 46, 85% | 41 a 50, 90% | 61 a 65, 71% |
+| 2 (1) | 68 a 75, 68% | 61 a 65, 60% | 60 a 65, 71% | 76 a 79, 68% |
+| 3 (2), chefe | 109 a 130, 37% | 99 a 171, 45% | 101 a 111, 31% | 120 a 128, 49% |
+| 4 (3) | 83 a 89, 63% | 83 a 87, 47% | 68 a 74, 53% | 140 a 152, 30% |
+| 5 (4) | 110 a 134, 47% | 103 a 124, 46% | 91 a 135, 38% | 122 a 132, 37% |
+
+**Vitórias por estágio**, em 12 batalhas cada:
+
+| Estágio | Atual (x1) | **E, escolhida** | G |
+|---|---|---|---|
+| 1 | 12 | **12** | 12 |
+| 2 | 12 | **12** | 12 |
+| 3 | 10 | **10** | 6 |
+| 4 | 12 | **10** | 8 |
+| 5 | 12 | **10** | 5 |
+| Cuidadoso, comum, iniciante (de 20) | 20, 20, 18 | **19, 20, 15** | 17, 16, 10 |
+| Poções por batalha, estágio 5 | 0 | **1,2** | 1,6 |
+| Aliados por batalha, estágio 5 | 0,4 | **2,2** | 1,6 |
+
+- **A E continua sendo a recomendada.** O começo é tranquilo, a pressão sobe, e no estágio 5 poções e aliados fazem falta. Na G, o iniciante não venceu nenhum estágio 3 ou 5.
+- **O estágio 3 é justo no nível em que se chega nele, o 2,** para o cuidadoso e o comum: 8 vitórias em 8. O iniciante venceu 2 de 4. Perdeu com Mago e Arqueiro, parado ao lado do chefe.
+- **Mago e Arqueiro vencem sem comprar aliados só no estágio 1:** o Mago em 3 de 3 partidas da campanha, o Arqueiro em 2 de 3. Do 2 em diante, todos compraram pelo menos um.
+- **O Clérigo é o que tem menos folga** nos estágios 4 e 5.
+- **"Estágio 12"** com os multiplicadores do 5: 3 vitórias em 12. Eles não servem sem ajuste para estágios adiante.
+- A Ultimate continua sem uso nos cinco estágios: só é liberada no nível 10.
+
+## 11. Em aberto, para Ph decidir
+
+- As propostas das seções 8, 9 e 10.

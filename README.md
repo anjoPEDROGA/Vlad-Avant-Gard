@@ -2,7 +2,7 @@
 
 Jogo 2D de ação e estratégia em rolagem lateral, com temática de fantasia, para Windows. É inspirado no Brave Heroes original, da Com2uS (2013).
 
-**Situação atual:** Fase 7 pronta para Ph avaliar. O jogo é um único `.exe`, com campanha de cinco estágios, quatro heróis que sobem de nível, quatro habilidades cada, Mana, Ultimate, salvamento e sons. Arte, sons, nomes e valores são provisórios. Veja o [ROADMAP.md](ROADMAP.md).
+**Situação atual:** Fase 8 pronta para Ph avaliar. O jogo é um único `.exe`, com campanha de cinco estágios, quatro heróis que sobem de nível, quatro tropas que ganham estrelas, elites, o primeiro chefe, salvamento e sons. A arte é provisória. Veja o [ROADMAP.md](ROADMAP.md).
 
 ## Requisitos
 
@@ -41,19 +41,24 @@ C:\Godot\Godot_v3.6.3-stable_win64.exe --path C:\Vlad-Avant-Gard
 1. **Novo Jogo:** escolha um espaço e o primeiro herói. Os outros três também são seus.
 2. **Mapa:** escolha um estágio liberado. Vencer libera o seguinte.
 3. **Herói:** veja nível, atributos e habilidades de cada um, e escolha o protagonista. Trocar é livre.
-4. **Loja:** aprimore habilidades já liberadas, até o nível 3.
-5. **Pronto:** confira o estágio, troque de protagonista se quiser e inicie a batalha.
-6. O jogo salva sozinho após cada batalha, compra ou troca de protagonista.
+4. **Tropas:** veja as estrelas e os atributos das quatro categorias.
+5. **Loja:** aprimore habilidades já liberadas, até o nível 3, e compre descontos para as tropas.
+6. **Pronto:** confira o estágio e o que vem pela frente, troque de protagonista se quiser e inicie a batalha.
+7. O jogo salva sozinho após cada batalha, compra ou troca de protagonista.
 
 Vencer dá XP ao protagonista e aos heróis aliados comprados naquela batalha. As habilidades são liberadas nos níveis 1, 3, 7 e 10.
 
-Salvamentos de versões anteriores abrem normalmente. O arquivo original fica guardado na mesma pasta, com `versao1` ou `versao2` no nome.
+**Chefe:** Hargo Vult entra no estágio 3 quando a fortaleza inimiga chega à metade da vida. Enquanto ele vive, ela fica protegida. Quando aparecer a faixa vermelha no chão, saia dela. A primeira vitória sobre ele dá uma estrela a todas as tropas.
+
+**Elites:** aparecem nos estágios 4 e 5, com um símbolo acima da barra de vida: escudo (DEF dobrada), setas para o lado (mais veloz), bomba (explode ao morrer) e seta para cima (fortalece os vizinhos).
+
+Salvamentos de versões anteriores abrem normalmente. O arquivo original fica guardado na mesma pasta, com `versao1`, `versao2` ou `versao3` no nome. Quem já tinha vencido o estágio 3 continua com os seguintes liberados e pode enfrentar o chefe para ganhar a estrela e 240 moedas.
 
 O `.exe` e o projeto usam a mesma pasta. Os salvamentos e as configurações ficam em `%APPDATA%\Godot\app_userdata\Vlad Avant-Gard\`.
 
 ## Controles
 
-Nos menus, use o mouse ou as setas e Enter. Na campanha, 1 a 4 trocam de aba e Esc volta ao menu.
+Nos menus, use o mouse ou as setas e Enter. Na campanha, 1 a 5 trocam de aba e Esc volta ao menu.
 
 | Tecla na batalha | Ação |
 |---|---|
@@ -63,8 +68,8 @@ Nos menus, use o mouse ou as setas e Enter. Na campanha, 1 a 4 trocam de aba e E
 | Q, E e X | Habilidades: gastam Mana e têm recarga |
 | C | Ultimate: sai com a barra em 100%, sem gastar Mana |
 | F e G | Poção de Vida e Poção de Mana, pagas com o ouro da batalha |
-| 1 e 2 | Recrutar Soldado e Atirador |
-| 3, 4 e 5 | Recrutar os heróis aliados |
+| 1, 2, 3 e 4 | Recrutar Infantaria leve, Infantaria pesada, Projéteis e Curandeiro |
+| 5, 6 e 7 | Recrutar os heróis aliados |
 | F11 | Janela ou tela cheia, em qualquer tela |
 
 Habilidades, poções e recrutamento também têm botões na tela.
@@ -85,7 +90,7 @@ C:\Godot\Godot_v3.6.3-stable_win64.exe --path C:\Vlad-Avant-Gard res://cenas/tel
 C:\Vlad-Avant-Gard\testes\funcionais\executar.ps1
 ```
 
-Roda até quatro processos ao mesmo tempo, sem janela e sem som: batalha, classes, regras das Fases 6 e 7, partidas completas, campanha, áudio e a campanha inteira com cada protagonista. No fim, abre uma janela por alguns segundos para testar tela cheia e vsync: feche o jogo antes. O código de saída é a quantidade de reprovações e erros e o log fica em `testes/funcionais/resultados/`. Os testes usam uma pasta própria em `%TEMP%` e não tocam nos salvamentos de quem joga.
+Roda até quatro processos ao mesmo tempo, sem janela e sem som: batalha, classes, regras das Fases 6, 7 e 8, partidas completas, campanha, áudio e a campanha inteira com cada protagonista. No fim, abre uma janela por alguns segundos para testar tela cheia e vsync: feche o jogo antes. O código de saída é a quantidade de reprovações e erros e o log fica em `testes/funcionais/resultados/`. Os testes usam uma pasta própria em `%TEMP%` e não tocam nos salvamentos de quem joga.
 
 Para testar o `.exe`, copiado para fora do projeto:
 
@@ -95,7 +100,7 @@ C:\Vlad-Avant-Gard\testes\executavel\executar.ps1
 
 ## Medir o equilíbrio
 
-`testes/equilibrio/simular.gd` joga sozinho, com `--classe=1` a `4`, e escreve uma linha por partida. `--parte=campanha` mede a progressão real; `--parte=alternativas`, outros valores para o inimigo, sem mudar os dados do jogo. Não aprova nem reprova.
+`testes/equilibrio/simular.gd` joga sozinho, com `--classe=1` a `4`, e escreve uma linha por partida. `--parte=campanha` mede a progressão real; `--parte=alternativas`, outros valores para o inimigo, sem mudar os dados do jogo; `--estagio=3` e `--inimigos=LHLJK` limitam o estágio e trocam a composição. Não aprova nem reprova.
 
 ## Benchmark
 
@@ -105,7 +110,7 @@ Fica em `testes/benchmark/` e não faz parte do jogo. No PowerShell:
 C:\Vlad-Avant-Gard\testes\benchmark\executar.ps1 -Serie curta
 ```
 
-`-Serie longa` executa a sequência completa, de cerca de 17 minutos. Feche navegadores e o Godot antes. O benchmark com IA e combate fica em `testes/benchmark_ia/` e aceita as mesmas séries e também `-Serie media`, de menos de 5 minutos. Com `-Completo`, inclui habilidades, projéteis e heróis aliados; com `-Som`, os sons. `-Exe` mede uma versão release, gerada por `ferramentas\exportar.ps1 -Teste`. Metodologia e resultados: [docs/desempenho.md](docs/desempenho.md).
+`-Serie longa` executa a sequência completa, de cerca de 17 minutos. Feche navegadores e o Godot antes. O benchmark com IA e combate fica em `testes/benchmark_ia/` e aceita as mesmas séries e também `-Serie media`, de menos de 5 minutos. Com `-Completo`, inclui habilidades, projéteis, heróis aliados, as quatro tropas, elites e o chefe; com `-Som`, os sons. `-Exe` mede uma versão release, gerada por `ferramentas\exportar.ps1 -Teste`. Metodologia e resultados: [docs/desempenho.md](docs/desempenho.md).
 
 ## Documentação
 
