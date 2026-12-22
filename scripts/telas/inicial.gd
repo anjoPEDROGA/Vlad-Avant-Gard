@@ -1,6 +1,8 @@
 extends Control
-# Tela técnica mínima: mostra nome do projeto, versão da engine e renderizador.
-# Não é o menu do jogo. F11 alterna entre janela e tela cheia.
+# Tela técnica mínima: mostra nome do projeto, versão da engine e renderizador,
+# e abre a batalha de teste. Não é o menu do jogo.
+
+const TELA_BATALHA := "res://cenas/telas/tela_batalha.tscn"
 
 
 func _ready() -> void:
@@ -13,8 +15,11 @@ func _ready() -> void:
 		renderizador,
 		VisualServer.get_video_adapter_name()
 	]
+	$Iniciar.connect("pressed", self, "_ao_iniciar")
+	$Iniciar.grab_focus()
 
 
-func _input(evento: InputEvent) -> void:
-	if evento is InputEventKey and evento.pressed and not evento.echo and evento.scancode == KEY_F11:
-		OS.window_fullscreen = not OS.window_fullscreen
+func _ao_iniciar() -> void:
+	var erro := get_tree().change_scene(TELA_BATALHA)
+	if erro != OK:
+		push_error("Não foi possível abrir a batalha (erro %d)" % erro)
