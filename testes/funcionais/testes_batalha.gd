@@ -37,6 +37,11 @@ const TESTES := [
 	["C", "Derrota por inatividade", "_inatividade"],
 ]
 
+# Outras suítes estendem este arquivo e trocam só a lista.
+func _testes() -> Array:
+	return TESTES
+
+
 var tela: Node
 var batalha: Node2D
 var _falhas := []
@@ -49,7 +54,7 @@ func _init() -> void:
 
 func _executar() -> void:
 	var reprovados = 0
-	for teste in TESTES:
+	for teste in _testes():
 		_falhas = []
 		_valores = []
 		var andamento = call(teste[2])
@@ -63,18 +68,19 @@ func _executar() -> void:
 		print("TESTE %s %s | %s | %s" % [teste[0], "APROVADO" if ok else "REPROVADO", teste[1], PoolStringArray(_valores).join("; ")])
 		for falha in _falhas:
 			print("    FALHA: " + falha)
-	print("TOTAL: %d aprovados, %d reprovados" % [TESTES.size() - reprovados, reprovados])
+	print("TOTAL: %d aprovados, %d reprovados" % [_testes().size() - reprovados, reprovados])
 	quit(reprovados)
 
 
 # --- apoio ---
 
-func _abrir(mudancas := {}) -> void:
+func _abrir(mudancas := {}, classe = null) -> void:
 	var estagio = ESTAGIO.duplicate()
 	for campo in mudancas:
 		estagio.set(campo, mudancas[campo])
 	tela = TELA.instance()
 	tela.estagio = estagio
+	tela.classe = classe if classe != null else estagio.heroi
 	root.add_child(tela)
 	_adotar()
 
@@ -130,8 +136,14 @@ func _sem_ondas() -> Dictionary:
 	return {"inimigos": []}
 
 
+# No jogo o HUD se atualiza uma vez por quadro; aqui, antes de cada leitura.
+func _hud(caminho: String) -> Node:
+	tela.get_node("Hud").atualizar_pendentes()
+	return tela.get_node("Hud/" + caminho)
+
+
 func _texto(caminho: String) -> String:
-	return tela.get_node("Hud/" + caminho).text
+	return _hud(caminho).text
 
 
 # --- os 18 testes obrigatórios ---
@@ -203,7 +215,7 @@ func _dano_no_heroi() -> void:
 	_avancar(3.0)
 	var perdida: float = heroi.vida_maxima - heroi.vida
 	_conferir(perdida > 0.0, "o herói não perdeu vida")
-	_conferir(tela.get_node("Hud/Topo/Heroi").value == heroi.vida, "HUD diferente da vida do herói")
+	_conferir(_hud("Topo/Heroi").value == heroi.vida, "HUD diferente da vida do herói")
 	_anotar("perdeu %.0f em 3 s; HUD mostra %s" % [perdida, _texto("Topo/Heroi/Valor")])
 
 
@@ -288,7 +300,7 @@ func _dano_fortalezas() -> void:
 	_avancar(6.0)
 	_conferir(f_inimiga.vida < f_inimiga.vida_maxima, "soldado não danificou a fortaleza inimiga")
 	_conferir(f_jogador.vida < f_jogador.vida_maxima, "inimigo não danificou a fortaleza do jogador")
-	_conferir(tela.get_node("Hud/Topo/FortalezaInimiga").value == f_inimiga.vida, "HUD desatualizado")
+	_conferir(_hud("Topo/FortalezaInimiga").value == f_inimiga.vida, "HUD desatualizado")
 	_anotar("inimiga %s; jogador %s" % [_texto("Topo/FortalezaInimiga/Valor"), _texto("Topo/FortalezaJogador/Valor")])
 	var antes = f_inimiga.vida
 	batalha.heroi.position.x = f_inimiga.position.x - 140.0
@@ -323,7 +335,7 @@ func _recompensa() -> void:
 func _recrutamento() -> void:
 	_abrir(_sem_ondas())
 	var custo: int = ESTAGIO.recrutaveis[0].custo
-	var botao: Button = tela.get_node("Hud/Base/Recrutar")
+	var botao: Button = _hud("Tropas/Soldado1")
 	_conferir(botao.focus_mode == Control.FOCUS_NONE, "o botão captura a barra de espaço")
 	_conferir(str(custo) in botao.text, "custo ausente do botão")
 	botao.emit_signal("pressed")
@@ -341,9 +353,9 @@ func _sem_ouro() -> void:
 	_abrir({"inimigos": [], "ouro_inicial": custo - 1})
 	_conferir(batalha.recrutar(0) == Resposta.SEM_OURO, "resposta errada")
 	_conferir(batalha.registro.total() == 1 and batalha.economia.ouro == custo - 1, "recrutou ou cobrou sem saldo")
-	_conferir(tela.get_node("Hud/Base/Recrutar").disabled, "botão habilitado sem saldo")
+	_conferir(_hud("Tropas/Soldado1").disabled, "botão habilitado sem saldo")
 	batalha.economia.ganhar(1, "teste")
-	_conferir(not tela.get_node("Hud/Base/Recrutar").disabled and batalha.recrutar(0) == Resposta.OK, "não liberou com o saldo exato")
+	_conferir(not _hud("Tropas/Soldado1").disabled and batalha.recrutar(0) == Resposta.OK, "não liberou com o saldo exato")
 	_anotar("bloqueado com %d, liberado com %d" % [custo - 1, custo])
 
 
@@ -353,7 +365,7 @@ func _no_limite() -> void:
 		_conferir(batalha.recrutar(0) == Resposta.OK, "recusou antes do limite")
 	var ouro: int = batalha.economia.ouro
 	_conferir(batalha.recrutar(0) == Resposta.LIMITE and batalha.economia.ouro == ouro, "passou do limite ou cobrou")
-	_conferir(tela.get_node("Hud/Base/Recrutar").disabled, "botão habilitado no limite")
+	_conferir(_hud("Tropas/Soldado1").disabled, "botão habilitado no limite")
 	_anotar("com limite 5: %s" % _texto("Topo/Unidades"))
 	batalha.registro.unidades[JOGADOR].back().receber_dano(9999.0, INIMIGO)
 	_conferir(batalha.recrutar(0) == Resposta.OK, "não liberou a vaga após uma morte")
@@ -415,7 +427,7 @@ func _conferir_fim(vitoria: bool, motivo: String, titulo: String) -> void:
 		_conferir(p[0].position == p[1] and p[0].vida == p[2], "uma unidade agiu após o fim")
 	batalha.economia.ganhar(1000, "teste")
 	_conferir(batalha.recrutar(0) == Resposta.ENCERRADA and batalha.registro.total() == total, "recrutou após o fim")
-	_conferir(tela.get_node("Hud/Fim").visible and _texto("Fim/Titulo") == titulo, "tela de fim errada")
+	_conferir(_hud("Fim").visible and _texto("Fim/Titulo") == titulo, "tela de fim errada")
 	_anotar("'%s', %s; %d unidades congeladas; recrutamento bloqueado" % [_texto("Fim/Titulo"), resultado.motivo, total])
 
 
@@ -464,10 +476,10 @@ func _reinicio() -> void:
 		batalha.recrutar(0)
 		batalha.recrutar(0)
 		batalha.registro.fortalezas[i % 2].receber_dano(1e9, 1 - i % 2)
-		_conferir(tela.get_node("Hud/Fim").visible, "não terminou na rodada %d" % i)
+		_conferir(_hud("Fim").visible, "não terminou na rodada %d" % i)
 		var anterior = batalha
 		if i % 2 == 0:
-			tela.get_node("Hud/Fim/Reiniciar").emit_signal("pressed")
+			_hud("Fim/Reiniciar").emit_signal("pressed")
 		else:
 			var tecla = InputEventKey.new()
 			tecla.scancode = KEY_R
@@ -479,7 +491,7 @@ func _reinicio() -> void:
 		yield(self, "idle_frame")
 		_conferir(not is_instance_valid(anterior), "a batalha anterior continua na memória")
 		_conferir(batalha.economia.ouro == 200 and _texto("Base/Ouro") == "Ouro: 200", "ouro: %d" % batalha.economia.ouro)
-		_conferir(batalha.registro.total() == 1 and batalha.resultado == null and not tela.get_node("Hud/Fim").visible, "estado antigo")
+		_conferir(batalha.registro.total() == 1 and batalha.resultado == null and not _hud("Fim").visible, "estado antigo")
 		_conferir(batalha.heroi.vida == batalha.heroi.vida_maxima, "vida do herói")
 		_conferir(batalha.get_signal_connection_list("encerrada").size() == 1 and batalha.economia.get_signal_connection_list("ouro_alterado").size() == 1, "sinais duplicados")
 	_conferir(_contar(tela) == nos_iniciais, "nós: %d para %d" % [nos_iniciais, _contar(tela)])
@@ -496,12 +508,16 @@ func _contar(no: Node) -> int:
 
 # --- testes adicionais ---
 
-func _multidao() -> void:
+func _multidao(mista := false) -> void:
 	_abrir({"inimigos": [], "ouro_inicial": 100000, "vida_fortaleza_jogador": 3000.0, "vida_fortaleza_inimiga": 3000.0, "morte_do_heroi_derrota": false})
 	batalha.heroi.receber_dano(1e9, INIMIGO)
-	for _i in 30:
-		batalha.recrutar(0)
-		batalha._criar_com_ia(ESTAGIO.inimigos[0], INIMIGO)
+	if mista:
+		for i in 3:
+			batalha.recrutar_heroi(i)
+	for i in 27 if mista else 30:
+		batalha.recrutar(i % 2 if mista else 0)
+	for i in 30:
+		batalha._criar_com_ia(ESTAGIO.inimigos[i % ESTAGIO.inimigos.size() if mista else 0], INIMIGO)
 	var espera = {} # segundos seguidos parada, sem alvo no alcance
 	var presa = {} # idem, sem ninguém lutando ou andando no começo da fila
 	var maior_espera = 0.0
@@ -567,8 +583,8 @@ func _fila_ativa(u: Node2D) -> bool:
 	return false
 
 
-func _partida_completa() -> void:
-	_abrir()
+func _partida_completa(classe = null) -> void:
+	_abrir({}, classe)
 	var jogador = JogadorSimulado.new()
 	var tempo = 0.0
 	var passos = 0
@@ -582,12 +598,12 @@ func _partida_completa() -> void:
 	var r: Reference = batalha.resultado
 	_conferir(r != null and r.vitoria, "não venceu: %s" % ("sem fim em 900 s" if r == null else r.motivo))
 	if r != null:
-		_anotar("%s em %.0f s; %d abates; %d recrutados; herói com %.0f de vida; fortaleza com %.0f" % [
-			"venceu" if r.vitoria else "perdeu", r.duracao, r.inimigos_eliminados, jogador.recrutados, batalha.heroi.vida, batalha.registro.fortalezas[JOGADOR].vida])
+		_anotar("%s em %.0f s; %d abates; %d soldados e %d heróis recrutados; %d habilidades; %d poções; herói com %.0f de vida; fortaleza com %.0f" % [
+			"venceu" if r.vitoria else "perdeu", r.duracao, r.inimigos_eliminados, jogador.recrutados, jogador.herois, jogador.habilidades, jogador.pocoes, batalha.heroi.vida, batalha.registro.fortalezas[JOGADOR].vida])
 
 
-func _inatividade() -> void:
-	_abrir()
+func _inatividade(classe = null) -> void:
+	_abrir({}, classe)
 	var tempo = 0.0
 	while batalha.resultado == null and tempo < 900.0:
 		_avancar(1.0)
