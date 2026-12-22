@@ -1,0 +1,111 @@
+extends "res://testes/benchmark/benchmark.gd"
+# Benchmark com IA e combate de verdade. A medição e os argumentos são os do
+# benchmark da Fase 1; aqui só muda o que está em cena: a batalha real e o HUD.
+#
+# O total fica constante: quem morre é reposto no quadro seguinte. O herói e as
+# fortalezas não morrem, para a batalha não acabar no meio da medição.
+
+const CENA_BATALHA := preload("res://cenas/batalha/batalha.tscn")
+const CENA_HUD := preload("res://cenas/interface/hud_batalha.tscn")
+const ESTAGIO := preload("res://dados/estagios/estagio_teste.tres")
+const Pedido := preload("res://scripts/modelos/pedido_de_batalha.gd")
+
+const VIDA_SEM_FIM := 100000000.0
+const TROCA_DE_LADO := 2.0 # segundos que o herói anda para cada lado
+
+var _batalha: Node2D
+var _tempo_heroi := 0.0
+var _repostos := 0
+var _menor_total := 999999
+var _sim_soma := 0
+var _sim_pior := 0
+var _sim_quadros := 0
+var _lutando_soma := 0
+
+
+func _criar_unidades() -> void:
+	var estagio: Resource = ESTAGIO.duplicate()
+	estagio.largura_campo = 1366.0 # todas as unidades visíveis, como na Fase 1
+	estagio.vida_fortaleza_jogador = VIDA_SEM_FIM
+	estagio.vida_fortaleza_inimiga = VIDA_SEM_FIM
+	estagio.ouro_inicial = 100000000
+	estagio.limite_unidades = _unidades
+	estagio.maximo_inimigos = _unidades / 2
+	estagio.primeira_onda = VIDA_SEM_FIM # só a reposição cria inimigos
+	estagio.heroi = estagio.heroi.duplicate()
+	estagio.heroi.vida_maxima = VIDA_SEM_FIM
+	_batalha = CENA_BATALHA.instance()
+	$Unidades.add_child(_batalha)
+	_batalha.set_process(false) # avançada aqui, para medir quanto custa
+	_batalha.iniciar(Pedido.new(estagio))
+	var hud := CENA_HUD.instance()
+	add_child(hud)
+	hud.acompanhar(_batalha)
+	_repor()
+
+
+func _criar_projeteis() -> void:
+	pass
+
+
+func _repor() -> int:
+	var criados := 0
+	for _i in _unidades / 2 - _batalha.registro.unidades[1].size():
+		_batalha._ao_pedir_inimigo(_batalha.estagio.inimigos[0])
+		criados += 1
+	for _i in _unidades - _batalha.registro.total():
+		_batalha.recrutar(0)
+		criados += 1
+	return criados
+
+
+func _atualizar_texto(agora: int) -> void:
+	var delta := get_process_delta_time()
+	_tempo_heroi += delta
+	var para_direita: bool = fmod(_tempo_heroi, TROCA_DE_LADO * 2.0) < TROCA_DE_LADO
+	_pressionar("heroi_direita", para_direita)
+	_pressionar("heroi_esquerda", not para_direita)
+	_pressionar("heroi_atacar", true)
+
+	var inicio := OS.get_ticks_usec()
+	_batalha.avancar(min(delta, _batalha.DELTA_MAXIMO))
+	var criados := _repor()
+	var custo := OS.get_ticks_usec() - inicio
+	if _medindo:
+		_repostos += criados
+		_menor_total = int(min(_menor_total, _batalha.registro.total()))
+		_sim_soma += custo
+		_sim_pior = int(max(_sim_pior, custo))
+		_sim_quadros += 1
+		if _texto_quadros == 0: # cerca de uma vez por segundo
+			for lado in _batalha.registro.unidades:
+				for unidade in lado:
+					if unidade.estado == unidade.Estado.ATACANDO:
+						_lutando_soma += 1
+	._atualizar_texto(agora)
+
+
+func _pressionar(acao: String, sim: bool) -> void:
+	if sim and not Input.is_action_pressed(acao):
+		Input.action_press(acao)
+	elif not sim and Input.is_action_pressed(acao):
+		Input.action_release(acao)
+
+
+func _finalizar() -> void:
+	var campos := {
+		"menor_total": _menor_total,
+		"mortes_repostas": _repostos,
+		"atacando_media": "%.1f" % (_lutando_soma / float(max(1, _draw_calls_amostras))),
+		"simulacao_media_ms": "%.3f" % (_sim_soma / 1000.0 / max(1, _sim_quadros)),
+		"simulacao_pior_ms": "%.2f" % (_sim_pior / 1000.0),
+	}
+	for nome in campos:
+		print("BENCH %s=%s" % [nome, campos[nome]])
+	if _opcoes["csv"] != "":
+		var valores := PoolStringArray()
+		for nome in campos:
+			valores.append(str(campos[nome]))
+		_gravar(_opcoes["csv"].get_basename() + "_combate.csv",
+			PoolStringArray(campos.keys()).join(",") + "\n" + valores.join(","))
+	._finalizar()
