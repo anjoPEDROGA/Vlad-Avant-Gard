@@ -77,4 +77,4 @@ Começar com **64 unidades simultâneas, somando os dois lados**, como valor de 
 - O executável do editor é uma versão de depuração, em geral mais lenta que a exportada.
 - Não há IA, física, efeitos nem áudio. Uma batalha real será mais pesada.
 - Uma só rodada de 2,5 minutos por configuração não permite concluir como o aquecimento do computador afeta o desempenho em sessões longas. Temperatura não foi medida.
-- Piscadas e falhas visuais: aguardando a observação de Ph. Uma captura com 64 unidades foi conferida e estava correta.
+- Piscadas e falhas visuais: Ph não notou nenhuma durante os testes (relato de 21/12/2026). É uma observação a olho, não uma medição. Uma captura com 64 unidades também foi conferida e estava correta.
