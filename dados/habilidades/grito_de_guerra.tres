@@ -1,0 +1,23 @@
+[gd_resource type="Resource" load_steps=4 format=2]
+
+[ext_resource path="res://scripts/modelos/dados_habilidade.gd" type="Script" id=1]
+[ext_resource path="res://scripts/modelos/dados_efeito.gd" type="Script" id=2]
+
+[sub_resource type="Resource" id=1]
+script = ExtResource( 2 )
+tipo = 2
+valor = 1.4
+duracao = 6.0
+
+[resource]
+script = ExtResource( 1 )
+nome = "Grito de Guerra"
+descricao = "Aliados próximos causam 40% mais dano por 6 s."
+recarga = 16.0
+forma = 0
+alvo = 1
+alcance = 0.0
+raio = 300.0
+efeitos = [ SubResource( 1 ) ]
+cor = Color( 1, 0.55, 0.2, 1 )
+minimo_alvos_ia = 2

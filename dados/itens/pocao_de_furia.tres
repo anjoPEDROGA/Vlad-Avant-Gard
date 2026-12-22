@@ -1,0 +1,17 @@
+[gd_resource type="Resource" load_steps=4 format=2]
+
+[ext_resource path="res://scripts/modelos/dados_item.gd" type="Script" id=1]
+[ext_resource path="res://scripts/modelos/dados_efeito.gd" type="Script" id=2]
+
+[sub_resource type="Resource" id=1]
+script = ExtResource( 2 )
+tipo = 2
+valor = 1.6
+duracao = 10.0
+
+[resource]
+script = ExtResource( 1 )
+nome = "Poção de Fúria"
+descricao = "O herói causa 60% mais dano por 10 s."
+efeitos = [ SubResource( 1 ) ]
+cor = Color( 1, 0.55, 0.2, 1 )

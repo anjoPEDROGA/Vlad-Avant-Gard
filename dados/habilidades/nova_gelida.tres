@@ -1,0 +1,29 @@
+[gd_resource type="Resource" load_steps=5 format=2]
+
+[ext_resource path="res://scripts/modelos/dados_habilidade.gd" type="Script" id=1]
+[ext_resource path="res://scripts/modelos/dados_efeito.gd" type="Script" id=2]
+
+[sub_resource type="Resource" id=1]
+script = ExtResource( 2 )
+tipo = 0
+valor = 20.0
+duracao = 0.0
+
+[sub_resource type="Resource" id=2]
+script = ExtResource( 2 )
+tipo = 3
+valor = 0.5
+duracao = 4.0
+
+[resource]
+script = ExtResource( 1 )
+nome = "Nova Gélida"
+descricao = "20 de dano em volta e metade da velocidade por 4 s."
+recarga = 14.0
+forma = 0
+alvo = 0
+alcance = 0.0
+raio = 220.0
+efeitos = [ SubResource( 1 ), SubResource( 2 ) ]
+cor = Color( 0.45, 0.8, 1, 1 )
+minimo_alvos_ia = 2

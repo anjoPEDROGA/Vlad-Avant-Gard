@@ -1,0 +1,33 @@
+[gd_resource type="Resource" load_steps=5 format=2]
+
+[ext_resource path="res://scripts/modelos/dados_unidade.gd" type="Script" id=1]
+[ext_resource path="res://imagens/personagens/atlas_provisorio.png" type="Texture" id=2]
+[ext_resource path="res://scripts/modelos/dados_projetil.gd" type="Script" id=3]
+
+[sub_resource type="Resource" id=1]
+script = ExtResource( 3 )
+velocidade = 700.0
+atravessa = false
+raio_explosao = 0.0
+regiao = Rect2( 544, 768, 48, 10 )
+cor = Color( 0.95, 0.9, 0.8, 1 )
+escala = 0.7
+
+[resource]
+script = ExtResource( 1 )
+nome = "Atirador"
+vida_maxima = 70.0
+dano = 12.0
+velocidade = 72.0
+alcance = 230.0
+alcance_deteccao = 300.0
+intervalo_ataque = 1.4
+tempo_golpe = 0.2
+distancia_segura = 70.0
+meia_largura = 20.0
+custo = 70
+recompensa = 0
+linha_atlas = 14
+escala = 1.0
+textura = ExtResource( 2 )
+projetil = SubResource( 1 )

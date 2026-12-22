@@ -1,0 +1,36 @@
+[gd_resource type="Resource" load_steps=7 format=2]
+
+[ext_resource path="res://scripts/modelos/dados_classe.gd" type="Script" id=1]
+[ext_resource path="res://imagens/personagens/atlas_provisorio.png" type="Texture" id=2]
+[ext_resource path="res://dados/habilidades/tiro_perfurante.tres" type="Resource" id=3]
+[ext_resource path="res://dados/habilidades/chuva_de_flechas.tres" type="Resource" id=4]
+[ext_resource path="res://scripts/modelos/dados_projetil.gd" type="Script" id=5]
+
+[sub_resource type="Resource" id=1]
+script = ExtResource( 5 )
+velocidade = 800.0
+atravessa = false
+raio_explosao = 0.0
+regiao = Rect2( 544, 768, 48, 10 )
+cor = Color( 1, 0.95, 0.8, 1 )
+escala = 0.8
+
+[resource]
+script = ExtResource( 1 )
+nome = "Arqueiro"
+descricao = "Ataca rápido e de longe."
+vida_maxima = 800.0
+dano = 24.0
+velocidade = 220.0
+alcance = 340.0
+alcance_deteccao = 420.0
+intervalo_ataque = 0.5
+tempo_golpe = 0.12
+distancia_segura = 150.0
+meia_largura = 26.0
+custo = 200
+linha_atlas = 10
+escala = 1.25
+textura = ExtResource( 2 )
+habilidades = [ ExtResource( 3 ), ExtResource( 4 ) ]
+projetil = SubResource( 1 )

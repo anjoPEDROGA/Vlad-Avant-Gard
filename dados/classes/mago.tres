@@ -1,0 +1,36 @@
+[gd_resource type="Resource" load_steps=7 format=2]
+
+[ext_resource path="res://scripts/modelos/dados_classe.gd" type="Script" id=1]
+[ext_resource path="res://imagens/personagens/atlas_provisorio.png" type="Texture" id=2]
+[ext_resource path="res://dados/habilidades/bola_de_fogo.tres" type="Resource" id=3]
+[ext_resource path="res://dados/habilidades/nova_gelida.tres" type="Resource" id=4]
+[ext_resource path="res://scripts/modelos/dados_projetil.gd" type="Script" id=5]
+
+[sub_resource type="Resource" id=1]
+script = ExtResource( 5 )
+velocidade = 560.0
+atravessa = false
+raio_explosao = 0.0
+regiao = Rect2( 600, 768, 32, 32 )
+cor = Color( 0.75, 0.5, 1, 1 )
+escala = 0.6
+
+[resource]
+script = ExtResource( 1 )
+nome = "Mago"
+descricao = "Frágil, com muito dano em área à distância."
+vida_maxima = 700.0
+dano = 46.0
+velocidade = 190.0
+alcance = 300.0
+alcance_deteccao = 380.0
+intervalo_ataque = 1.1
+tempo_golpe = 0.2
+distancia_segura = 140.0
+meia_largura = 26.0
+custo = 200
+linha_atlas = 8
+escala = 1.25
+textura = ExtResource( 2 )
+habilidades = [ ExtResource( 3 ), ExtResource( 4 ) ]
+projetil = SubResource( 1 )

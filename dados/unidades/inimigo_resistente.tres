@@ -5,17 +5,18 @@
 
 [resource]
 script = ExtResource( 1 )
-nome = "Herói provisório"
-vida_maxima = 1200.0
-dano = 34.0
-velocidade = 210.0
-alcance = 62.0
-alcance_deteccao = 0.0
-intervalo_ataque = 0.6
-tempo_golpe = 0.15
-meia_largura = 26.0
+nome = "Inimigo resistente"
+vida_maxima = 320.0
+dano = 26.0
+velocidade = 36.0
+alcance = 46.0
+alcance_deteccao = 220.0
+intervalo_ataque = 1.6
+tempo_golpe = 0.25
+distancia_segura = 0.0
+meia_largura = 30.0
 custo = 0
-recompensa = 0
-linha_atlas = 0
-escala = 1.25
+recompensa = 45
+linha_atlas = 16
+escala = 1.3
 textura = ExtResource( 2 )

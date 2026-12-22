@@ -12,8 +12,15 @@ export(int) var ouro_inicial := 150
 # Único ponto de configuração do limite: soma herói, soldados e inimigos.
 export(int) var limite_unidades := 64
 
-export(Resource) var heroi # DadosUnidade
+export(Resource) var heroi # DadosClasse sugerida ao jogador
+export(Array, Resource) var herois := [] # DadosClasse: escolha do jogador e aliados
+export(int) var maximo_herois_aliados := 3 # simultâneos
+export(float) var fator_vida_heroi_aliado := 0.5 # sobre a vida da classe
 export(Array, Resource) var recrutaveis := [] # DadosUnidade
+
+export(Array, Resource) var pocoes := [] # DadosItem
+export(Array, int) var quantidade_pocoes := [] # na mesma ordem de pocoes
+export(int) var limite_projeteis := 48 # simultâneos
 
 # Ondas de inimigos. Os tipos se alternam na ordem da lista.
 export(Array, Resource) var inimigos := [] # DadosUnidade

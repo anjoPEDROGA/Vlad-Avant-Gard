@@ -1,0 +1,36 @@
+[gd_resource type="Resource" load_steps=7 format=2]
+
+[ext_resource path="res://scripts/modelos/dados_classe.gd" type="Script" id=1]
+[ext_resource path="res://imagens/personagens/atlas_provisorio.png" type="Texture" id=2]
+[ext_resource path="res://dados/habilidades/cura_em_area.tres" type="Resource" id=3]
+[ext_resource path="res://dados/habilidades/bencao_protetora.tres" type="Resource" id=4]
+[ext_resource path="res://scripts/modelos/dados_projetil.gd" type="Script" id=5]
+
+[sub_resource type="Resource" id=1]
+script = ExtResource( 5 )
+velocidade = 560.0
+atravessa = false
+raio_explosao = 0.0
+regiao = Rect2( 600, 768, 32, 32 )
+cor = Color( 1, 0.95, 0.6, 1 )
+escala = 0.5
+
+[resource]
+script = ExtResource( 1 )
+nome = "Sacerdote"
+descricao = "Cura e protege a tropa a média distância."
+vida_maxima = 950.0
+dano = 28.0
+velocidade = 195.0
+alcance = 180.0
+alcance_deteccao = 320.0
+intervalo_ataque = 0.8
+tempo_golpe = 0.18
+distancia_segura = 110.0
+meia_largura = 26.0
+custo = 180
+linha_atlas = 12
+escala = 1.25
+textura = ExtResource( 2 )
+habilidades = [ ExtResource( 3 ), ExtResource( 4 ) ]
+projetil = SubResource( 1 )
