@@ -1,0 +1,115 @@
+[gd_scene load_steps=3 format=2]
+
+[ext_resource path="res://cenas/interface/tema.tres" type="Theme" id=1]
+[ext_resource path="res://scripts/telas/painel_espacos.gd" type="Script" id=2]
+
+[node name="Espacos" type="Control"]
+margin_right = 1366.0
+margin_bottom = 768.0
+theme = ExtResource( 1 )
+script = ExtResource( 2 )
+visible = false
+
+[node name="Titulo" type="Label" parent="."]
+margin_left = 383.0
+margin_top = 150.0
+margin_right = 683.0
+margin_bottom = 172.0
+align = 1
+valign = 1
+autowrap = true
+rect_scale = Vector2( 2, 2 )
+
+[node name="Espaco1" type="Panel" parent="."]
+margin_left = 233.0
+margin_top = 224.0
+margin_right = 1133.0
+margin_bottom = 318.0
+
+[node name="Texto" type="Label" parent="Espaco1"]
+margin_left = 18.0
+margin_top = 12.0
+margin_right = 518.0
+margin_bottom = 84.0
+align = 0
+valign = 0
+autowrap = true
+
+[node name="Usar" type="Button" parent="Espaco1"]
+margin_left = 540.0
+margin_top = 22.0
+margin_right = 740.0
+margin_bottom = 72.0
+text = ""
+
+[node name="Apagar" type="Button" parent="Espaco1"]
+margin_left = 756.0
+margin_top = 22.0
+margin_right = 882.0
+margin_bottom = 72.0
+text = "Apagar"
+
+[node name="Espaco2" type="Panel" parent="."]
+margin_left = 233.0
+margin_top = 334.0
+margin_right = 1133.0
+margin_bottom = 428.0
+
+[node name="Texto" type="Label" parent="Espaco2"]
+margin_left = 18.0
+margin_top = 12.0
+margin_right = 518.0
+margin_bottom = 84.0
+align = 0
+valign = 0
+autowrap = true
+
+[node name="Usar" type="Button" parent="Espaco2"]
+margin_left = 540.0
+margin_top = 22.0
+margin_right = 740.0
+margin_bottom = 72.0
+text = ""
+
+[node name="Apagar" type="Button" parent="Espaco2"]
+margin_left = 756.0
+margin_top = 22.0
+margin_right = 882.0
+margin_bottom = 72.0
+text = "Apagar"
+
+[node name="Espaco3" type="Panel" parent="."]
+margin_left = 233.0
+margin_top = 444.0
+margin_right = 1133.0
+margin_bottom = 538.0
+
+[node name="Texto" type="Label" parent="Espaco3"]
+margin_left = 18.0
+margin_top = 12.0
+margin_right = 518.0
+margin_bottom = 84.0
+align = 0
+valign = 0
+autowrap = true
+
+[node name="Usar" type="Button" parent="Espaco3"]
+margin_left = 540.0
+margin_top = 22.0
+margin_right = 740.0
+margin_bottom = 72.0
+text = ""
+
+[node name="Apagar" type="Button" parent="Espaco3"]
+margin_left = 756.0
+margin_top = 22.0
+margin_right = 882.0
+margin_bottom = 72.0
+text = "Apagar"
+
+[node name="Voltar" type="Button" parent="."]
+margin_left = 533.0
+margin_top = 570.0
+margin_right = 833.0
+margin_bottom = 620.0
+text = "Voltar"

@@ -22,6 +22,7 @@ const MOTIVOS := {
 	Resultado.FORTALEZA_INIMIGA_DESTRUIDA: "A fortaleza inimiga foi destruída.",
 	Resultado.FORTALEZA_JOGADOR_DESTRUIDA: "A sua fortaleza foi destruída.",
 	Resultado.HEROI_MORTO: "O herói morreu.",
+	Resultado.ABANDONADA: "Você abandonou a batalha.",
 }
 const RECRUTAR := {
 	Recrutamento.Resposta.OK: "",
@@ -56,6 +57,7 @@ var _habilidades := []
 var _pocoes := []
 var _tempo := 0.0
 var _desatualizado := false
+var _mostra_fim := true
 
 onready var _fim := $Fim
 
@@ -63,6 +65,12 @@ onready var _fim := $Fim
 func _ready() -> void:
 	$Fim/Reiniciar.connect("pressed", self, "emit_signal", ["reinicio_pedido"])
 	$Fim/TrocarClasse.connect("pressed", self, "emit_signal", ["troca_de_classe_pedida"])
+
+
+# Na campanha, quem mostra o fim é o painel de resultado.
+func preparar_para_campanha() -> void:
+	_mostra_fim = false
+	$Ajuda.text += "   Esc: pausar"
 
 
 # Os sinais da batalha anterior somem junto com ela.
@@ -214,4 +222,4 @@ func _ao_encerrar(resultado: Reference) -> void:
 	$Fim/Titulo.modulate = Color(1.0, 0.85, 0.35) if resultado.vitoria else Color(1.0, 0.45, 0.4)
 	$Fim/Detalhes.text = "%s\nTempo: %d:%02d   Inimigos eliminados: %d" % [
 		MOTIVOS[resultado.motivo], int(resultado.duracao) / 60, int(resultado.duracao) % 60, resultado.inimigos_eliminados]
-	_fim.visible = true
+	_fim.visible = _mostra_fim

@@ -56,6 +56,18 @@ margin_bottom = 104.0
 align = 1
 text = "As outras três podem ser recrutadas como heróis aliados durante a batalha."
 
+[node name="Voltar" type="Button" parent="Painel"]
+visible = false
+margin_left = 34.0
+margin_top = 34.0
+margin_right = 174.0
+margin_bottom = 74.0
+focus_mode = 0
+enabled_focus_mode = 0
+custom_styles/hover = SubResource( 4 )
+custom_styles/pressed = SubResource( 4 )
+custom_styles/normal = SubResource( 3 )
+
 [node name="Cartoes" type="Control" parent="Painel"]
 mouse_filter = 2
 

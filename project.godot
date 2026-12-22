@@ -11,10 +11,14 @@ config_version=4
 [application]
 
 config/name="Vlad Avant-Gard"
-run/main_scene="res://cenas/telas/inicial.tscn"
+run/main_scene="res://cenas/telas/menu.tscn"
 
 [autoload]
 
+Salvamento="*res://scripts/servicos/salvamento.gd"
+Configuracoes="*res://scripts/servicos/configuracoes.gd"
+Navegacao="*res://scripts/servicos/navegacao.gd"
+Campanha="*res://scripts/servicos/campanha.gd"
 Janela="*res://scripts/servicos/janela.gd"
 
 [display]
@@ -112,6 +116,11 @@ pocao_1={
 pocao_2={
 "deadzone": 0.5,
 "events": [ Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":0,"alt":false,"shift":false,"control":false,"meta":false,"command":false,"pressed":false,"scancode":71,"physical_scancode":0,"unicode":0,"echo":false,"script":null)
+ ]
+}
+pausar={
+"deadzone": 0.5,
+"events": [ Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":0,"alt":false,"shift":false,"control":false,"meta":false,"command":false,"pressed":false,"scancode":16777217,"physical_scancode":0,"unicode":0,"echo":false,"script":null)
  ]
 }
 trocar_classe={

@@ -1,0 +1,59 @@
+[gd_scene load_steps=3 format=2]
+
+[ext_resource path="res://cenas/interface/tema.tres" type="Theme" id=1]
+[ext_resource path="res://scripts/telas/confirmacao.gd" type="Script" id=2]
+
+[node name="Confirmacao" type="Control"]
+margin_right = 1366.0
+margin_bottom = 768.0
+theme = ExtResource( 1 )
+script = ExtResource( 2 )
+visible = false
+
+[node name="Fundo" type="ColorRect" parent="."]
+margin_left = 0.0
+margin_top = 0.0
+margin_right = 1366.0
+margin_bottom = 768.0
+color = Color( 0, 0, 0, 0.7 )
+
+[node name="Caixa" type="Panel" parent="."]
+margin_left = 393.0
+margin_top = 274.0
+margin_right = 973.0
+margin_bottom = 494.0
+
+[node name="Texto" type="Label" parent="Caixa"]
+margin_left = 24.0
+margin_top = 24.0
+margin_right = 556.0
+margin_bottom = 124.0
+align = 1
+valign = 0
+autowrap = true
+
+[node name="Sim" type="Button" parent="Caixa"]
+margin_left = 40.0
+margin_top = 144.0
+margin_right = 280.0
+margin_bottom = 194.0
+text = "Sim"
+focus_neighbour_left = NodePath("../Nao")
+focus_neighbour_right = NodePath("../Nao")
+focus_neighbour_top = NodePath(".")
+focus_neighbour_bottom = NodePath(".")
+focus_next = NodePath("../Nao")
+focus_previous = NodePath("../Nao")
+
+[node name="Nao" type="Button" parent="Caixa"]
+margin_left = 300.0
+margin_top = 144.0
+margin_right = 540.0
+margin_bottom = 194.0
+text = "Cancelar"
+focus_neighbour_left = NodePath("../Sim")
+focus_neighbour_right = NodePath("../Sim")
+focus_neighbour_top = NodePath(".")
+focus_neighbour_bottom = NodePath(".")
+focus_next = NodePath("../Sim")
+focus_previous = NodePath("../Sim")

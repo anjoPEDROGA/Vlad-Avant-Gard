@@ -1,0 +1,61 @@
+[gd_scene load_steps=3 format=2]
+
+[ext_resource path="res://cenas/interface/tema.tres" type="Theme" id=1]
+[ext_resource path="res://scripts/telas/painel_configuracoes.gd" type="Script" id=2]
+
+[node name="Configuracoes" type="Control"]
+margin_right = 1366.0
+margin_bottom = 768.0
+theme = ExtResource( 1 )
+script = ExtResource( 2 )
+visible = false
+
+[node name="Titulo" type="Label" parent="."]
+margin_left = 383.0
+margin_top = 170.0
+margin_right = 683.0
+margin_bottom = 192.0
+align = 1
+valign = 1
+autowrap = true
+rect_scale = Vector2( 2, 2 )
+text = "Configurações"
+
+[node name="TelaCheia" type="Button" parent="."]
+margin_left = 483.0
+margin_top = 250.0
+margin_right = 883.0
+margin_bottom = 304.0
+text = ""
+
+[node name="Vsync" type="Button" parent="."]
+margin_left = 483.0
+margin_top = 318.0
+margin_right = 883.0
+margin_bottom = 372.0
+text = ""
+
+[node name="Restaurar" type="Button" parent="."]
+margin_left = 483.0
+margin_top = 386.0
+margin_right = 883.0
+margin_bottom = 440.0
+text = "Restaurar padrão"
+
+[node name="Voltar" type="Button" parent="."]
+margin_left = 483.0
+margin_top = 474.0
+margin_right = 883.0
+margin_bottom = 528.0
+text = "Voltar"
+
+[node name="Aviso" type="Label" parent="."]
+margin_left = 383.0
+margin_top = 546.0
+margin_right = 983.0
+margin_bottom = 586.0
+align = 1
+valign = 0
+autowrap = true
+custom_colors/font_color = Color( 0.7, 0.75, 0.85, 1 )
+text = "O volume entra quando o jogo tiver áudio. F11 também alterna a tela cheia."

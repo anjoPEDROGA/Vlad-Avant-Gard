@@ -1,8 +1,9 @@
 extends CanvasLayer
-# Escolha simples de classe antes da batalha de teste. Os cartões são criados
-# a partir dos dados das classes.
+# Escolha de classe, usada no novo jogo e na batalha de teste. Os cartões são
+# criados a partir dos dados das classes.
 
 signal classe_escolhida(classe)
+signal cancelada
 
 const LARGURA := 310.0
 const ESPACO := 20.0
@@ -10,7 +11,14 @@ const ESPACO := 20.0
 var _classes := []
 
 
-func abrir(classes: Array) -> void:
+func _ready() -> void:
+	$Painel/Voltar.connect("pressed", self, "emit_signal", ["cancelada"])
+
+
+# Sem texto de voltar, a escolha é obrigatória.
+func abrir(classes: Array, voltar := "") -> void:
+	$Painel/Voltar.visible = voltar != ""
+	$Painel/Voltar.text = "[Esc] " + voltar
 	_classes = classes
 	_limpar()
 	var total := classes.size() * (LARGURA + ESPACO) - ESPACO
@@ -60,6 +68,10 @@ func _escolher(indice: int) -> void:
 
 
 func _unhandled_input(evento: InputEvent) -> void:
+	if self.visible and $Painel/Voltar.visible and evento.is_action_pressed("ui_cancel"):
+		get_tree().set_input_as_handled()
+		emit_signal("cancelada")
+		return
 	if not self.visible or not evento is InputEventKey or not evento.pressed or evento.echo:
 		return
 	for i in _classes.size():

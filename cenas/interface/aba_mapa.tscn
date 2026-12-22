@@ -1,0 +1,76 @@
+[gd_scene load_steps=3 format=2]
+
+[ext_resource path="res://cenas/interface/tema.tres" type="Theme" id=1]
+[ext_resource path="res://scripts/telas/aba_mapa.gd" type="Script" id=2]
+
+[node name="Mapa" type="Control"]
+margin_right = 1366.0
+margin_bottom = 768.0
+theme = ExtResource( 1 )
+script = ExtResource( 2 )
+
+[node name="Caminho" type="Line2D" parent="."]
+width = 6.0
+default_color = Color( 0.45, 0.5, 0.62, 1 )
+
+[node name="Estagios" type="Control" parent="."]
+mouse_filter = 2
+
+[node name="Detalhes" type="Panel" parent="."]
+margin_left = 60.0
+margin_top = 410.0
+margin_right = 1306.0
+margin_bottom = 650.0
+
+[node name="Ceu" type="ColorRect" parent="Detalhes"]
+margin_left = 24.0
+margin_top = 24.0
+margin_right = 284.0
+margin_bottom = 116.0
+
+[node name="Morros" type="ColorRect" parent="Detalhes"]
+margin_left = 24.0
+margin_top = 96.0
+margin_right = 284.0
+margin_bottom = 136.0
+
+[node name="Chao" type="ColorRect" parent="Detalhes"]
+margin_left = 24.0
+margin_top = 136.0
+margin_right = 284.0
+margin_bottom = 216.0
+
+[node name="Nome" type="Label" parent="Detalhes"]
+margin_left = 310.0
+margin_top = 20.0
+margin_right = 910.0
+margin_bottom = 50.0
+align = 0
+valign = 1
+autowrap = true
+custom_colors/font_color = Color( 1, 0.88, 0.45, 1 )
+
+[node name="Descricao" type="Label" parent="Detalhes"]
+margin_left = 310.0
+margin_top = 54.0
+margin_right = 910.0
+margin_bottom = 98.0
+align = 0
+valign = 0
+autowrap = true
+
+[node name="Dados" type="Label" parent="Detalhes"]
+margin_left = 310.0
+margin_top = 106.0
+margin_right = 910.0
+margin_bottom = 222.0
+align = 0
+valign = 0
+autowrap = true
+
+[node name="Preparar" type="Button" parent="Detalhes"]
+margin_left = 960.0
+margin_top = 92.0
+margin_right = 1220.0
+margin_bottom = 148.0
+text = "Preparar batalha"
