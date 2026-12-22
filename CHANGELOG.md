@@ -1,5 +1,41 @@
 # Alterações
 
+## Fase 6 (22/12/2026, aguardando avaliação de Ph)
+
+Etapas 1 e 2 do documento [estrutura-do-jogo.md](docs/estrutura-do-jogo.md): combate novo completo.
+
+### Adicionado
+- DEF e fórmula de dano com K por nível. O Mago ignora 40% da DEF.
+- Mana, com regeneração própria de cada classe, e barra da Ultimate, com bônus de carga por classe.
+- Quatro habilidades por classe, 16 no total, usadas também pelos heróis aliados.
+- Provocação, empurrão, proteção contra dano e investida. Resistência de chefe pronta nos dados.
+- Ouro com o passar do tempo. O inimigo também tem ouro e compra as próprias tropas.
+- Escala e nível por estágio.
+- Barras de Mana e Ultimate, e o motivo do bloqueio em cada habilidade e poção.
+- 8 sons provisórios e 11 testes de regras. Simulador para medir o equilíbrio.
+
+### Alterado
+- Todos os números de heróis, tropas, fortalezas, ouro e poções seguem o documento.
+- Sacerdote passa a se chamar Clérigo.
+- Poções são pagas com o ouro da batalha, com recarga de 30 s e dois usos por estágio.
+- Herói aliado custa 250, volta após 30 s e entra com a vida cheia.
+- A melhoria Dano aumenta o ATK, e com ele curas e escudos.
+- Aba Herói e escolha de classe mostram ATK, DEF, Mana e as quatro habilidades.
+- **Salvamentos:** formato 2. Os antigos são convertidos sozinhos, e o arquivo original fica guardado. As poções em estoque viram moedas, pelo preço pago.
+
+### Medido
+- 64 unidades: 59,69 FPS com vsync e 128,52 sem.
+- Equilíbrio, sem ajustar nada: 60 vitórias em 60 com o jogador simulado, e a Ultimate não carregou em nenhuma. Detalhes em [docs/mecanicas.md](docs/mecanicas.md).
+
+### Removido
+- Poção de Fúria, ondas fixas de inimigos e compra de poções com moedas. A Loja avisa que está sem itens até a etapa dos equipamentos.
+
+### Testes alterados porque a regra mudou
+- Classes, habilidades, poções, efeitos, heróis aliados e fortaleza: valores esperados recalculados à mão.
+- Ouro: com a renda por segundo, 10 s sem abates agora rendem 40.
+- Loja e estoque: deram lugar a "Loja sem itens" e à conversão do salvamento antigo.
+- Multidão: fortalezas de 3000 para 1000 de vida, só nesse teste, para as poucas tropas que sobram terminarem dentro dos 180 s. A regra "ninguém preso" não mudou.
+
 ## Fase 5 (concluída em 22/12/2026)
 
 ### Avaliação

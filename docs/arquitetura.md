@@ -16,7 +16,7 @@
 | Batalha | `cenas/batalha/batalha.tscn`, `scripts/batalha/` |
 | Escolha de classe | `cenas/interface/escolha_de_classe.tscn`, `scripts/telas/escolha_de_classe.gd` |
 | Estrutura dos dados | `scripts/modelos/` |
-| Dados | `dados/classes/`, `dados/habilidades/`, `dados/itens/`, `dados/unidades/`, `dados/estagios/`, `dados/melhorias/`, `dados/lore/`; `dados/campanha.tres` reúne o que a campanha usa |
+| Dados | `dados/classes/`, `dados/habilidades/`, `dados/itens/`, `dados/unidades/`, `dados/estagios/`, `dados/melhorias/`, `dados/lore/`; `dados/regras.tres` tem as regras do jogo inteiro (conversão de unidades, K, escala, Mana, ouro); `dados/campanha.tres` reúne o que a campanha usa |
 | Arte provisória, gerada por script | `ferramentas/gerar_arte_provisoria.gd` |
 | Testes funcionais | `testes/funcionais/` |
 | Benchmarks, isolados do jogo | `testes/benchmark/`, `testes/benchmark_ia/` |
@@ -40,9 +40,9 @@ Fluxo: Menu > Campanha > Carregamento > Batalha > Resultado > Campanha.
 - **Melhorias:** `classe_melhorada()` cria uma cópia da classe. Os dados originais não mudam, e os heróis aliados não recebem melhorias.
 - **Recompensa uma única vez:** só o pedido aberto rende. O resultado é aplicado e gravado antes de o painel aparecer.
 
-**Gravação:** escreve em `espaco_N.tmp`, confere lendo de volta, renomeia o atual para `espaco_N.bak` e troca. A leitura tenta, em ordem, o principal, o temporário e a cópia. Valores fora do limite são corrigidos ao ler. Ao gravar por cima de um arquivo ilegível, ele vira `espaco_N.preservado-*`. Ao mudar o formato, aumente `VERSAO` e converta os antigos: hoje só a versão 1 é aceita.
+**Gravação:** escreve em `espaco_N.tmp`, confere lendo de volta, renomeia o atual para `espaco_N.bak` e troca. A leitura tenta, em ordem, o principal, o temporário e a cópia. Valores fora do limite são corrigidos ao ler. Ao gravar por cima de um arquivo ilegível, ele vira `espaco_N.preservado-*`. Ao mudar o formato, aumente `VERSAO` e acrescente um passo em `scripts/modelos/migracao.gd`. A versão atual é a 2. Um arquivo antigo é convertido ao ler, sem ser alterado; na primeira gravação, o original vira `espaco_N.versao1-*`.
 
-**Para criar um item da loja:** crie um arquivo em `dados/itens/` e inclua-o em `itens`, em `dados/campanha.tres`. **Para criar um estágio da campanha:** crie o arquivo em `dados/estagios/`, com `id` único, e inclua-o em `estagios`. O mapa hoje tem posição para cinco. Não mude um `id` já usado: ele está nos salvamentos.
+**Para criar uma poção:** crie um arquivo em `dados/itens/` e inclua-o em `pocoes`, nos estágios. **Para criar um estágio da campanha:** crie o arquivo em `dados/estagios/`, com `id` único, e inclua-o em `estagios`. O mapa hoje tem posição para cinco. Não mude um `id` já usado: ele está nos salvamentos.
 
 ## Áudio
 
@@ -51,7 +51,7 @@ Fluxo: Menu > Campanha > Carregamento > Batalha > Resultado > Campanha.
 - São 16 vozes. Com todas ocupadas, um som mais importante toma a voz do menos importante; os demais são descartados. Um limitador segura o pico.
 - O que acontece fora da tela toca 10 dB mais baixo.
 - Sem dispositivo de áudio, o Godot usa um driver mudo e o jogo segue igual.
-- `ferramentas/gerar_sons_provisorios.gd` cria os 20 arquivos por síntese.
+- `ferramentas/gerar_sons_provisorios.gd` cria os 28 arquivos por síntese.
 
 **Para criar um som:** ponha o arquivo em `audio/efeitos/` e uma entrada em `dados/sons/sons.tres`. Uma habilidade usa o som indicado no campo `som`.
 
@@ -75,16 +75,19 @@ Fluxo: Menu > Campanha > Carregamento > Batalha > Resultado > Campanha.
 | `registro_combatentes.gd` | Quem está vivo, busca de alvo, filas e contagem |
 | `economia.gd` | Ouro da batalha |
 | `recrutamento.gd` | Verifica ouro, limites, espera e fim da batalha antes de criar soldado ou herói aliado |
-| `habilidades.gd` | Lista de habilidades de uma unidade e suas recargas |
+| `origem.gd` | Retrato do atacante no instante do golpe e **a fórmula de dano**; devolve a ele a carga da Ultimate |
+| `habilidades.gd` | Habilidades de uma unidade: recargas, Mana e barra da Ultimate |
 | `executor.gd` | Encontra os alvos de um ataque ou habilidade e aplica os efeitos |
-| `efeitos_ativos.gd` | Reforço, lentidão e escudo em vigor em uma unidade |
+| `efeitos_ativos.gd` | DEF, proteção, lentidão, provocação e escudo em vigor em uma unidade |
 | `projeteis.gd` | Projéteis reaproveitados |
-| `pocoes.gd` | Quantidade e uso das poções |
+| `pocoes.gd` | Preço, recarga e limite das poções |
 | `visuais.gd` | Marcas de área das habilidades, só exibição |
-| `gerador_inimigos.gd` | Ondas de inimigos |
+| `comandante_inimigo.gd` | Ouro do inimigo e compra das tropas da composição |
 | `barra_vida.gd`, `camera_batalha.gd` | Exibição |
 
 - A simulação avança por `batalha.avancar(delta)`. O jogo chama a cada quadro e os testes chamam com passo fixo de 1/60 s.
+- Os dados usam as unidades do documento de Ph (alcance, movimento, ataques por segundo). `unidade.configurar()` converte para pixels e aplica nível e escala uma única vez. A batalha usa só os campos da unidade.
+- Ordem ao receber um golpe: DEF, proteção (Muralha), escudo, vida.
 - Não há física da engine: distância e alcance são contas no eixo horizontal.
 - A IA escolhe alvo e fileira 5 vezes por segundo, em instantes diferentes para cada unidade, e anda a cada quadro.
 - O HUD só escuta sinais e emite pedidos.
@@ -98,7 +101,7 @@ Fluxo: Menu > Campanha > Carregamento > Batalha > Resultado > Campanha.
 
 **Para criar uma classe:** crie um arquivo em `dados/classes/` com atributos e habilidades e inclua-o em `herois`, no estágio, e em `classes`, em `dados/campanha.tres`. Todas usam a mesma cena e o mesmo script. O desenho precisa de linhas próprias no atlas.
 
-**Para criar uma habilidade:** crie um arquivo em `dados/habilidades/` com forma (em volta, à frente ou projétil), lado atingido, alcance, recarga e lista de efeitos, e inclua-o na classe. O HUD cria um botão para cada uma, mas só há teclas para quatro.
+**Para criar uma habilidade:** crie um arquivo em `dados/habilidades/` com forma, lado atingido, alcance, raio, Mana, recarga e lista de efeitos, e inclua-o na classe. O HUD cria um botão para cada uma, mas só há teclas para quatro.
 
 ## Camadas
 
@@ -117,7 +120,7 @@ Fluxo: Menu > Campanha > Carregamento > Batalha > Resultado > Campanha.
 
 ## Decisões que a arquitetura precisa suportar
 
-- **Habilidades:** lista de tamanho variável por classe. Serão 4 ou mais; hoje há 2 por classe, e o sistema foi testado com 4.
+- **Habilidades:** lista de tamanho variável por classe. Hoje há 4 por classe; a última é a Ultimate.
 - **Limite de unidades:** valor de configuração, nunca constante no código.
 - **Derrota:** condições definidas por estágio. A morte do herói é uma delas e pode ser desligada.
 - **IA:** heróis aliados e soldados decidem sozinhos, sem depender dos comandos do jogador.

@@ -10,12 +10,20 @@ Cada fase só começa com autorização expressa de Ph.
 | 3. Combate completo | Quatro classes com duas habilidades, heróis aliados com IA, poções, mais um soldado e um inimigo | Concluída em 21/12/2026: testada e jogada por Ph. Benchmark principal adiado para a Fase 5, ou antes se surgir lentidão |
 | 4. Campanha | Menu, configurações, três espaços de salvamento, mapa com cinco estágios, Herói, Loja, Pronto, carregamento com lore, resultado, pausa e moedas permanentes | Concluída em 22/12/2026: testada e aceita por Ph. Regras e valores mantidos por enquanto, com revisão depois |
 | 5. Protótipo completo | `.exe` para Windows, sons provisórios, volumes, acabamento visual, benchmark principal e teste final | Concluída em 22/12/2026: testada e jogada por Ph |
+| 6. Combate novo completo (etapas 1 e 2 do documento) | DEF, Mana, fórmula de dano, 16 habilidades com Ultimate, números novos de heróis, tropas, ouro, poções e estágios | Implementada e testada em 22/12/2026. Falta Ph jogar e avaliar |
 
-O combate é desenvolvido antes da campanha.
+As próximas seguem a ordem de [docs/estrutura-do-jogo.md](docs/estrutura-do-jogo.md):
+
+| Etapa do documento | Conteúdo | Situação |
+|---|---|---|
+| 3 | Níveis, XP, protagonista selecionável e nova migração dos salvamentos | Não iniciada |
+| 4 | Quatro tropas, estrelas e o primeiro chefe | Não iniciada |
+| 5 | Equipamentos | Não iniciada |
+| 6 | Expansão até 36 estágios | Não iniciada |
 
 **Pendências registradas:**
 - Opinião específica de Ph sobre os sons provisórios.
 - Música: sem fase definida.
 - Testar o `.exe` em outro computador.
-- Revisão de regras, atributos, dados e dificuldade dos cinco estágios.
-- Chefes, equipamentos, arte e áudio finais: sem fase definida.
+- Equilíbrio dos números da Fase 6: medido, sem ajuste. Veja a seção 8 de [docs/mecanicas.md](docs/mecanicas.md).
+- Arte e áudio finais: sem fase definida.

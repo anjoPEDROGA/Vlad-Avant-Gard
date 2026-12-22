@@ -226,3 +226,20 @@ Foram 38 draw calls, até 8 vozes de som ao mesmo tempo e de 200 a 358 mortes re
 
 - Uma rodada curta por configuração, em um só computador. Não mostra o efeito do aquecimento em sessões longas.
 - O custo isolado do som não foi medido.
+
+## Fase 6: checagem com 64 unidades, 22/12/2026, às 4h53
+
+**Cenário:** o da Fase 5, com as regras novas: Mago, três heróis aliados com quatro habilidades cada, atiradores, infantaria pesada e sons. `.exe` release de teste, tela cheia em 1366x768, 40 de vida nas tropas. Comando: `executar.ps1 -Serie checagem -Completo -Som -Exe <VladTeste.exe>`, cerca de 1min30s.
+
+**Condições:** plano "Alto desempenho" e 3.085 MB livres. Edge e Steam em segundo plano, nenhum navegador com janela.
+
+| Vsync | Fase | FPS médio | Menor | p99 (ms) | Pior (ms) | Simulação média / pior (ms) | Física máx. (MB) | CPU de um núcleo |
+|---|---|---|---|---|---|---|---|---|
+| Sim | 5 | 59,33 | 58,96 | 17,48 | 17,72 | 2,017 / 5,03 | 223,8 | 31,3% |
+| Sim | 6 | 59,69 | 59,63 | 17,38 | 18,54 | 2,162 / 9,01 | 232,6 | 28,9% |
+| Não | 5 | 137,35 | 132,10 | 9,47 | 15,08 | 2,608 / 6,31 | 229,3 | 99,5% |
+| Não | 6 | 128,52 | 122,26 | 10,20 | 17,06 | 2,839 / 12,12 | 235,8 | 99,7% |
+
+- Com vsync, continua no limite da tela.
+- Sem vsync, a folga caiu cerca de 6%, e o pior caso da simulação quase dobrou, de 6,31 para 12,12 ms. A causa não foi isolada. Ainda cabe em um quadro, mas vale acompanhar na etapa 4.
+- Uma única execução por modo. O herói do jogador usou só 2 ou 3 habilidades por medição, por falta de Mana. Dados em `testes/benchmark_ia/resultados/20261222-0453-checagem/`.

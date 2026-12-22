@@ -25,7 +25,7 @@ A fonte descreve o jogo original. Isso não significa que Vlad Avant-Gard adotar
 
 ## 2. Decidido por Ph para Vlad Avant-Gard
 
-- Quatro classes: Guerreiro, Mago, Arqueiro e Sacerdote.
+- Quatro classes: Guerreiro, Mago, Arqueiro e Clérigo (até a Fase 5, Sacerdote).
 - Um mapa inicial com cinco estágios.
 - Navegação da campanha com Mapa, Herói, Loja e Pronto.
 - Ouro no início da batalha e por inimigo derrotado.
@@ -37,6 +37,7 @@ A fonte descreve o jogo original. Isso não significa que Vlad Avant-Gard adotar
 - Heróis aliados e soldados com inteligência artificial independente do jogador.
 - Ouro de batalha separado das moedas permanentes da campanha.
 - O combate não deve virar uma defesa de torre genérica.
+- **Documento de 22/12/2026:** [estrutura-do-jogo.md](estrutura-do-jogo.md) e [complementos](estrutura-do-jogo-complementos.md) são a referência de regras e números.
 
 ## 3. Suposição ou proposta ainda não aprovada
 
@@ -46,6 +47,8 @@ A fonte descreve o jogo original. Isso não significa que Vlad Avant-Gard adotar
 - Todos os nomes, valores, textos e regras da seção 6.
 
 ## 4. Implementado na Fase 2
+
+> **Histórico.** Os números de combate, o ouro, as poções e as ondas desta seção foram substituídos na Fase 6. Vale a seção 8.
 
 Todos os valores são provisórios e ficam em `dados/`.
 
@@ -65,6 +68,8 @@ Todos os valores são provisórios e ficam em `dados/`.
 **Dificuldade medida com um jogador simulado, não com pessoas:** jogando com herói e soldados, ele venceu 5 de 6 partidas, em 182 a 223 s, variando só o tempo de reação. Perdeu uma, aos 372 s. Só recrutando, só lutando ou parado, perdeu sempre, em 60 a 123 s.
 
 ## 5. Implementado na Fase 3 (PROPOSTA)
+
+> **Histórico.** Os números de combate, o ouro, as poções e as ondas desta seção foram substituídos na Fase 6. Vale a seção 8.
 
 Ph escolheu o conteúdo da fase. Depois de jogar, em 21/12/2026, aprovou as classes em termos gerais. **Nomes, valores e regras abaixo continuam provisórios (PROPOSTA)** e não vêm do jogo original.
 
@@ -119,6 +124,8 @@ Ph escolheu o conteúdo da fase. Depois de jogar, em 21/12/2026, aprovou as clas
 
 ## 6. Implementado na Fase 4 (PROPOSTA)
 
+> **Histórico.** Os números de combate, o ouro, as poções e as ondas desta seção foram substituídos na Fase 6. Vale a seção 8. Continuam valendo o perfil, as moedas por estágio, as melhorias e as telas.
+
 Ph pediu a campanha completa, com menu, salvamento, lore, mapa com cinco estágios, Herói, Loja, Pronto e moedas permanentes. **Os nomes, valores, textos e regras abaixo são PROPOSTA** e não vêm do jogo original.
 
 ### Estágios
@@ -165,10 +172,63 @@ Nenhuma regra, atributo, preço, recompensa ou dificuldade mudou nesta fase.
 - **Pausa:** a batalha silencia, e os botões continuam soando.
 - **Ícone provisório:** o Guerreiro da arte provisória.
 
-## 8. Em aberto, para Ph decidir
+## 8. Implementado na Fase 6: regras em vigor
 
-- **Valores e regras da Fase 4:** em 22/12/2026, Ph decidiu manter a seção 6 como está por enquanto. Regras, atributos e dados serão revistos depois; até lá, continuam provisórios.
+Etapas 1 e 2 do documento de Ph. Os números de heróis, habilidades, tropas, ouro, poções e estágios são os de [estrutura-do-jogo.md](estrutura-do-jogo.md) e dos [complementos](estrutura-do-jogo-complementos.md), sem nenhum ajuste de equilíbrio. Um teste compara os dados com as tabelas. Aqui ficam só o que o documento não diz e o que foi proposto.
 
-- **Valores da Fase 3:** as classes agradaram em termos gerais, mas os valores ainda não foram aprovados um a um.
+### Como as contas funcionam
 
-- **Dificuldade do estágio de teste:** Ph jogou e achou fácil, mas pediu para não priorizar isso agora.
+- **Dano** = ATK x multiplicador x K / (K + DEF). K vem do nível do atacante. Exemplo: 60 de ATK contra a infantaria pesada (DEF 50) tira 40.
+- **Cura e escudo** usam ATK x multiplicador, sem DEF.
+- **Nível:** heróis ficam no nível 1 nesta fase, com as quatro habilidades liberadas. Tropas dos dois lados usam o nível do estágio (1, 2, 3, 3 e 4), que muda K e DEF. A escala (x1,00 a x1,20) vale para vida e ATK dos inimigos e para as fortalezas.
+- **Ultimate:** barra de 0 a 100%, sem custo de Mana.
+- **Efeitos:** repetir renova a duração, sem somar. Entre dois iguais, vale o mais forte. A lentidão reduz o movimento, não os golpes.
+- **Resistência de chefe:** já existe nos dados (sem empurrão, lentidão e provocação pela metade), mas ainda não há chefes.
+
+### Propostas, para Ph aprovar ou mudar
+
+| Tema | O que foi feito |
+|---|---|
+| Fortalezas | DEF 0 |
+| Ultimate | Começa em 0. "Em combate" é ter causado ou sofrido dano nos últimos 3 s. Ela não carrega a si mesma |
+| Compras do inimigo | Começa com 0 de ouro e compra em sequência fixa: estágio 1 só leve; uma pesada a cada 9, 6, 5 e 4 tropas nos estágios 2 a 5. Sem vaga em campo, guarda o ouro |
+| Mira das áreas à distância | Caem no inimigo mais próximo à frente, dentro do alcance |
+| Sem alvo | Habilidade de ataque ou de cura sem ninguém para atingir é recusada e não gasta nada |
+| Investida | Atinge e empurra todos no caminho de 3 de alcance. O Guerreiro anda a distância inteira e pode terminar atrás deles |
+| Recuo | Atinge raio 2 em volta do ponto de saída |
+| Cura | Vai para quem tem a menor porcentagem de vida, incluído o Clérigo |
+| Heróis aliados | Entram com a vida cheia |
+| Poções antigas | Devolvidas em moedas, pelo preço pago (30 e 40), uma única vez |
+| Melhoria Dano | Aumenta o ATK. Por isso agora também aumenta cura e escudo, o que não acontecia antes |
+| Melhoria Recarga | Conta como redução de recarga, com teto de 30% (25% no Clérigo). Os cinco níveis somam 25% |
+
+### Diferenças para o documento, à espera das próximas etapas
+
+- Até 3 heróis aliados, um de cada outra classe. O documento permite 4 e classes repetidas.
+- Curandeiro, infantaria pesada aliada, estrelas, elites e chefes: etapa 4.
+- Moedas por estágio, melhorias e classe fixa por espaço: continuam as da Fase 4 até a etapa 3.
+
+### Equilíbrio medido, sem ajuste
+
+`testes/equilibrio/simular.gd`, sem melhorias, com um jogador simulado, não com pessoas. São três partidas por classe e estágio, mudando só o tempo de reação (0,15, 0,25 e 0,4 s). Duração em segundos:
+
+| Estágio | Guerreiro | Mago | Arqueiro | Clérigo |
+|---|---|---|---|---|
+| 1 | 34 a 39 | 30 a 31 | 27 a 30 | 35 a 40 |
+| 2 | 40 a 50 | 34 a 38 | 31 a 32 | 40 a 43 |
+| 3 | 38 a 51 | 36 a 51 | 34 a 35 | 40 a 41 |
+| 4 | 54 a 56 | 44 a 47 | 37 a 40 | 51 a 54 |
+| 5 | 69 a 71 | 47 a 50 | 45 a 47 | 55 a 66 |
+
+- **Jogando: 60 vitórias em 60.** O herói nunca ficou com menos de 87% da vida, e nenhuma poção foi usada.
+- **A Ultimate não carregou nenhuma vez em 60 batalhas.** A barra terminou entre 42% e 90%. A batalha acaba antes.
+- **As habilidades quase não mudam o resultado:** só com ataque comum e tropas, foram 20 vitórias em 20, em tempos parecidos.
+- Heróis aliados apareceram em 22 das 60 batalhas, um por batalha: juntar 250 de ouro leva quase a batalha toda.
+- **Parado: 20 derrotas em 20**, entre 40 e 62 s, sempre pela morte do herói.
+- O Arqueiro é o mais rápido e quase não leva dano. O Guerreiro é o mais lento.
+- Causa provável: o inimigo compra uma infantaria leve a cada 6 s, e o herói derruba a fortaleza de 2000 quase sozinho.
+
+## 9. Em aberto, para Ph decidir
+
+- As propostas da tabela acima.
+- O que fazer com o ritmo das batalhas e com a Ultimate, que não chega a carregar (seção 8).

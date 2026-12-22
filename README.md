@@ -2,7 +2,7 @@
 
 Jogo 2D de ação e estratégia em rolagem lateral, com temática de fantasia, para Windows. É inspirado no Brave Heroes original, da Com2uS (2013).
 
-**Situação atual:** Fase 5 concluída. O protótipo é um único `.exe`, com campanha de cinco estágios, quatro classes, loja, melhorias, salvamento e sons. Arte, sons, nomes e valores são provisórios. Veja o [ROADMAP.md](ROADMAP.md).
+**Situação atual:** Fase 6 pronta para Ph avaliar. O jogo é um único `.exe`, com campanha de cinco estágios, quatro classes com quatro habilidades cada, Mana, Ultimate, melhorias, salvamento e sons. Arte, sons, nomes e valores são provisórios. Veja o [ROADMAP.md](ROADMAP.md).
 
 ## Requisitos
 
@@ -40,9 +40,11 @@ C:\Godot\Godot_v3.6.3-stable_win64.exe --path C:\Vlad-Avant-Gard
 
 1. **Novo Jogo:** escolha um espaço e a classe. A classe não muda depois, naquele espaço.
 2. **Mapa:** escolha um estágio liberado. Vencer libera o seguinte.
-3. **Herói** e **Loja:** gaste moedas em melhorias e poções.
-4. **Pronto:** escolha quantas poções levar e inicie a batalha.
-5. O jogo salva sozinho após cada batalha, compra ou melhoria.
+3. **Herói:** veja os atributos e gaste moedas em melhorias. A **Loja** está sem itens até a etapa dos equipamentos.
+4. **Pronto:** confira o estágio e inicie a batalha.
+5. O jogo salva sozinho após cada batalha ou melhoria.
+
+Salvamentos de versões anteriores abrem normalmente. O arquivo original fica guardado na mesma pasta, com `versao1` no nome.
 
 O `.exe` e o projeto usam a mesma pasta. Os salvamentos e as configurações ficam em `%APPDATA%\Godot\app_userdata\Vlad Avant-Gard\`.
 
@@ -55,15 +57,16 @@ Nos menus, use o mouse ou as setas e Enter. Na campanha, 1 a 4 trocam de aba e E
 | Esc | Pausar, continuar ou abandonar |
 | A / D ou setas | Mover o herói |
 | Espaço ou J | Atacar (pode segurar) |
-| Q e E | Habilidades (X e C estão reservadas para a terceira e a quarta) |
-| F e G | Poção de Vida e Poção de Fúria |
+| Q, E e X | Habilidades: gastam Mana e têm recarga |
+| C | Ultimate: sai com a barra em 100%, sem gastar Mana |
+| F e G | Poção de Vida e Poção de Mana, pagas com o ouro da batalha |
 | 1 e 2 | Recrutar Soldado e Atirador |
 | 3, 4 e 5 | Recrutar os heróis aliados |
 | F11 | Janela ou tela cheia, em qualquer tela |
 
 Habilidades, poções e recrutamento também têm botões na tela.
 
-Vença destruindo a fortaleza inimiga. Você perde se a sua fortaleza cair ou se o herói morrer. Vida, dano, custos e ondas ficam nos arquivos de `dados/`.
+Vença destruindo a fortaleza inimiga. Você perde se a sua fortaleza cair ou se o herói morrer. Todos os números ficam nos arquivos de `dados/`; os que valem para o jogo inteiro, em `dados/regras.tres`.
 
 ## Batalha de teste
 
@@ -79,13 +82,17 @@ C:\Godot\Godot_v3.6.3-stable_win64.exe --path C:\Vlad-Avant-Gard res://cenas/tel
 C:\Vlad-Avant-Gard\testes\funcionais\executar.ps1
 ```
 
-Roda até quatro processos ao mesmo tempo, sem janela e sem som: batalha, Fase 3, partidas completas, campanha, áudio e a campanha inteira com cada classe. No fim, abre uma janela por alguns segundos para testar tela cheia e vsync. O código de saída é a quantidade de reprovações e erros e o log fica em `testes/funcionais/resultados/`. Os testes usam uma pasta própria em `%TEMP%` e não tocam nos salvamentos de quem joga.
+Roda até quatro processos ao mesmo tempo, sem janela e sem som: batalha, classes, regras da Fase 6, partidas completas, campanha, áudio e a campanha inteira com cada classe. No fim, abre uma janela por alguns segundos para testar tela cheia e vsync. O código de saída é a quantidade de reprovações e erros e o log fica em `testes/funcionais/resultados/`. Os testes usam uma pasta própria em `%TEMP%` e não tocam nos salvamentos de quem joga.
 
 Para testar o `.exe`, copiado para fora do projeto:
 
 ```powershell
 C:\Vlad-Avant-Gard\testes\executavel\executar.ps1
 ```
+
+## Medir o equilíbrio
+
+`testes/equilibrio/simular.gd` joga os cinco estágios sozinho, com `--classe=1` a `4`, e escreve uma linha por partida. Não aprova nem reprova.
 
 ## Benchmark
 
@@ -103,5 +110,6 @@ C:\Vlad-Avant-Gard\testes\benchmark\executar.ps1 -Serie curta
 - [CHANGELOG.md](CHANGELOG.md): alterações
 - [docs/arquitetura.md](docs/arquitetura.md): organização técnica
 - [docs/mecanicas.md](docs/mecanicas.md): mecânicas e estado de definição
+- [docs/estrutura-do-jogo.md](docs/estrutura-do-jogo.md) e [complementos](docs/estrutura-do-jogo-complementos.md): regras e números definidos por Ph
 - [docs/desempenho.md](docs/desempenho.md): medições
 - `readme0.txt` e `readme1.txt`: textos originais do projeto, preservados
