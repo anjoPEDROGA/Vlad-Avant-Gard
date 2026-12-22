@@ -11,12 +11,13 @@ const Efeito := preload("res://scripts/modelos/dados_efeito.gd")
 var aberto := true
 var lista := [] # DadosItem
 var quantidades := []
+var usadas := {} # id do item: quantidade
 
 
-func _init(estagio: Resource) -> void:
-	lista = estagio.pocoes
+func _init(itens: Array, levadas: Array) -> void:
+	lista = itens
 	for i in lista.size():
-		quantidades.append(estagio.quantidade_pocoes[i] if i < estagio.quantidade_pocoes.size() else 0)
+		quantidades.append(levadas[i] if i < levadas.size() else 0)
 
 
 func verificar(indice: int, heroi: Node2D) -> int:
@@ -39,6 +40,7 @@ func usar(indice: int, heroi: Node2D) -> int:
 	var resposta := verificar(indice, heroi)
 	if resposta == Resposta.OK:
 		quantidades[indice] -= 1
+		usadas[lista[indice].id] = usadas.get(lista[indice].id, 0) + 1
 		for efeito in lista[indice].efeitos:
 			heroi.aplicar_efeito(efeito, heroi.lado)
 		emit_signal("quantidade_alterada", indice, quantidades[indice])

@@ -17,6 +17,7 @@ escala = 0.6
 
 [resource]
 script = ExtResource( 1 )
+id = "mago"
 nome = "Mago"
 descricao = "Frágil, com muito dano em área à distância."
 vida_maxima = 700.0
@@ -30,7 +31,7 @@ distancia_segura = 140.0
 meia_largura = 26.0
 custo = 200
 linha_atlas = 8
-escala = 1.25
+escala = 1.15
 textura = ExtResource( 2 )
 habilidades = [ ExtResource( 3 ), ExtResource( 4 ) ]
 projetil = SubResource( 1 )

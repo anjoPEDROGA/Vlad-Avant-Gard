@@ -11,6 +11,10 @@ duracao = 0.0
 
 [resource]
 script = ExtResource( 1 )
+id = "pocao_de_vida"
+preco = 30
+maximo_no_estoque = 9
+maximo_por_batalha = 3
 nome = "Poção de Vida"
 descricao = "Recupera 400 de vida do herói."
 efeitos = [ SubResource( 1 ) ]

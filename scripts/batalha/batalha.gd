@@ -26,10 +26,10 @@ const COR_DO_JOGADOR := Color(0.35, 0.6, 1.0)
 const DELTA_MAXIMO := 0.1 # evita saltos se o computador engasgar
 const MARGEM_FORTALEZA := 150.0
 const Y_FORTALEZA := 470.0
-const Y_PRIMEIRA_FILEIRA := 466.0
-const ESPACO_FILEIRAS := 25.0
-const Y_HEROI := 626.0
-const RECUO_POR_FILEIRA := 9.0 # as colunas entram em diagonal, não empilhadas
+const Y_PRIMEIRA_FILEIRA := 446.0
+const ESPACO_FILEIRAS := 32.0
+const Y_HEROI := 638.0
+const RECUO_POR_FILEIRA := 12.0 # as colunas entram em diagonal, não empilhadas
 
 var estado: int = Estado.AGUARDANDO
 var estagio: Resource
@@ -60,8 +60,11 @@ func iniciar(pedido: Reference) -> void:
 	recrutamento = Recrutamento.new(estagio, economia, registro, pedido.classe)
 	recrutamento.connect("soldado_recrutado", self, "_criar_com_ia", [Combatente.JOGADOR])
 	recrutamento.connect("heroi_recrutado", self, "_criar_heroi_aliado")
-	pocoes = Pocoes.new(estagio)
+	pocoes = Pocoes.new(pedido.pocoes, pedido.quantidades)
 	_visuais.configurar(ATLAS)
+	$Ceu/Imagem.modulate = estagio.cor_ceu
+	$Fundo/Morros/Imagem.modulate = estagio.cor_morros
+	$Fundo/Chao/Imagem.modulate = estagio.cor_chao
 	projeteis.configurar(estagio.limite_projeteis, ATLAS, registro, _visuais, estagio.largura_campo)
 	executor = Executor.new(registro, projeteis, _visuais)
 	gerador = Gerador.new(estagio)
@@ -133,6 +136,10 @@ func usar_habilidade(indice: int) -> int:
 
 func usar_pocao(indice: int) -> int:
 	return pocoes.usar(indice, heroi)
+
+
+func abandonar() -> void:
+	_encerrar(false, Resultado.ABANDONADA)
 
 
 func _y_da_fileira(fileira: int) -> float:
@@ -232,4 +239,5 @@ func _encerrar(vitoria: bool, motivo: String) -> void:
 	resultado.motivo = motivo
 	resultado.duracao = _tempo
 	resultado.inimigos_eliminados = _abates
+	resultado.pocoes_usadas = pocoes.usadas.duplicate()
 	emit_signal("encerrada", resultado)

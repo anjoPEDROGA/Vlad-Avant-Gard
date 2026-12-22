@@ -21,7 +21,7 @@ func _init(estagio: Resource, economia: Reference, registro: Reference, classe_d
 	_economia = economia
 	_registro = registro
 	for classe in estagio.herois:
-		if classe != classe_do_jogador:
+		if classe_do_jogador == null or classe.id != classe_do_jogador.id:
 			herois.append(classe)
 
 

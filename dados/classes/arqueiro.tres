@@ -17,6 +17,7 @@ escala = 0.8
 
 [resource]
 script = ExtResource( 1 )
+id = "arqueiro"
 nome = "Arqueiro"
 descricao = "Ataca rápido e de longe."
 vida_maxima = 800.0
@@ -30,7 +31,7 @@ distancia_segura = 150.0
 meia_largura = 26.0
 custo = 200
 linha_atlas = 10
-escala = 1.25
+escala = 1.15
 textura = ExtResource( 2 )
 habilidades = [ ExtResource( 3 ), ExtResource( 4 ) ]
 projetil = SubResource( 1 )

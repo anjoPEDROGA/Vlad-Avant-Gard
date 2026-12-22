@@ -1,0 +1,44 @@
+[gd_resource type="Resource" load_steps=12 format=2]
+
+[ext_resource path="res://scripts/modelos/dados_estagio.gd" type="Script" id=1]
+[ext_resource path="res://dados/classes/guerreiro.tres" type="Resource" id=2]
+[ext_resource path="res://dados/unidades/soldado.tres" type="Resource" id=3]
+[ext_resource path="res://dados/unidades/inimigo_basico.tres" type="Resource" id=4]
+[ext_resource path="res://dados/classes/mago.tres" type="Resource" id=5]
+[ext_resource path="res://dados/classes/arqueiro.tres" type="Resource" id=6]
+[ext_resource path="res://dados/classes/sacerdote.tres" type="Resource" id=7]
+[ext_resource path="res://dados/unidades/atirador.tres" type="Resource" id=8]
+[ext_resource path="res://dados/unidades/inimigo_resistente.tres" type="Resource" id=9]
+[ext_resource path="res://dados/itens/pocao_de_vida.tres" type="Resource" id=10]
+[ext_resource path="res://dados/itens/pocao_de_furia.tres" type="Resource" id=11]
+
+[resource]
+script = ExtResource( 1 )
+id = "vau_do_moinho"
+nome = "Vau do Moinho"
+descricao = "Um riacho raso e um forte de madeira. Poucos inimigos, bom lugar para começar."
+largura_campo = 2000.0
+recompensa_primeira = 120
+recompensa_repetida = 30
+cor_ceu = Color( 1, 1, 1, 1 )
+cor_morros = Color( 1, 1, 1, 1 )
+cor_chao = Color( 1, 1, 1, 1 )
+vida_fortaleza_jogador = 1500.0
+vida_fortaleza_inimiga = 5000.0
+morte_do_heroi_derrota = true
+ouro_inicial = 200
+limite_unidades = 64
+heroi = ExtResource( 2 )
+herois = [ ExtResource( 2 ), ExtResource( 5 ), ExtResource( 6 ), ExtResource( 7 ) ]
+maximo_herois_aliados = 3
+fator_vida_heroi_aliado = 0.5
+recrutaveis = [ ExtResource( 3 ), ExtResource( 8 ) ]
+pocoes = [ ExtResource( 10 ), ExtResource( 11 ) ]
+quantidade_pocoes = [ 3, 2 ]
+limite_projeteis = 48
+inimigos = [ ExtResource( 4 ) ]
+maximo_inimigos = 30
+primeira_onda = 3.0
+intervalo_ondas = 11.0
+inimigos_por_onda = 1
+ondas_para_crescer = 4

@@ -11,6 +11,10 @@ duracao = 10.0
 
 [resource]
 script = ExtResource( 1 )
+id = "pocao_de_furia"
+preco = 40
+maximo_no_estoque = 9
+maximo_por_batalha = 2
 nome = "Poção de Fúria"
 descricao = "O herói causa 60% mais dano por 10 s."
 efeitos = [ SubResource( 1 ) ]

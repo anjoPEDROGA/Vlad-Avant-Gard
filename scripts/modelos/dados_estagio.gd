@@ -1,8 +1,19 @@
 extends Resource
 # Regras de um estágio. Um estágio novo é um novo arquivo .tres com este script.
 
+export(String) var id := "" # gravado nos salvamentos: não mude depois
 export(String) var nome := "Estágio"
+export(String, MULTILINE) var descricao := ""
 export(float) var largura_campo := 2400.0
+
+# Moedas permanentes. Nada têm a ver com o ouro da batalha.
+export(int) var recompensa_primeira := 0
+export(int) var recompensa_repetida := 0
+
+# Tons multiplicados sobre o cenário provisório.
+export(Color) var cor_ceu := Color.white
+export(Color) var cor_morros := Color.white
+export(Color) var cor_chao := Color.white
 
 export(float) var vida_fortaleza_jogador := 1500.0
 export(float) var vida_fortaleza_inimiga := 1500.0
