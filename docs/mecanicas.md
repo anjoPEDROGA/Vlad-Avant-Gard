@@ -67,7 +67,7 @@ Todos os valores são provisórios e ficam em `dados/`.
 
 ## 5. Implementado na Fase 3 (PROPOSTA)
 
-Ph escolheu o conteúdo da fase. **Nomes, valores e regras abaixo são PROPOSTA** e não vêm do jogo original.
+Ph escolheu o conteúdo da fase. Depois de jogar, em 21/12/2026, aprovou as classes em termos gerais. **Nomes, valores e regras abaixo continuam provisórios (PROPOSTA)** e não vêm do jogo original.
 
 ### Classes
 
@@ -120,6 +120,6 @@ Ph escolheu o conteúdo da fase. **Nomes, valores e regras abaixo são PROPOSTA*
 
 ## 6. Em aberto, para Ph decidir
 
-- **Valores da Fase 3:** aprovar, mudar ou deixar para depois.
+- **Valores da Fase 3:** as classes agradaram em termos gerais, mas os valores ainda não foram aprovados um a um.
 
 - **Dificuldade do estágio de teste:** Ph jogou e achou fácil, mas pediu para não priorizar isso agora.

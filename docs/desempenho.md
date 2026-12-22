@@ -138,7 +138,7 @@ Nenhum quadro passou de 33,3 ms, não houve travamentos nem erros, e foram 22 dr
 
 ## Fase 3: checagem curta em janela, 21/12/2026, 23h42
 
-**Não é o benchmark principal da fase**, que ainda não foi executado. São 10 a 12 segundos por linha, em janela de 1366x749, com o cenário `-Completo`: Mago usando habilidades, três heróis aliados, atiradores e inimigos resistentes. Soldados e inimigos tinham 40 de vida, para haver muitas mortes. O Edge estava aberto em segundo plano.
+**Não é o benchmark principal da fase**, que foi adiado para a Fase 5, ou antes se surgir lentidão. O cenário já está pronto em `testes/benchmark_ia/`. São 10 a 12 segundos por linha, em janela de 1366x749, com o cenário `-Completo`: Mago usando habilidades, três heróis aliados, atiradores e inimigos resistentes. Soldados e inimigos tinham 40 de vida, para haver muitas mortes. O Edge estava aberto em segundo plano.
 
 | Unidades | Vsync | FPS médio | Menor | p99 (ms) | Pior (ms) | Simulação média / pior (ms) |
 |---|---|---|---|---|---|---|

@@ -1,6 +1,10 @@
 # Alterações
 
-## Fase 3 (implementada em 21/12/2026, aguardando avaliação de Ph)
+## Fase 3 (concluída em 21/12/2026)
+
+### Avaliação
+- Ph jogou e relatou que tudo funciona bem e que as classes ficaram boas.
+- O benchmark principal foi adiado para a Fase 5, ou antes se surgir lentidão. Nesta fase só houve a checagem curta.
 
 ### Adicionado
 - Classes Guerreiro, Mago, Arqueiro e Sacerdote, com duas habilidades cada. A lista de habilidades não tem tamanho fixo e foi testada com quatro.
