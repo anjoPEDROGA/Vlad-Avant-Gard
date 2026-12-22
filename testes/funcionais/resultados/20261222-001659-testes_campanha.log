@@ -1,0 +1,24 @@
+
+Godot Engine v3.6.3.stable.official.a3378686f - https://godotengine.org
+OpenGL ES 2.0 Renderer: Intel(R) HD Graphics 3000
+ 
+TESTE 39 APROVADO | Novo jogo em cada espaço, pelo menu | 3 espaços criados com classes diferentes, 100 moedas cada; Carregar abriu o espaço 3 certo
+TESTE 40 APROVADO | Gravar, fechar o processo e reabrir | um processo gravou e fechou; outro leu os 6 campos iguais (777 moedas, 2 estágios, níveis 2/5/1)
+TESTE 41 APROVADO | Arquivo danificado, vazio ou de outra versão | 7 casos: nenhum derrubou o jogo; com cópia recuperou 500 moedas; o original ficou guardado em todos
+TESTE 42 APROVADO | Falha no meio da gravação | temporário parcial, troca interrompida e disco sem escrita preservaram o anterior; 5 processos mortos durante a gravação, sempre legível (estados [1, 1, 1, 1, 1])
+TESTE 43 APROVADO | Confirmação ao substituir e apagar | cancelar manteve 640 moedas; desistir na classe também; confirmar substituiu e apagou
+TESTE 44 APROVADO | Valores inválidos no arquivo | -500 moedas viraram 0; 9999 poções, 9; nível 80, 5; estágio, item e melhoria inexistentes ignorados
+TESTE 45 APROVADO | Compras na loja | 100 moedas: Vida 70, Fúria 30, Vida 0; clique duplo comprou 1; sem saldo bloqueou; parou em 9 no estoque
+TESTE 46 APROVADO | Melhorias: compra e efeito na batalha | nível 5: vida 1200 para 1680, golpe 34 para 47.6, giro 70 para 98, recarga 8 para 6 s; custo total 2490
+TESTE 47 APROVADO | Estoque vai à batalha e volta com o gasto certo | de 5, levou 2; usou 1 e voltaram 4; na derrota gastou mais 1 (3); nova tentativa levou o que havia
+TESTE 48 APROVADO | Bloqueio e liberação de estágios | cada vitória liberou só o seguinte, nos 5; vencidos podem ser escolhidos de novo
+TESTE 49 APROVADO | Recompensa cheia, parcial, zero e nunca em dobro | derrota 0; primeira vitória 120; repetição 30; entregar de novo ou fechar no resultado não muda; 5200 de ouro não virou moeda
+TESTE 50 APROVADO | Pausa congela a batalha | com luta em andamento, 1,5 s de pausa: tempo, ouro, vida, posições, recargas e projéteis iguais; teclas ignoradas; continuou depois
+TESTE 51 APROVADO | Abandonar a batalha | cancelar manteve a batalha; confirmar deu derrota, 0 moedas e poção gasta; Esc não pausa depois do fim
+TESTE 52 APROVADO | Carregamento e mensagens | 16 mensagens, 1000 sorteios sem repetir a anterior; mínimo de 2.0 s; seguiu sozinha em 7.0 s
+TESTE 53 APROVADO | Vinte trocas de tela sem sobras | 61 nós antes e 61 depois, 0 órfãos
+TESTE 54 APROVADO | Cinco estágios diferentes; morte do herói encerra | 5 estágios sem valores repetidos em 10 campos; fortaleza cresce; morte do herói encerrou os 5
+TESTE 54b APROVADO | Ficar parado perde nos cinco estágios | estágio 1: derrota em 69 s; estágio 2: derrota em 57 s; estágio 3: derrota em 62 s; estágio 4: derrota em 65 s; estágio 5: derrota em 70 s
+TESTE 55 APROVADO | Menu só com o teclado | novo jogo no espaço 2, Mago, uma compra e início da batalha só com teclas; Esc voltou ao menu
+TESTE 56 APROVADO | Salvamentos de quem joga intocados | pasta do jogo idêntica antes e depois
+TOTAL: 19 aprovados, 0 reprovados

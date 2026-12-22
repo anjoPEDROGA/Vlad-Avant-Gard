@@ -1,0 +1,25 @@
+
+Godot Engine v3.6.3.stable.official.a3378686f - https://godotengine.org
+OpenGL ES 2.0 Renderer: Intel(R) HD Graphics 3000
+ 
+TESTE 19 APROVADO | Cada classe se move e ataca | Guerreiro: 210 px/s, 9 golpes de 34 em 5 s; Mago: 190 px/s, 5 golpes de 46 em 5 s; Arqueiro: 220 px/s, 10 golpes de 24 em 5 s; Sacerdote: 195 px/s, 7 golpes de 28 em 5 s
+TESTE 20 APROVADO | Habilidades do Guerreiro | giro tirou 70 à frente, 70 atrás e 0 fora da área; com o grito, golpe de 34 virou 47.6; acabou em 6 s
+TESTE 21 APROVADO | Habilidades do Mago | bola de fogo tirou 90 do alvo, 90 do vizinho e 0 fora da área; nova gélida tirou 20; inimigo andou 30 px/s lento e 60 depois
+TESTE 22 APROVADO | Habilidades do Arqueiro | tiro perfurante: 75, 75, 75 em linha e 0 atrás; chuva de flechas: +60 nos 2 da área e 0 no de fora
+TESTE 23 APROVADO | Habilidades do Sacerdote | cura: 100 para 280; soldado parou no máximo de 110; morto não reviveu; escudo de 120: 150 de dano tiraram 30 de vida; expirou em 8 s
+TESTE 24 APROVADO | Recarga bloqueia o uso | recarga de 8 s: bloqueada aos 6,6 s, liberada aos 8,1 s; as outras seguem livres
+TESTE 25 APROVADO | Classe com quatro habilidades | 4 botões; X curou 180 e C deu escudo de 120; botões terminam em x=1040
+TESTE 26 APROVADO | Projéteis: lados, limite e fim | tiros passaram pelo aliado (perdeu 0) e tiraram 219 do inimigo; somem ao sair do campo e no fim; com limite 1, só 1 nó e nenhum tiro perdido
+TESTE 27 APROVADO | Efeitos expiram e não se acumulam | 10 gritos seguidos = 1,4; grito com fúria = 1,6; tudo voltou a 1,0 após 10 s; limpos na morte e no reinício
+TESTE 28 APROVADO | Fortaleza só aceita dano | cura, escudo, reforço e lentidão recusados; vida ficou em 1000; bola de fogo tirou 90 da fortaleza inimiga
+TESTE 29 APROVADO | Poções | vida: 100 para 500, 3 usos e bloqueio com zero; fúria: golpe de 34 virou 54.4
+TESTE 30 APROVADO | Recrutar heróis aliados | 1000 para 820 de ouro; repetido, limite e espera de 20 s bloqueiam; volta cobrando outra vez (440); bloqueado com 179 de ouro e no limite de unidades
+TESTE 31 APROVADO | IA dos heróis aliados usa habilidades | Guerreiro: 2 de 2; Mago: 2 de 2; Arqueiro: 2 de 2; Sacerdote: 2 de 2
+TESTE 32 APROVADO | Quem luta de longe recua | Mago: de 12 para 169 px; Arqueiro: de 12 para 164 px; Sacerdote: de 12 para 131 px
+TESTE 33 APROVADO | Morte do aliado e morte do jogador | 3 aliados mortos: batalha continuou; herói do jogador morto: derrota
+TESTE 34 APROVADO | Escolha e troca de classe | 4 cartões; Mago pelo botão, mantido ao reiniciar; Sacerdote pela tecla 4 após trocar
+TESTE 35 APROVADO | Cinco reinícios com tudo em uso | 127 nós antes e 127 depois; ouro, poções, heróis e projéteis zerados
+TESTE 36 APROVADO | Atirador, inimigo resistente e ondas | atirador lutou a 229 px e tirou 36; resistente: 320 de vida, 36 px/s, rende 45; ondas em 40 s: {Inimigo básico:7, Inimigo resistente:1}
+TESTE 37 APROVADO | Teclas | 15 ações conferidas; nenhum botão captura a barra de espaço
+TESTE 38 APROVADO | Multidão mista: ninguém preso | 30 x 30 terminou em 30 x 0, fortaleza destruída aos 35 s; ninguém preso (máx. 0.2 s); maior espera atrás de quem luta 11.3 s; 6 sobreposições em 20 amostras
+TOTAL: 20 aprovados, 0 reprovados
