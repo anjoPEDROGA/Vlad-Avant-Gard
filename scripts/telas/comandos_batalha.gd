@@ -1,6 +1,9 @@
 extends Node
 # Base das telas de batalha: cria a instância, liga o HUD e traduz as teclas.
 
+signal batalha_aberta(batalha)
+signal comando_recusado
+
 const CENA_BATALHA := preload("res://cenas/batalha/batalha.tscn")
 const Pedido := preload("res://scripts/modelos/pedido_de_batalha.gd")
 const ACOES_SOLDADOS := ["recrutar_soldado", "recrutar_soldado_2"]
@@ -28,6 +31,7 @@ func _abrir_batalha(pedido: Reference) -> void:
 	move_child(batalha, 0)
 	batalha.iniciar(pedido)
 	_hud.acompanhar(batalha)
+	emit_signal("batalha_aberta", batalha)
 
 
 func _descartar_batalha() -> void:
@@ -38,19 +42,26 @@ func _descartar_batalha() -> void:
 
 
 func _ao_pedir_recrutamento(indice: int) -> void:
-	_hud.mostrar_recrutamento(batalha.recrutar(indice))
+	_hud.mostrar_recrutamento(_conferido(batalha.recrutar(indice)))
 
 
 func _ao_pedir_heroi(indice: int) -> void:
-	_hud.mostrar_recrutamento(batalha.recrutar_heroi(indice))
+	_hud.mostrar_recrutamento(_conferido(batalha.recrutar_heroi(indice)))
 
 
 func _ao_pedir_habilidade(indice: int) -> void:
-	_hud.mostrar_habilidade(batalha.usar_habilidade(indice))
+	_hud.mostrar_habilidade(_conferido(batalha.usar_habilidade(indice)))
 
 
 func _ao_pedir_pocao(indice: int) -> void:
-	_hud.mostrar_pocao(batalha.usar_pocao(indice))
+	_hud.mostrar_pocao(_conferido(batalha.usar_pocao(indice)))
+
+
+# Em todas as respostas da batalha, 0 é OK.
+func _conferido(resposta: int) -> int:
+	if resposta != 0:
+		emit_signal("comando_recusado")
+	return resposta
 
 
 func _comandar(evento: InputEvent) -> void:

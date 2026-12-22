@@ -1,11 +1,10 @@
 extends Node
 # Serviço global: preferências do computador, separadas dos salvamentos.
-# O volume fica pendente até existir áudio.
 
 signal alteradas
 
-const PADRAO := {"tela_cheia": false, "vsync": true}
-const SECAO := "video"
+const PADRAO := {"tela_cheia": false, "vsync": true, "volume_geral": 80, "volume_efeitos": 80, "mudo": false}
+const SECOES := {"tela_cheia": "video", "vsync": "video", "volume_geral": "audio", "volume_efeitos": "audio", "mudo": "audio"}
 
 var valores := PADRAO.duplicate()
 
@@ -14,13 +13,13 @@ func _ready() -> void:
 	var arquivo := ConfigFile.new()
 	if arquivo.load(_caminho()) == OK:
 		for chave in PADRAO:
-			var valor = arquivo.get_value(SECAO, chave, PADRAO[chave])
-			valores[chave] = valor if valor is bool else PADRAO[chave]
+			# Ausente (arquivo antigo) ou de tipo errado: usa o padrão.
+			valores[chave] = _validar(chave, arquivo.get_value(SECOES[chave], chave, PADRAO[chave]))
 		_aplicar()
 
 
-func definir(chave: String, valor: bool) -> void:
-	valores[chave] = valor
+func definir(chave: String, valor) -> void:
+	valores[chave] = _validar(chave, valor)
 	_aplicar()
 	_gravar()
 	emit_signal("alteradas")
@@ -31,6 +30,12 @@ func restaurar_padrao() -> void:
 	_aplicar()
 	_gravar()
 	emit_signal("alteradas")
+
+
+func _validar(chave: String, valor):
+	if typeof(valor) != typeof(PADRAO[chave]):
+		return PADRAO[chave]
+	return int(clamp(valor, 0, 100)) if valor is int else valor
 
 
 func _caminho() -> String:
@@ -50,6 +55,6 @@ func _gravar() -> void:
 		pasta.make_dir_recursive(Salvamento.pasta_dados)
 	var arquivo := ConfigFile.new()
 	for chave in valores:
-		arquivo.set_value(SECAO, chave, valores[chave])
+		arquivo.set_value(SECOES[chave], chave, valores[chave])
 	if arquivo.save(_caminho()) != OK:
 		push_warning("Não foi possível gravar as configurações.")

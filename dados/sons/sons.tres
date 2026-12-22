@@ -1,0 +1,208 @@
+[gd_resource type="Resource" load_steps=43 format=2]
+
+[ext_resource path="res://scripts/modelos/dados_sons.gd" type="Script" id=1]
+[ext_resource path="res://scripts/modelos/dados_som.gd" type="Script" id=2]
+[ext_resource path="res://audio/efeitos/golpe.wav" type="AudioStream" id=3]
+[ext_resource path="res://audio/efeitos/disparo.wav" type="AudioStream" id=4]
+[ext_resource path="res://audio/efeitos/impacto.wav" type="AudioStream" id=5]
+[ext_resource path="res://audio/efeitos/giro.wav" type="AudioStream" id=6]
+[ext_resource path="res://audio/efeitos/grito.wav" type="AudioStream" id=7]
+[ext_resource path="res://audio/efeitos/fogo.wav" type="AudioStream" id=8]
+[ext_resource path="res://audio/efeitos/gelo.wav" type="AudioStream" id=9]
+[ext_resource path="res://audio/efeitos/perfurante.wav" type="AudioStream" id=10]
+[ext_resource path="res://audio/efeitos/flechas.wav" type="AudioStream" id=11]
+[ext_resource path="res://audio/efeitos/cura.wav" type="AudioStream" id=12]
+[ext_resource path="res://audio/efeitos/escudo.wav" type="AudioStream" id=13]
+[ext_resource path="res://audio/efeitos/pocao.wav" type="AudioStream" id=14]
+[ext_resource path="res://audio/efeitos/recrutar.wav" type="AudioStream" id=15]
+[ext_resource path="res://audio/efeitos/morte.wav" type="AudioStream" id=16]
+[ext_resource path="res://audio/efeitos/fortaleza.wav" type="AudioStream" id=17]
+[ext_resource path="res://audio/efeitos/moeda.wav" type="AudioStream" id=18]
+[ext_resource path="res://audio/efeitos/clique.wav" type="AudioStream" id=19]
+[ext_resource path="res://audio/efeitos/bloqueio.wav" type="AudioStream" id=20]
+[ext_resource path="res://audio/efeitos/vitoria.wav" type="AudioStream" id=21]
+[ext_resource path="res://audio/efeitos/derrota.wav" type="AudioStream" id=22]
+
+[sub_resource type="Resource" id=1]
+script = ExtResource( 2 )
+id = "golpe"
+arquivo = ExtResource( 3 )
+volume_db = -13.0
+intervalo = 0.07
+maximo_de_vozes = 3
+prioridade = 1
+
+[sub_resource type="Resource" id=2]
+script = ExtResource( 2 )
+id = "disparo"
+arquivo = ExtResource( 4 )
+volume_db = -14.0
+intervalo = 0.07
+maximo_de_vozes = 3
+prioridade = 1
+
+[sub_resource type="Resource" id=3]
+script = ExtResource( 2 )
+id = "impacto"
+arquivo = ExtResource( 5 )
+volume_db = -14.0
+intervalo = 0.07
+maximo_de_vozes = 3
+prioridade = 1
+
+[sub_resource type="Resource" id=4]
+script = ExtResource( 2 )
+id = "giro"
+arquivo = ExtResource( 6 )
+volume_db = -8.0
+intervalo = 0.1
+maximo_de_vozes = 2
+prioridade = 3
+
+[sub_resource type="Resource" id=5]
+script = ExtResource( 2 )
+id = "grito"
+arquivo = ExtResource( 7 )
+volume_db = -8.0
+intervalo = 0.1
+maximo_de_vozes = 2
+prioridade = 3
+
+[sub_resource type="Resource" id=6]
+script = ExtResource( 2 )
+id = "fogo"
+arquivo = ExtResource( 8 )
+volume_db = -8.0
+intervalo = 0.1
+maximo_de_vozes = 2
+prioridade = 3
+
+[sub_resource type="Resource" id=7]
+script = ExtResource( 2 )
+id = "gelo"
+arquivo = ExtResource( 9 )
+volume_db = -10.0
+intervalo = 0.1
+maximo_de_vozes = 2
+prioridade = 3
+
+[sub_resource type="Resource" id=8]
+script = ExtResource( 2 )
+id = "perfurante"
+arquivo = ExtResource( 10 )
+volume_db = -9.0
+intervalo = 0.1
+maximo_de_vozes = 2
+prioridade = 3
+
+[sub_resource type="Resource" id=9]
+script = ExtResource( 2 )
+id = "flechas"
+arquivo = ExtResource( 11 )
+volume_db = -9.0
+intervalo = 0.1
+maximo_de_vozes = 2
+prioridade = 3
+
+[sub_resource type="Resource" id=10]
+script = ExtResource( 2 )
+id = "cura"
+arquivo = ExtResource( 12 )
+volume_db = -9.0
+intervalo = 0.1
+maximo_de_vozes = 2
+prioridade = 3
+
+[sub_resource type="Resource" id=11]
+script = ExtResource( 2 )
+id = "escudo"
+arquivo = ExtResource( 13 )
+volume_db = -9.0
+intervalo = 0.1
+maximo_de_vozes = 2
+prioridade = 3
+
+[sub_resource type="Resource" id=12]
+script = ExtResource( 2 )
+id = "pocao"
+arquivo = ExtResource( 14 )
+volume_db = -6.0
+intervalo = 0.1
+maximo_de_vozes = 2
+prioridade = 4
+
+[sub_resource type="Resource" id=13]
+script = ExtResource( 2 )
+id = "recrutar"
+arquivo = ExtResource( 15 )
+volume_db = -8.0
+intervalo = 0.08
+maximo_de_vozes = 2
+prioridade = 4
+
+[sub_resource type="Resource" id=14]
+script = ExtResource( 2 )
+id = "morte"
+arquivo = ExtResource( 16 )
+volume_db = -13.0
+intervalo = 0.1
+maximo_de_vozes = 3
+prioridade = 2
+
+[sub_resource type="Resource" id=15]
+script = ExtResource( 2 )
+id = "fortaleza"
+arquivo = ExtResource( 17 )
+volume_db = -11.0
+intervalo = 0.25
+maximo_de_vozes = 2
+prioridade = 2
+
+[sub_resource type="Resource" id=16]
+script = ExtResource( 2 )
+id = "moeda"
+arquivo = ExtResource( 18 )
+volume_db = -7.0
+intervalo = 0.1
+maximo_de_vozes = 2
+prioridade = 4
+
+[sub_resource type="Resource" id=17]
+script = ExtResource( 2 )
+id = "clique"
+arquivo = ExtResource( 19 )
+volume_db = -10.0
+intervalo = 0.04
+maximo_de_vozes = 2
+prioridade = 4
+
+[sub_resource type="Resource" id=18]
+script = ExtResource( 2 )
+id = "bloqueio"
+arquivo = ExtResource( 20 )
+volume_db = -10.0
+intervalo = 0.15
+maximo_de_vozes = 1
+prioridade = 4
+
+[sub_resource type="Resource" id=19]
+script = ExtResource( 2 )
+id = "vitoria"
+arquivo = ExtResource( 21 )
+volume_db = -4.0
+intervalo = 1.0
+maximo_de_vozes = 1
+prioridade = 5
+
+[sub_resource type="Resource" id=20]
+script = ExtResource( 2 )
+id = "derrota"
+arquivo = ExtResource( 22 )
+volume_db = -4.0
+intervalo = 1.0
+maximo_de_vozes = 1
+prioridade = 5
+
+[resource]
+script = ExtResource( 1 )
+lista = [ SubResource( 1 ), SubResource( 2 ), SubResource( 3 ), SubResource( 4 ), SubResource( 5 ), SubResource( 6 ), SubResource( 7 ), SubResource( 8 ), SubResource( 9 ), SubResource( 10 ), SubResource( 11 ), SubResource( 12 ), SubResource( 13 ), SubResource( 14 ), SubResource( 15 ), SubResource( 16 ), SubResource( 17 ), SubResource( 18 ), SubResource( 19 ), SubResource( 20 ) ]

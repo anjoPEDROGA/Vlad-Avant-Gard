@@ -25,10 +25,17 @@ const ATLAS := preload("res://imagens/personagens/atlas_provisorio.png")
 const COR_DO_JOGADOR := Color(0.35, 0.6, 1.0)
 const DELTA_MAXIMO := 0.1 # evita saltos se o computador engasgar
 const MARGEM_FORTALEZA := 150.0
+const LARGURA_DA_TELA := 1366.0
 const Y_FORTALEZA := 470.0
 const Y_PRIMEIRA_FILEIRA := 446.0
 const ESPACO_FILEIRAS := 32.0
 const Y_HEROI := 638.0
+# Perto das fortalezas, cada fileira é desenhada um pouco mais à frente que a de
+# trás, para os corpos não se cobrirem. É só aparência: a posição não muda.
+const DESVIO_POR_FILEIRA := 36.0
+const FILEIRA_SEM_DESVIO := 1.0
+const DESVIO_INTEIRO_ATE := 230.0 # distância da fortaleza
+const DESVIO_NENHUM_DESDE := 390.0
 const RECUO_POR_FILEIRA := 12.0 # as colunas entram em diagonal, não empilhadas
 
 var estado: int = Estado.AGUARDANDO
@@ -99,6 +106,8 @@ func avancar(delta: float) -> void:
 					unidade.y_destino = _y_da_fileira(unidade.fileira)
 					unidade.z_index = unidade.fileira if unidade != heroi else registro.FILEIRAS
 					unidade.avancar(delta)
+					if unidade != heroi:
+						unidade.desviar_desenho(_desvio(unidade.position))
 		if estado == Estado.EM_ANDAMENTO:
 			projeteis.avancar(delta)
 	for caida in _caidas.duplicate():
@@ -142,6 +151,21 @@ func abandonar() -> void:
 	_encerrar(false, Resultado.ABANDONADA)
 
 
+func _desvio(posicao: Vector2) -> float:
+	var ate_o_inimigo: float = registro.fortalezas[Combatente.INIMIGO].position.x - posicao.x
+	var ate_o_jogador: float = posicao.x - registro.fortalezas[Combatente.JOGADOR].position.x
+	var distancia := min(ate_o_inimigo, ate_o_jogador)
+	if distancia >= DESVIO_NENHUM_DESDE:
+		return 0.0
+	var forca := clamp(inverse_lerp(DESVIO_NENHUM_DESDE, DESVIO_INTEIRO_ATE, distancia), 0.0, 1.0)
+	var sentido := 1.0 if ate_o_inimigo < ate_o_jogador else -1.0
+	return sentido * forca * DESVIO_POR_FILEIRA * ((posicao.y - Y_PRIMEIRA_FILEIRA) / ESPACO_FILEIRAS - FILEIRA_SEM_DESVIO)
+
+
+func na_tela(x: float, margem := 0.0) -> bool:
+	return abs(x - _camera.position.x) <= LARGURA_DA_TELA / 2.0 + margem
+
+
 func _y_da_fileira(fileira: int) -> float:
 	return Y_HEROI if fileira == Unidade.FILEIRA_HEROI else Y_PRIMEIRA_FILEIRA + fileira * ESPACO_FILEIRAS
 
@@ -152,6 +176,7 @@ func _criar_fortaleza(lado: int, x: float, vida: float) -> void:
 	fortaleza.configurar(lado, vida, ATLAS)
 	fortaleza.position = Vector2(x, Y_FORTALEZA)
 	fortaleza.connect("morreu", self, "_ao_destruir_fortaleza")
+	fortaleza.connect("vida_alterada", self, "_ao_ferir_fortaleza", [x])
 	$Fortalezas.add_child(fortaleza)
 	registro.fortalezas[lado] = fortaleza
 
@@ -207,7 +232,12 @@ func _ao_pedir_inimigo(dados: Resource) -> void:
 		_criar_com_ia(dados, Combatente.INIMIGO)
 
 
+func _ao_ferir_fortaleza(_vida: float, _vida_maxima: float, x: float) -> void:
+	registro.emit_signal("acontecimento", "fortaleza", x)
+
+
 func _ao_morrer_unidade(unidade: Node2D) -> void:
+	registro.emit_signal("acontecimento", "morte", unidade.position.x)
 	registro.remover(unidade)
 	_caidas.append(unidade)
 	if unidade.lado == Combatente.INIMIGO:

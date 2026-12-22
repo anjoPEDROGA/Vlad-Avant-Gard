@@ -3,6 +3,7 @@ extends Node
 # pedem alterações daqui e não guardam cópia. Toda alteração é gravada na hora.
 
 signal alterada
+signal comprado # item ou melhoria
 
 enum Compra { OK, SEM_MOEDAS, NO_LIMITE, INDISPONIVEL }
 enum EstadoDoEstagio { BLOQUEADO, LIBERADO, VENCIDO }
@@ -118,6 +119,7 @@ func comprar(item: Resource) -> int:
 		perfil.moedas -= item.preco
 		perfil.pocoes[item.id] = estoque(item) + 1
 		_alterar()
+		emit_signal("comprado")
 	return resposta
 
 
@@ -141,6 +143,7 @@ func melhorar(melhoria: Resource) -> int:
 		perfil.moedas -= melhoria.custos[nivel(melhoria)]
 		perfil.melhorias[melhoria.id] = nivel(melhoria) + 1
 		_alterar()
+		emit_signal("comprado")
 	return resposta
 
 

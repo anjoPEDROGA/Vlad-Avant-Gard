@@ -21,3 +21,4 @@ raio = 300.0
 efeitos = [ SubResource( 1 ) ]
 cor = Color( 1, 0.55, 0.2, 1 )
 minimo_alvos_ia = 2
+som = "grito"

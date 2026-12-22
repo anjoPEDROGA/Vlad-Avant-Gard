@@ -20,6 +20,7 @@ Configuracoes="*res://scripts/servicos/configuracoes.gd"
 Navegacao="*res://scripts/servicos/navegacao.gd"
 Campanha="*res://scripts/servicos/campanha.gd"
 Janela="*res://scripts/servicos/janela.gd"
+Audio="*res://scripts/servicos/audio.gd"
 
 [display]
 

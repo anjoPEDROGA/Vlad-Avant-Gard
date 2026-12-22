@@ -12,50 +12,115 @@ visible = false
 
 [node name="Titulo" type="Label" parent="."]
 margin_left = 383.0
-margin_top = 170.0
+margin_top = 150.0
 margin_right = 683.0
-margin_bottom = 192.0
+margin_bottom = 172.0
 align = 1
 valign = 1
-autowrap = true
 rect_scale = Vector2( 2, 2 )
 text = "Configurações"
 
 [node name="TelaCheia" type="Button" parent="."]
 margin_left = 483.0
-margin_top = 250.0
+margin_top = 212.0
 margin_right = 883.0
-margin_bottom = 304.0
+margin_bottom = 256.0
 text = ""
 
 [node name="Vsync" type="Button" parent="."]
 margin_left = 483.0
-margin_top = 318.0
+margin_top = 266.0
 margin_right = 883.0
-margin_bottom = 372.0
+margin_bottom = 310.0
 text = ""
+
+[node name="Som" type="Button" parent="."]
+margin_left = 483.0
+margin_top = 320.0
+margin_right = 883.0
+margin_bottom = 364.0
+text = ""
+
+[node name="Geral" type="Control" parent="."]
+margin_left = 483.0
+margin_top = 374.0
+margin_right = 883.0
+margin_bottom = 418.0
+mouse_filter = 2
+
+[node name="Menos" type="Button" parent="Geral"]
+margin_left = 0.0
+margin_top = 0.0
+margin_right = 60.0
+margin_bottom = 44.0
+text = "-"
+
+[node name="Valor" type="Label" parent="Geral"]
+margin_left = 60.0
+margin_top = 0.0
+margin_right = 340.0
+margin_bottom = 44.0
+align = 1
+valign = 1
+text = ""
+
+[node name="Mais" type="Button" parent="Geral"]
+margin_left = 340.0
+margin_top = 0.0
+margin_right = 400.0
+margin_bottom = 44.0
+text = "+"
+
+[node name="Efeitos" type="Control" parent="."]
+margin_left = 483.0
+margin_top = 428.0
+margin_right = 883.0
+margin_bottom = 472.0
+mouse_filter = 2
+
+[node name="Menos" type="Button" parent="Efeitos"]
+margin_left = 0.0
+margin_top = 0.0
+margin_right = 60.0
+margin_bottom = 44.0
+text = "-"
+
+[node name="Valor" type="Label" parent="Efeitos"]
+margin_left = 60.0
+margin_top = 0.0
+margin_right = 340.0
+margin_bottom = 44.0
+align = 1
+valign = 1
+text = ""
+
+[node name="Mais" type="Button" parent="Efeitos"]
+margin_left = 340.0
+margin_top = 0.0
+margin_right = 400.0
+margin_bottom = 44.0
+text = "+"
 
 [node name="Restaurar" type="Button" parent="."]
 margin_left = 483.0
-margin_top = 386.0
+margin_top = 482.0
 margin_right = 883.0
-margin_bottom = 440.0
+margin_bottom = 526.0
 text = "Restaurar padrão"
 
 [node name="Voltar" type="Button" parent="."]
 margin_left = 483.0
-margin_top = 474.0
+margin_top = 544.0
 margin_right = 883.0
-margin_bottom = 528.0
+margin_bottom = 588.0
 text = "Voltar"
 
 [node name="Aviso" type="Label" parent="."]
 margin_left = 383.0
-margin_top = 546.0
+margin_top = 598.0
 margin_right = 983.0
-margin_bottom = 586.0
+margin_bottom = 628.0
 align = 1
-valign = 0
-autowrap = true
+valign = 1
 custom_colors/font_color = Color( 0.7, 0.75, 0.85, 1 )
-text = "O volume entra quando o jogo tiver áudio. F11 também alterna a tela cheia."
+text = "F11 também alterna a tela cheia."

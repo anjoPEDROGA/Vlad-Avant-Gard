@@ -18,21 +18,27 @@ func _init(registro: Reference, projeteis: Node2D, visuais: Node2D) -> void:
 
 # Falso quando não há projétil livre; quem chamou tenta de novo em seguida.
 func atirar(unidade: Node2D, alvo: Node2D) -> bool:
-	return _projeteis.disparar(unidade, alvo, unidade.dados.projetil,
+	return _avisar(_projeteis.disparar(unidade, alvo, unidade.dados.projetil,
 		unidade.dados.alcance + unidade.meia_largura + FOLGA_DO_TIRO,
-		unidade.dano_atual(), [], unidade.efeitos.multiplicador_dano)
+		unidade.dano_atual(), [], unidade.efeitos.multiplicador_dano), "disparo", unidade)
 
 
 func usar(unidade: Node2D, habilidade: Resource) -> bool:
 	if habilidade.forma == Habilidade.Forma.PROJETIL:
-		return _projeteis.disparar(unidade, null, habilidade.projetil, habilidade.alcance,
-			0.0, habilidade.efeitos, unidade.efeitos.multiplicador_dano)
+		return _avisar(_projeteis.disparar(unidade, null, habilidade.projetil, habilidade.alcance,
+			0.0, habilidade.efeitos, unidade.efeitos.multiplicador_dano), habilidade.som, unidade)
 	var poder: float = unidade.efeitos.multiplicador_dano
 	_visuais.area(Vector2(_centro(unidade, habilidade), unidade.position.y + 40.0), habilidade.raio, habilidade.cor)
 	for alvo in alvos(unidade, habilidade, true):
 		for efeito in habilidade.efeitos:
 			alvo.aplicar_efeito(efeito, unidade.lado, poder)
-	return true
+	return _avisar(true, habilidade.som, unidade)
+
+
+func _avisar(aconteceu: bool, tipo: String, unidade: Node2D) -> bool:
+	if aconteceu and tipo != "":
+		_registro.emit_signal("acontecimento", tipo, unidade.position.x)
+	return aconteceu
 
 
 # Quem seria atingido agora. A IA usa a mesma conta para decidir.

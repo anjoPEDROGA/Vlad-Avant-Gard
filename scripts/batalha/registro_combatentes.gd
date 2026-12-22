@@ -3,6 +3,8 @@ extends Reference
 # As fileiras de profundidade são só visuais: não entram nas distâncias.
 
 signal quantidade_alterada(total)
+# Só para quem exibe ou toca som: nada na simulação depende dele.
+signal acontecimento(tipo, x)
 
 const FILEIRAS := 6
 const ESPACO_ENTRE_ALIADOS := 50.0

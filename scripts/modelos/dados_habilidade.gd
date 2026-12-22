@@ -15,4 +15,5 @@ export(float) var raio := 0.0 # pixels
 export(Array, Resource) var efeitos := [] # DadosEfeito
 export(Resource) var projetil # DadosProjetil, na forma PROJETIL
 export(Color) var cor := Color.white
+export(String) var som := "" # id em dados/sons/sons.tres
 export(int) var minimo_alvos_ia := 2 # a IA espera reunir tantos alvos

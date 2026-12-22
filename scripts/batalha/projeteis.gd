@@ -93,6 +93,7 @@ func _mais_a_direita(a: Node2D, b: Node2D) -> bool:
 
 
 func _atingir(projetil: Dictionary, alvo: Node2D) -> void:
+	_registro.emit_signal("acontecimento", "impacto", projetil.sprite.position.x)
 	var alvos := [alvo]
 	if projetil.dados.raio_explosao > 0.0:
 		var x: float = projetil.sprite.position.x

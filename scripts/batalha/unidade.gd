@@ -100,6 +100,14 @@ func virar(nova_direcao: float) -> void:
 	flip_h = direcao < 0.0
 
 
+# Move só o desenho, em pixels de tela. A simulação usa `position`.
+func desviar_desenho(x: float) -> void:
+	x = round(x / scale.x)
+	if offset.x != x:
+		offset.x = x
+		_barra.position.x = x
+
+
 func distancia_ate(alvo: Node2D) -> float:
 	return abs(alvo.position.x - position.x) - meia_largura - alvo.meia_largura
 
@@ -157,7 +165,8 @@ func _aplicar_golpe() -> bool:
 		return executor.atirar(self, alvo)
 	_alvo_golpe = null
 	if alvo != null and alvo.vivo and distancia_ate(alvo) <= dados.alcance + alvo.folga_cerco + TOLERANCIA_GOLPE:
-		alvo.receber_dano(dano_atual(), lado)
+		if alvo.receber_dano(dano_atual(), lado):
+			registro.emit_signal("acontecimento", "golpe", alvo.position.x)
 	return true
 
 
