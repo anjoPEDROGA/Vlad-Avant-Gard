@@ -2,7 +2,7 @@
 
 Jogo 2D de ação e estratégia em rolagem lateral, com temática de fantasia, para Windows. É inspirado no Brave Heroes original, da Com2uS (2013).
 
-**Situação atual:** Fase 6 pronta para Ph avaliar. O jogo é um único `.exe`, com campanha de cinco estágios, quatro classes com quatro habilidades cada, Mana, Ultimate, melhorias, salvamento e sons. Arte, sons, nomes e valores são provisórios. Veja o [ROADMAP.md](ROADMAP.md).
+**Situação atual:** Fase 7 pronta para Ph avaliar. O jogo é um único `.exe`, com campanha de cinco estágios, quatro heróis que sobem de nível, quatro habilidades cada, Mana, Ultimate, salvamento e sons. Arte, sons, nomes e valores são provisórios. Veja o [ROADMAP.md](ROADMAP.md).
 
 ## Requisitos
 
@@ -38,13 +38,16 @@ C:\Godot\Godot_v3.6.3-stable_win64.exe --path C:\Vlad-Avant-Gard
 
 ## Como jogar
 
-1. **Novo Jogo:** escolha um espaço e a classe. A classe não muda depois, naquele espaço.
+1. **Novo Jogo:** escolha um espaço e o primeiro herói. Os outros três também são seus.
 2. **Mapa:** escolha um estágio liberado. Vencer libera o seguinte.
-3. **Herói:** veja os atributos e gaste moedas em melhorias. A **Loja** está sem itens até a etapa dos equipamentos.
-4. **Pronto:** confira o estágio e inicie a batalha.
-5. O jogo salva sozinho após cada batalha ou melhoria.
+3. **Herói:** veja nível, atributos e habilidades de cada um, e escolha o protagonista. Trocar é livre.
+4. **Loja:** aprimore habilidades já liberadas, até o nível 3.
+5. **Pronto:** confira o estágio, troque de protagonista se quiser e inicie a batalha.
+6. O jogo salva sozinho após cada batalha, compra ou troca de protagonista.
 
-Salvamentos de versões anteriores abrem normalmente. O arquivo original fica guardado na mesma pasta, com `versao1` no nome.
+Vencer dá XP ao protagonista e aos heróis aliados comprados naquela batalha. As habilidades são liberadas nos níveis 1, 3, 7 e 10.
+
+Salvamentos de versões anteriores abrem normalmente. O arquivo original fica guardado na mesma pasta, com `versao1` ou `versao2` no nome.
 
 O `.exe` e o projeto usam a mesma pasta. Os salvamentos e as configurações ficam em `%APPDATA%\Godot\app_userdata\Vlad Avant-Gard\`.
 
@@ -82,7 +85,7 @@ C:\Godot\Godot_v3.6.3-stable_win64.exe --path C:\Vlad-Avant-Gard res://cenas/tel
 C:\Vlad-Avant-Gard\testes\funcionais\executar.ps1
 ```
 
-Roda até quatro processos ao mesmo tempo, sem janela e sem som: batalha, classes, regras da Fase 6, partidas completas, campanha, áudio e a campanha inteira com cada classe. No fim, abre uma janela por alguns segundos para testar tela cheia e vsync. O código de saída é a quantidade de reprovações e erros e o log fica em `testes/funcionais/resultados/`. Os testes usam uma pasta própria em `%TEMP%` e não tocam nos salvamentos de quem joga.
+Roda até quatro processos ao mesmo tempo, sem janela e sem som: batalha, classes, regras das Fases 6 e 7, partidas completas, campanha, áudio e a campanha inteira com cada protagonista. No fim, abre uma janela por alguns segundos para testar tela cheia e vsync: feche o jogo antes. O código de saída é a quantidade de reprovações e erros e o log fica em `testes/funcionais/resultados/`. Os testes usam uma pasta própria em `%TEMP%` e não tocam nos salvamentos de quem joga.
 
 Para testar o `.exe`, copiado para fora do projeto:
 
@@ -92,7 +95,7 @@ C:\Vlad-Avant-Gard\testes\executavel\executar.ps1
 
 ## Medir o equilíbrio
 
-`testes/equilibrio/simular.gd` joga os cinco estágios sozinho, com `--classe=1` a `4`, e escreve uma linha por partida. Não aprova nem reprova.
+`testes/equilibrio/simular.gd` joga sozinho, com `--classe=1` a `4`, e escreve uma linha por partida. `--parte=campanha` mede a progressão real; `--parte=alternativas`, outros valores para o inimigo, sem mudar os dados do jogo. Não aprova nem reprova.
 
 ## Benchmark
 

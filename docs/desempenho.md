@@ -243,3 +243,24 @@ Foram 38 draw calls, até 8 vozes de som ao mesmo tempo e de 200 a 358 mortes re
 - Com vsync, continua no limite da tela.
 - Sem vsync, a folga caiu cerca de 6%, e o pior caso da simulação quase dobrou, de 6,31 para 12,12 ms. A causa não foi isolada. Ainda cabe em um quadro, mas vale acompanhar na etapa 4.
 - Uma única execução por modo. O herói do jogador usou só 2 ou 3 habilidades por medição, por falta de Mana. Dados em `testes/benchmark_ia/resultados/20261222-0453-checagem/`.
+
+## Fase 7: checagem com 64 unidades, 22/12/2026, às 5h12
+
+**Cenário e comando:** os da Fase 6, com todas as habilidades liberadas. O benchmark passou a guardar os 12 passos mais caros da simulação e o que aconteceu em cada um.
+
+**Condições:** plano "Alto desempenho" e 2.869 MB livres. Edge e Steam em segundo plano, nenhum navegador com janela.
+
+| Vsync | Fase | FPS médio | Menor | p99 (ms) | Pior (ms) | Simulação média / pior (ms) | Física máx. (MB) | CPU de um núcleo |
+|---|---|---|---|---|---|---|---|---|
+| Sim | 6 | 59,69 | 59,63 | 17,38 | 18,54 | 2,162 / 9,01 | 232,6 | 28,9% |
+| Sim | 7 | 59,69 | 59,64 | 17,40 | 18,57 | 2,245 / 9,04 | 233,2 | 29,7% |
+| Não | 6 | 128,52 | 122,26 | 10,20 | 17,06 | 2,839 / 12,12 | 235,8 | 99,7% |
+| Não | 7 | 164,34 | 151,78 | 8,23 | 13,87 | 2,721 / 10,02 | 233,1 | 99,7% |
+
+### De onde vem o pico da simulação
+
+- Os passos mais caros, de 7,5 a 10 ms, são aqueles em que o benchmark repõe de 30 a 32 unidades de uma vez. A reposição custa de 3,6 a 4,6 ms, e a própria batalha, de 3,5 a 5,2 ms.
+- Com 40 de vida, tropas criadas juntas morrem juntas. O jogo nunca cria 32 unidades em um quadro: cada lado compra uma por vez, quando tem ouro.
+- Sem a reposição, o passo mais caro da batalha foi de 5,46 ms. **O jogo não precisa de mudança por isso.**
+- O pico de 12,12 ms da Fase 6 não foi reproduzido; nesta execução, o maior foi 10,02 ms. A explicação vale para o mesmo padrão, não para aquele quadro específico.
+- O FPS sem vsync subiu em relação à Fase 6. Não houve otimização: com uma execução por modo, essa diferença é variação entre medições. Dados em `testes/benchmark_ia/resultados/20261222-0512-checagem/`.

@@ -124,7 +124,7 @@ Ph escolheu o conteúdo da fase. Depois de jogar, em 21/12/2026, aprovou as clas
 
 ## 6. Implementado na Fase 4 (PROPOSTA)
 
-> **Histórico.** Os números de combate, o ouro, as poções e as ondas desta seção foram substituídos na Fase 6. Vale a seção 8. Continuam valendo o perfil, as moedas por estágio, as melhorias e as telas.
+> **Histórico.** Os números de combate, o ouro, as poções e as ondas desta seção foram substituídos na Fase 6. Vale a seção 8. As moedas por estágio, as melhorias e a classe fixa foram substituídas na Fase 7: vale a seção 9.
 
 Ph pediu a campanha completa, com menu, salvamento, lore, mapa com cinco estágios, Herói, Loja, Pronto e moedas permanentes. **Os nomes, valores, textos e regras abaixo são PROPOSTA** e não vêm do jogo original.
 
@@ -166,7 +166,7 @@ Ph pediu a campanha completa, com menu, salvamento, lore, mapa com cinco estági
 
 Nenhuma regra, atributo, preço, recompensa ou dificuldade mudou nesta fase.
 
-- **Sons provisórios:** 20 efeitos originais, gerados por script. Falta Ph ouvir e dizer se agradam.
+- **Sons provisórios:** 20 efeitos originais, gerados por script. Aprovados por Ph em 22/12/2026.
 - **Sem música:** não dá para julgar por script se uma música é agradável, então ela ficou de fora.
 - **Volumes:** geral e efeitos, de 0 a 100% em passos de 10, começando em 80%, e um botão que liga e desliga o som.
 - **Pausa:** a batalha silencia, e os botões continuam soando.
@@ -180,7 +180,7 @@ Etapas 1 e 2 do documento de Ph. Os números de heróis, habilidades, tropas, ou
 
 - **Dano** = ATK x multiplicador x K / (K + DEF). K vem do nível do atacante. Exemplo: 60 de ATK contra a infantaria pesada (DEF 50) tira 40.
 - **Cura e escudo** usam ATK x multiplicador, sem DEF.
-- **Nível:** heróis ficam no nível 1 nesta fase, com as quatro habilidades liberadas. Tropas dos dois lados usam o nível do estágio (1, 2, 3, 3 e 4), que muda K e DEF. A escala (x1,00 a x1,20) vale para vida e ATK dos inimigos e para as fortalezas.
+- **Nível:** os heróis seguem a seção 9. Tropas dos dois lados usam o nível do estágio (1, 2, 3, 3 e 4), que muda K e DEF. A escala (x1,00 a x1,20) vale para vida e ATK dos inimigos e para as fortalezas.
 - **Ultimate:** barra de 0 a 100%, sem custo de Mana.
 - **Efeitos:** repetir renova a duração, sem somar. Entre dois iguais, vale o mais forte. A lentidão reduz o movimento, não os golpes.
 - **Resistência de chefe:** já existe nos dados (sem empurrão, lentidão e provocação pela metade), mas ainda não há chefes.
@@ -194,23 +194,20 @@ Etapas 1 e 2 do documento de Ph. Os números de heróis, habilidades, tropas, ou
 | Compras do inimigo | Começa com 0 de ouro e compra em sequência fixa: estágio 1 só leve; uma pesada a cada 9, 6, 5 e 4 tropas nos estágios 2 a 5. Sem vaga em campo, guarda o ouro |
 | Mira das áreas à distância | Caem no inimigo mais próximo à frente, dentro do alcance |
 | Sem alvo | Habilidade de ataque ou de cura sem ninguém para atingir é recusada e não gasta nada |
-| Investida | Atinge e empurra todos no caminho de 3 de alcance. O Guerreiro anda a distância inteira e pode terminar atrás deles |
 | Recuo | Atinge raio 2 em volta do ponto de saída |
 | Cura | Vai para quem tem a menor porcentagem de vida, incluído o Clérigo |
 | Heróis aliados | Entram com a vida cheia |
 | Poções antigas | Devolvidas em moedas, pelo preço pago (30 e 40), uma única vez |
-| Melhoria Dano | Aumenta o ATK. Por isso agora também aumenta cura e escudo, o que não acontecia antes |
-| Melhoria Recarga | Conta como redução de recarga, com teto de 30% (25% no Clérigo). Os cinco níveis somam 25% |
 
 ### Diferenças para o documento, à espera das próximas etapas
 
-- Até 3 heróis aliados, um de cada outra classe. O documento permite 4 e classes repetidas.
 - Curandeiro, infantaria pesada aliada, estrelas, elites e chefes: etapa 4.
-- Moedas por estágio, melhorias e classe fixa por espaço: continuam as da Fase 4 até a etapa 3.
 
-### Equilíbrio medido, sem ajuste
+### Equilíbrio medido na Fase 6, sem ajuste
 
-`testes/equilibrio/simular.gd`, sem melhorias, com um jogador simulado, não com pessoas. São três partidas por classe e estágio, mudando só o tempo de reação (0,15, 0,25 e 0,4 s). Duração em segundos:
+> **Histórico.** Medido com todos no nível 1 e tudo liberado. A medição atual está na seção 9.
+
+`testes/equilibrio/simular.gd`, com um jogador simulado, não com pessoas. São três partidas por classe e estágio, mudando só o tempo de reação (0,15, 0,25 e 0,4 s). Duração em segundos:
 
 | Estágio | Guerreiro | Mago | Arqueiro | Clérigo |
 |---|---|---|---|---|
@@ -228,7 +225,89 @@ Etapas 1 e 2 do documento de Ph. Os números de heróis, habilidades, tropas, ou
 - O Arqueiro é o mais rápido e quase não leva dano. O Guerreiro é o mais lento.
 - Causa provável: o inimigo compra uma infantaria leve a cada 6 s, e o herói derruba a fortaleza de 2000 quase sozinho.
 
-## 9. Em aberto, para Ph decidir
+## 9. Implementado na Fase 7: regras em vigor
 
-- As propostas da tabela acima.
-- O que fazer com o ritmo das batalhas e com a Ultimate, que não chega a carregar (seção 8).
+> **Decidido por Ph em 22/12/2026, depois de jogar a Fase 6:**
+> - **Investida:** avança até 3 e para no primeiro inimigo que atingir. Só ele leva 150% de dano e é empurrado 1. O Guerreiro nunca termina atrás dele. Vale também para os aliados.
+> - **Sons provisórios:** aprovados.
+> - **Dificuldade:** "ficou muito fácil". Os números do jogo só mudam quando Ph escolher uma das alternativas abaixo.
+
+Etapa 3 do documento. Substitui, da seção 6, as moedas por estágio, as melhorias e a classe fixa por espaço.
+
+- **Atributos por nível**, sobre o valor base: vida +8%, ATK +7%, DEF +5% e Mana +2%, até o nível 30. Só heróis crescem assim; tropas seguem a escala do estágio.
+- **Habilidades:** níveis 1, 3, 7 e 10, também para aliados, pelo nível de cada um.
+- **XP** da primeira vitória: 52 + 26 x estágio. Repetição, 25%. Derrota, nada.
+- **Quem ganha XP:** o protagonista e os aliados comprados naquela batalha, mesmo que tenham caído.
+- **Moedas** da primeira vitória: 100 + 10 x (estágio - 1). Repetição, 25%.
+- **Aprimorar:** +10% de efeito por nível, por 400 e 800 moedas, só para aquele herói e só em habilidade liberada.
+
+### Propostas, para Ph aprovar ou mudar
+
+| Tema | O que foi feito |
+|---|---|
+| Nomes e histórias | Branoc (Guerreiro Defensor), Ysmer (Mago de Fogo), Talvar (Arqueiro Atirador) e Odran (Clérigo Curandeiro) |
+| Bônus de 50% | Compara com o nível do protagonista no início da batalha e para exatamente ao alcançá-lo. O resto da XP entra sem bônus |
+| O que o aprimoramento aumenta | Dano, cura, escudo ou intensidade (proteção da Muralha e DEF do Grito). Nunca duração, lentidão, Mana ou recarga. Os 10% somam sobre o valor original |
+| Investida sem alvo | Segue a regra geral: sem inimigo ou fortaleza a até 3, é recusada e não gasta nada. Antes avançava no vazio e gastava Mana |
+| Ultimate bloqueada | A barra não carrega antes do nível 10 |
+| Vencer com outra classe | Conta como repetição. O salvamento registra as vitórias por estágio e classe, para um bônus futuro |
+| Melhorias antigas | Removidas, com devolução do valor pago |
+| Salvamentos antigos | A classe vira o protagonista, com a XP de primeira vitória dos estágios vencidos: os cinco somam 650, nível 5. Os outros começam no nível 1 |
+| 3% de recarga por mapa | Está nos dados e só vale quando houver mapas |
+
+### Diferenças para o documento
+
+- Os outros oito heróis não existem. A estrutura aceita, e o conteúdo depende de chefes e de loja.
+- São permitidos quatro aliados, mas só três estão disponíveis: há quatro heróis, e o protagonista não se repete.
+
+### Equilíbrio com a progressão real, sem ajuste
+
+Campanha do zero, com XP, moedas e um aprimoramento comprado no caminho. Jogador simulado, não pessoas; três tempos de reação. Duração em segundos:
+
+| Estágio (nível do protagonista) | Guerreiro | Mago | Arqueiro | Clérigo |
+|---|---|---|---|---|
+| 1 (1) | 36 a 41 | 28 a 30 | 29 | 42 |
+| 2 (1) | 38 a 44 | 30 a 33 | 31 a 32 | 42 a 45 |
+| 3 (2) | 40 a 56 | 32 a 34 | 32 a 33 | 50 a 60 |
+| 4 (3) | 45 a 48 | 35 a 39 | 33 | 54 a 60 |
+| 5 (4) | 52 a 64 | 41 a 42 | 36 a 37 | 55 a 70 |
+
+- **Jogando: 60 vitórias em 60**, sempre na primeira tentativa. A menor vida do herói foi 82%. Nenhuma poção.
+- **Parado: 20 derrotas em 20**, entre 40 e 67 s.
+- Aliados em 17 das 60 batalhas, só com Guerreiro e Clérigo. Com Mago e Arqueiro, a batalha acaba antes de juntar 250 de ouro, e os outros heróis não ganham XP.
+- O protagonista termina os cinco estágios no nível 5. A Ultimate só é liberada no 10, que a conta do documento põe no estágio 12.
+
+### Alternativas de dificuldade simuladas (os dados do jogo não mudaram)
+
+Ph jogou e achou muito fácil. Só valores do inimigo mudam: vida da fortaleza, ouro por segundo e, na G, o ATK das tropas. Onde há dois números, o valor sobe por igual do estágio 1 ao 5.
+
+| | Fortaleza | Ouro | ATK |
+|---|---|---|---|
+| Atual | x1 | x1 | x1 |
+| C | x2 | x1,5 | x1 |
+| D | x2,5 | x2 | x1 |
+| **E** | x1,5 a x2,5 | x1,5 a x2,5 | x1 |
+| F | x1,5 a x2,5 | x1,5 a x3,5 | x1 |
+| G, combinada | x1,5 a x2,5 | x1,5 a x2,5 | x1 a x1,6 |
+
+Três jogadores simulados: um cuidadoso, que reage em 0,25 s e recua ferido; um comum, em 0,4 s, sem recuar; e um iniciante, em 0,9 s, sem recuar. São 60 batalhas por alternativa nos estágios 1 a 5, com o protagonista nos níveis 1, 1, 2, 3 e 4.
+
+| | Vitórias | Duração típica, estágio 1 | Duração típica, estágio 5 | Menor vida do herói, estágio 1 | Menor vida do herói, estágio 5 | Poções por batalha, estágio 5 | Aliados por batalha, estágio 5 |
+|---|---|---|---|---|---|---|---|
+| Atual | 60 de 60 | 35 s | 53 s | 86% | 85% | 0 | 0,7 |
+| C | 60 de 60 | 61 s | 84 s | 69% | 48% | 0,2 | 1,7 |
+| D | 60 de 60 | 71 s | 98 s | 56% | 38% | 0,9 | 2,5 |
+| **E** | 60 de 60 | 52 s | 105 s | 69% | 22% | 1,6 | 2,8 |
+| F | 49 de 60 | 52 s | 56 s | 69% | morre | 1,4 | 1,8 |
+| G | 53 de 60 | 52 s | 98 s | 69% | morre | 1,6 | 2,2 |
+
+- E e G foram repetidas com outros tempos de reação. A E venceu de novo 60 de 60, com a menor vida em 9%. A G venceu 50 de 60.
+- **Recomendação: E.** O estágio 1 continua tranquilo, sem poção e com o herói nunca abaixo de 69% da vida. A pressão sobe a cada estágio, e no 5 o herói corre risco, usa poções e precisa dos aliados. **Se Ph quiser perder de vez em quando, G:** o jogador comum venceu só 2 das 8 batalhas do estágio 5.
+- A F não serve: no estágio 5, os jogadores comum e iniciante perderam todas.
+- **"Estágio 12"** (o cenário do 5 com a escala e o nível do 12, protagonista no nível 10): a Ultimate saiu em 1 de 12 batalhas com os números atuais e em 11 de 12 com a E. Mas a E venceu só 7 das 12. Os multiplicadores do estágio 5 não devem ser levados adiante sem nova medição, que também depende das tropas e estrelas da etapa 4.
+- São jogadores simulados: mostram a diferença entre as opções, não se vai ser divertido.
+
+## 10. Em aberto, para Ph decidir
+
+- As propostas das seções 8 e 9.
+- Qual alternativa de dificuldade usar: E é a recomendada.

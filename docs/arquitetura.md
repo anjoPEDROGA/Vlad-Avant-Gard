@@ -16,7 +16,7 @@
 | Batalha | `cenas/batalha/batalha.tscn`, `scripts/batalha/` |
 | Escolha de classe | `cenas/interface/escolha_de_classe.tscn`, `scripts/telas/escolha_de_classe.gd` |
 | Estrutura dos dados | `scripts/modelos/` |
-| Dados | `dados/classes/`, `dados/habilidades/`, `dados/itens/`, `dados/unidades/`, `dados/estagios/`, `dados/melhorias/`, `dados/lore/`; `dados/regras.tres` tem as regras do jogo inteiro (conversão de unidades, K, escala, Mana, ouro); `dados/campanha.tres` reúne o que a campanha usa |
+| Dados | `dados/classes/`, `dados/habilidades/`, `dados/itens/`, `dados/unidades/`, `dados/estagios/`, `dados/herois/`, `dados/lore/`; `dados/regras.tres` tem as regras do jogo inteiro (conversão de unidades, K, escala, Mana, ouro); `dados/campanha.tres` reúne o que a campanha usa |
 | Arte provisória, gerada por script | `ferramentas/gerar_arte_provisoria.gd` |
 | Testes funcionais | `testes/funcionais/` |
 | Benchmarks, isolados do jogo | `testes/benchmark/`, `testes/benchmark_ia/` |
@@ -32,15 +32,19 @@ Fluxo: Menu > Campanha > Carregamento > Batalha > Resultado > Campanha.
 | `salvamento.gd` | Lê e grava os três espaços |
 | `configuracoes.gd` | Tela cheia, vsync e volumes, em `config.cfg` |
 | `navegacao.gd` | Troca de telas |
-| `campanha.gd` | Regras sobre o perfil ativo: estágios, compras, melhorias, pedido e resultado |
+| `campanha.gd` | Regras sobre o perfil ativo: estágios, protagonista, XP, aprimoramentos, pedido e resultado |
 | `janela.gd` | F11 |
 | `audio.gd` | Sons e volumes |
 
 - **Fonte única:** o perfil (`scripts/modelos/perfil.gd`) fica em `campanha.gd`. As telas leem dele a cada sinal `alterada` e não guardam cópia.
-- **Melhorias:** `classe_melhorada()` cria uma cópia da classe. Os dados originais não mudam, e os heróis aliados não recebem melhorias.
+- **Herói e classe:** a classe é o padrão. `scripts/modelos/dados_heroi.gd` diz quem é o herói e no que difere dele. `em_batalha(nivel, aprimoramentos)` devolve uma cópia pronta para a batalha e para as telas; os dados originais não mudam.
+- **Progresso:** o perfil guarda, por herói, a XP total e o nível de cada habilidade. O nível é sempre calculado da XP, para os dois nunca discordarem.
+- **Regras de XP e moedas:** ficam em `scripts/modelos/dados_regras.gd`, com os números em `dados/regras.tres`.
 - **Recompensa uma única vez:** só o pedido aberto rende. O resultado é aplicado e gravado antes de o painel aparecer.
 
-**Gravação:** escreve em `espaco_N.tmp`, confere lendo de volta, renomeia o atual para `espaco_N.bak` e troca. A leitura tenta, em ordem, o principal, o temporário e a cópia. Valores fora do limite são corrigidos ao ler. Ao gravar por cima de um arquivo ilegível, ele vira `espaco_N.preservado-*`. Ao mudar o formato, aumente `VERSAO` e acrescente um passo em `scripts/modelos/migracao.gd`. A versão atual é a 2. Um arquivo antigo é convertido ao ler, sem ser alterado; na primeira gravação, o original vira `espaco_N.versao1-*`.
+**Gravação:** escreve em `espaco_N.tmp`, confere lendo de volta, renomeia o atual para `espaco_N.bak` e troca. A leitura tenta, em ordem, o principal, o temporário e a cópia. Valores fora do limite são corrigidos ao ler. Ao gravar por cima de um arquivo ilegível, ele vira `espaco_N.preservado-*`. Ao mudar o formato, aumente `VERSAO` e acrescente um passo em `scripts/modelos/migracao.gd`. A versão atual é a 3, e as conversões são encadeadas (1 para 2, 2 para 3). Um arquivo antigo é convertido ao ler, sem ser alterado; na primeira gravação, o original vira `espaco_N.versao1-*` ou `versao2-*`.
+
+**Para criar um herói:** crie um arquivo em `dados/herois/`, com `id` único, e inclua-o em `herois`, em `dados/campanha.tres`. Com `inicial` ligado, ele já vem liberado. As telas mostram quatro; mais do que isso pede ajuste no seletor.
 
 **Para criar uma poção:** crie um arquivo em `dados/itens/` e inclua-o em `pocoes`, nos estágios. **Para criar um estágio da campanha:** crie o arquivo em `dados/estagios/`, com `id` único, e inclua-o em `estagios`. O mapa hoje tem posição para cinco. Não mude um `id` já usado: ele está nos salvamentos.
 
@@ -99,7 +103,7 @@ Fluxo: Menu > Campanha > Carregamento > Batalha > Resultado > Campanha.
 
 **Para criar um estágio:** copie `dados/estagios/estagio_teste.tres`, mude os valores e indique o arquivo no campo `estagio` da tela de batalha. O limite de unidades é `limite_unidades`, definido só ali.
 
-**Para criar uma classe:** crie um arquivo em `dados/classes/` com atributos e habilidades e inclua-o em `herois`, no estágio, e em `classes`, em `dados/campanha.tres`. Todas usam a mesma cena e o mesmo script. O desenho precisa de linhas próprias no atlas.
+**Para criar uma classe:** crie um arquivo em `dados/classes/` com atributos e habilidades e um herói que a use. Todas usam a mesma cena e o mesmo script. O desenho precisa de linhas próprias no atlas.
 
 **Para criar uma habilidade:** crie um arquivo em `dados/habilidades/` com forma, lado atingido, alcance, raio, Mana, recarga e lista de efeitos, e inclua-o na classe. O HUD cria um botão para cada uma, mas só há teclas para quatro.
 

@@ -1,5 +1,39 @@
 # Alterações
 
+## Fase 7 (22/12/2026, aguardando avaliação de Ph)
+
+Etapa 3 do documento [estrutura-do-jogo.md](docs/estrutura-do-jogo.md): níveis, XP e protagonista selecionável.
+
+### Adicionado
+- Quatro heróis com nome e história provisórios: Branoc, Ysmer, Talvar e Odran.
+- Níveis 1 a 30, com vida, ATK, DEF e Mana crescendo pelos números do documento.
+- XP para o protagonista e para os heróis aliados comprados na batalha, com 50% a mais para quem está atrás.
+- Habilidades liberadas nos níveis 1, 3, 7 e 10, também para os aliados.
+- Aprimoramento de habilidades na Loja, até o nível 3, por 400 e 800 moedas.
+- Troca livre de protagonista nas abas Herói e Pronto.
+- Resultado com a XP, a barra e a subida de nível de cada herói.
+- 14 testes novos, e o simulador mede também a progressão real e alternativas de equilíbrio.
+
+### Alterado
+- Moedas por vitória: 100 no estágio 1 e mais 10 por estágio. Repetir rende 25% das moedas e da XP.
+- **Salvamentos:** formato 3. Os das versões anteriores são convertidos sozinhos, e o original fica guardado. A classe antiga vira o protagonista, com a XP dos estágios já vencidos.
+- **Investida**, por decisão de Ph: para no primeiro inimigo, que é o único atingido e empurrado. Sem alvo à frente, é recusada.
+- A Ultimate não carrega enquanto está bloqueada.
+- Até quatro heróis aliados por batalha. Hoje há três disponíveis, porque o protagonista não se repete.
+
+### Removido
+- Melhorias de Vida, Dano e Recarga. As moedas gastas são devolvidas uma única vez, pelo valor pago.
+
+### Medido
+- 64 unidades: 59,69 FPS com vsync e 164,34 sem. O pico da simulação vem sobretudo do próprio benchmark, que repõe até 32 unidades em um quadro. Detalhes em [docs/desempenho.md](docs/desempenho.md).
+- Equilíbrio, sem ajustar nada: 60 vitórias em 60 com o jogador simulado. Alternativas em [docs/mecanicas.md](docs/mecanicas.md).
+
+### Testes alterados porque a regra mudou
+- Campanha (39 a 56): heróis no lugar da classe fixa, moedas novas e aprimoramentos no lugar das melhorias.
+- Sons (59): heróis no nível 10, para as quatro habilidades tocarem.
+- Guerreiro (20): a Investida para no contato, em vez de andar sempre 180 px.
+- Jornada e testes do `.exe`: valores novos de moedas, XP e preço.
+
 ## Fase 6 (22/12/2026, aguardando avaliação de Ph)
 
 Etapas 1 e 2 do documento [estrutura-do-jogo.md](docs/estrutura-do-jogo.md): combate novo completo.
