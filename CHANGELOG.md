@@ -11,6 +11,7 @@
 
 ### Medido
 - 32, 48 e 64 unidades em tela cheia e 64 em janela, sem quadros acima de 33,3 ms. Detalhes em `docs/desempenho.md`.
+- Ph não notou piscadas nem falhas de imagem em nenhum dos testes (relato de 21/12/2026).
 
 ### Observação
 - Ao abrir o projeto, o editor reescreveu `project.godot` e omitiu os valores iguais ao padrão (janela redimensionável, vsync, batching e MSAA desligado). Eles continuam valendo.
